@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@cicea/design-tokens/tokens.css";
+
+/* Que Tailwind también lea las clases de los componentes compartidos */
+@source "../../../../packages/ui/src";

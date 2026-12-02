@@ -1,0 +1,320 @@
+---
+/**
+ * Header global de CICEA: el logo de CICEA al centro y los cuatro grupos repartidos a los costados.
+ * El grupo activo se marca con una burbuja de su color que:
+ *   - al cargar, sale del logo de CICEA y viaja hasta el grupo activo, y ahí se queda
+ *     (no sigue al mouse: marca dónde estás);
+ *   - se funde con el panel del grupo (el "cuerpo" del hero) mediante un filtro gooey:
+ *     burbuja + cuello (del ancho de la burbuja) + franja se desenfocan y se umbralizan juntas,
+ *     como una pestaña líquida.
+ * Sin JavaScript o con prefers-reduced-motion: la burbuja queda fija en el grupo activo, sin viajes.
+ *
+ * Con transiciones de vista (ClientRouter) la parte superior persiste entre páginas del mismo idioma:
+ * al navegar a otro grupo, la burbuja viaja del grupo anterior al nuevo y toma su color.
+ *
+ * Slot por defecto = contenido del panel del grupo (el hero de cada página).
+ */
+import CiceaMark from "./CiceaMark.astro";
+import { groups, type GroupId } from "@cicea/design-tokens/groups";
+
+interface Props {
+  lang: "es" | "en";
+  current: GroupId;
+  /** Enlace de cada grupo; los que no tienen sitio propio todavía van a cicea.uy */
+  hrefs?: Partial<Record<GroupId, string>>;
+  /** Hero colapsado (secciones internas): el panel queda vacío y la barra del grupo sube debajo del header */
+  collapsed?: boolean;
+  /**
+   * Mostrar la parte superior (logo de CICEA, grupos y burbuja). En `false` solo se renderiza el panel
+   * del grupo: sirve para desactivar el header de CICEA sin borrarlo.
+   */
+  showTop?: boolean;
+}
+const { lang, current, hrefs = {}, collapsed = false, showTop = true } = Astro.props;
+const t = {
+  es: { home: "Inicio de CICEA", label: "Grupos de CICEA", menu: "Menú", tagline: "Centro Interdisciplinario en Cognición para la Enseñanza y el Aprendizaje" },
+  en: { home: "CICEA home", label: "CICEA research groups", menu: "Menu", tagline: "Interdisciplinary Center for Cognition in Teaching and Learning" },
+}[lang];
+const href = (id: GroupId) => hrefs[id] ?? "https://www.cicea.uy";
+const left = groups.slice(0, 2);
+const right = groups.slice(2);
+const currentGroup = groups.find((g) => g.id === current)!;
+---
+<div data-cicea-header class="cicea-header relative w-full" data-no-top={showTop ? undefined : ""}>
+  {showTop && (
+    <>
+  {/* Filtro gooey: desenfoque + umbral de alfa = las formas cercanas se funden */}
+  <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+    <filter id="cicea-goo" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+    </filter>
+  </svg>
+
+  {/* Parte superior: persiste entre páginas para que la burbuja pueda viajar */}
+  <div data-cicea-top transition:persist={`cicea-top-${lang}`} style="view-transition-name: cicea-top">
+  {/* Capa líquida (decorativa) */}
+  <div class="goo-clip" aria-hidden="true">
+    <div class="goo-layer">
+      <span class="goo-strip"></span>
+      <span class="goo-tail"></span>
+      <span class="goo-bubble"></span>
+    </div>
+  </div>
+
+  <nav aria-label={t.label} class="cicea-nav relative z-20 mx-auto flex max-w-page items-center gap-3 px-gutter lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+    <ul class="group-row flex items-center justify-evenly">
+      {left.map((g) => (
+        <li>
+          <a href={href(g.id)} data-bubble-target data-group-id={g.id} aria-current={g.id === current ? "page" : undefined} class="group-link">{g[lang]}</a>
+        </li>
+      ))}
+    </ul>
+
+    <a href="https://www.cicea.uy" data-cicea-logo class="order-first mr-auto flex items-center gap-1.5 text-cicea lg:gap-2.5 lg:order-none lg:mr-0" aria-label={`${t.home}: ${t.tagline}`}>
+      <CiceaMark size={34} class="size-7 lg:size-[34px]" />
+      {/* Logotipo: "cicea" en minúscula, Comfortaa (manual p. 5-7) */}
+      <span class="font-logo text-[1.25rem] leading-none font-semibold tracking-wide text-ink lg:text-[1.75rem]">cicea</span>
+    </a>
+
+    <ul class="group-row flex items-center justify-evenly">
+      {right.map((g) => (
+        <li>
+          <a href={href(g.id)} data-bubble-target data-group-id={g.id} aria-current={g.id === current ? "page" : undefined} class="group-link">{g[lang]}</a>
+        </li>
+      ))}
+    </ul>
+
+    {/* Menú móvil */}
+    <details class="cicea-menu lg:hidden">
+      <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        <span aria-hidden="true" class="flex gap-0.5">
+          <span class="size-1.5 rounded-full bg-dot-coral"></span>
+          <span class="size-1.5 rounded-full bg-dot-teal"></span>
+          <span class="size-1.5 rounded-full bg-dot-violet"></span>
+        </span>
+        <span class="max-sm:sr-only">{t.menu}</span>
+      </summary>
+      <div class="panel-in absolute inset-x-gutter top-full z-40 mt-2 rounded-card border border-line bg-card p-5 shadow-[0_24px_50px_-24px_rgb(31_26_23/0.45)]">
+        <p class="text-xs font-medium tracking-wide text-ink-soft uppercase">{t.label}</p>
+        <ul class="mt-2 grid gap-1">
+          {groups.map((g) => (
+            <li>
+              <a href={href(g.id)} data-group-id={g.id} aria-current={g.id === current ? "page" : undefined} class="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-paper-deep aria-[current=page]:font-semibold">
+                <span class="size-2.5 rounded-full" style={`background:var(--group-base)`} data-group={g.id}></span>
+                {g[lang]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </details>
+  </nav>
+  </div>
+
+    </>
+  )}
+
+  <!-- Cuerpo del grupo: el hero de cada página vive acá dentro -->
+  <div
+    class="group-panel on-group relative z-10"
+    data-group-panel
+    data-collapsed={collapsed ? "" : undefined}
+    aria-label={collapsed ? undefined : currentGroup[lang]}
+    role={collapsed ? undefined : "region"}
+  >
+    <div class="mx-auto max-w-page">
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  /* El panel va pegado al header: la burbuja queda a ~6 px del panel y el cuello sale corto */
+  .cicea-header {
+    --nav-h: 4rem;
+    --panel-top: var(--nav-h);
+  }
+  @media (min-width: 64rem) {
+    .cicea-header { --nav-h: 4.5rem; }
+  }
+  .cicea-nav { height: var(--nav-h); }
+  /* Los grupos se apoyan sobre el borde inferior del header, cerca del panel */
+  .group-row { align-self: end; padding-bottom: 0.4rem; }
+  /* En celular solo se ve el grupo actual (el resto está en el menú). Por CSS y no por clase,
+     para que siga valiendo cuando el header persiste y cambia el grupo actual. */
+  @media (max-width: 63.99rem) {
+    .group-row li:not(:has([aria-current="page"])) { display: none; }
+    .group-row:not(:has([aria-current="page"])) { display: none; }
+  }
+
+  .group-link {
+    position: relative;
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.5rem 0.85rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--color-ink-soft);
+    transition: color 0.35s var(--ease-out-soft);
+  }
+  @media (min-width: 64rem) {
+    .group-link { padding: 0.55rem 1.05rem; font-size: 0.95rem; }
+  }
+  .group-link:hover { color: var(--color-ink); }
+  .group-link[data-under] { color: #fff; }
+  /* Sin JS: el grupo activo lleva su propia píldora, sin capa líquida */
+  :global(html:not(.js)) .group-link[aria-current="page"] { background: var(--group-base); color: #fff; }
+  :global(html:not(.js)) .goo-clip { display: none; }
+
+  /* Redondeado arriba; el redondeo inferior lo pone la barra del grupo que va debajo */
+  .group-panel {
+    border-radius: 2.25rem 2.25rem 0 0;
+    /* Con transiciones de vista, el panel se agranda o se achica entre páginas (ver tokens.css) */
+    view-transition-name: group-panel;
+  }
+  .group-panel[data-collapsed] { height: 0; overflow: hidden; }
+  /* Sin la parte superior de CICEA: el panel ocupa todo el ancho desde el borde superior, sin redondeo */
+  .cicea-header[data-no-top] .group-panel { border-radius: 0; }
+
+  /* Capa líquida */
+  .goo-clip {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: calc(var(--panel-top) + 3rem);
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .goo-layer { position: absolute; inset: 0; filter: url(#cicea-goo); }
+  .goo-bubble,
+  .goo-tail,
+  .goo-strip {
+    position: absolute;
+    background: var(--group-base);
+  }
+  .goo-bubble {
+    left: 0;
+    top: 0;
+    width: var(--bw, 0px);
+    height: var(--bh, 0px);
+    border-radius: 999px;
+    transform: translate(var(--bx, 0px), var(--by, 0px));
+    transition:
+      transform 0.65s var(--ease-pop),
+      width 0.65s var(--ease-pop);
+  }
+  /* El cuello une la burbuja con el panel con el ancho completo de la burbuja.
+     En la entrada viaja un poco más lento que la burbuja, para que se estire como líquido. */
+  .goo-tail {
+    left: 0;
+    top: calc(var(--by, 0px) + var(--bh, 0px) / 2);
+    width: var(--bw, 0px);
+    height: calc(var(--panel-top) - var(--by, 0px) - var(--bh, 0px) / 2 + 1.25rem);
+    transform: translateX(var(--bx, 0px));
+    transition:
+      transform 0.9s var(--ease-out-soft) 0.06s,
+      width 0.9s var(--ease-out-soft) 0.06s;
+  }
+  /* La franja va apenas debajo del borde del panel: solo se ve el filete que forma con la cola */
+  /* Apartada de los bordes: si llegara hasta ellos, se asomaría detrás de las esquinas redondeadas
+     de la barra del grupo cuando el hero está colapsado (y las vería "cortadas") */
+  .goo-strip {
+    left: 3rem;
+    right: 3rem;
+    top: calc(var(--panel-top) + 0.3rem);
+    height: 4rem;
+  }
+  [data-cicea-top][data-instant] .goo-bubble,
+  [data-cicea-top][data-instant] .goo-tail { transition: none; }
+
+  .cicea-menu > div { inset-inline: var(--spacing-gutter); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .goo-bubble, .goo-tail { transition: none; }
+  }
+</style>
+
+<script>
+  /**
+   * La burbuja vive en [data-cicea-top], que persiste entre páginas (transition:persist).
+   * - Primera carga: sale del logo de CICEA y viaja al grupo actual.
+   * - Navegación a otro grupo: el grupo actual se lee de <body data-group> de la página nueva
+   *   y la burbuja viaja desde donde estaba.
+   */
+  type Top = HTMLElement & { _place?: (el?: HTMLElement | null, instant?: boolean) => void; _introDone?: boolean };
+
+  const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const visible = (el: HTMLElement) => el.offsetParent !== null;
+
+  function setup(top: Top) {
+    const targets = Array.from(top.querySelectorAll<HTMLElement>("[data-bubble-target]"));
+    const logo = top.querySelector<HTMLElement>("[data-cicea-logo]");
+    const active = () => targets.find((el) => el.getAttribute("aria-current") === "page" && visible(el));
+
+    function place(el?: HTMLElement | null, instant = false) {
+      el ??= active();
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = top.getBoundingClientRect();
+      if (instant) top.setAttribute("data-instant", "");
+      top.style.setProperty("--bx", `${r.left - p.left}px`);
+      top.style.setProperty("--by", `${r.top - p.top}px`);
+      top.style.setProperty("--bw", `${r.width}px`);
+      top.style.setProperty("--bh", `${r.height}px`);
+      targets.forEach((t) => t.toggleAttribute("data-under", t === el));
+      // setTimeout y no requestAnimationFrame: rAF se pausa en pestañas ocultas
+      if (instant) setTimeout(() => top.removeAttribute("data-instant"), 40);
+    }
+    top._place = place;
+
+    // Entrada desde el logo de CICEA (solo si la pestaña está a la vista)
+    const animateIntro = !reduce() && !!logo && document.visibilityState === "visible";
+    top._introDone = !animateIntro;
+    if (animateIntro && logo) {
+      const r = logo.getBoundingClientRect();
+      const p = top.getBoundingClientRect();
+      top.setAttribute("data-instant", "");
+      top.style.setProperty("--bx", `${r.left - p.left + r.width / 2 - 20}px`);
+      top.style.setProperty("--by", `${r.top - p.top + r.height / 2 - 20}px`);
+      top.style.setProperty("--bw", "40px");
+      top.style.setProperty("--bh", "40px");
+      void top.offsetWidth;
+      setTimeout(() => {
+        top.removeAttribute("data-instant");
+        setTimeout(() => {
+          place();
+          setTimeout(() => (top._introDone = true), 900);
+        }, 250);
+      }, 40);
+    } else {
+      place(null, true);
+    }
+
+    new ResizeObserver(() => top._introDone && place(null, true)).observe(top);
+    document.fonts?.ready.then(() => top._introDone && place(null, true));
+    top.dataset.ready = "";
+  }
+
+  /** Header persistido: marcar el grupo de la página nueva y hacer viajar la burbuja */
+  function update(top: Top) {
+    const current = document.body.dataset.group;
+    top.querySelectorAll<HTMLElement>("[data-group-id]").forEach((a) => {
+      if (a.dataset.groupId === current) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    top.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open"));
+    // Con la inundación de color (cambio de grupo) la burbuja ya está en el grupo nuevo: el color crece desde ahí
+    const flooding = document.documentElement.dataset.nav === "group";
+    top._place?.(null, reduce() || flooding);
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<Top>("[data-cicea-top]").forEach((top) => {
+      if (top.dataset.ready === undefined) setup(top);
+      else update(top);
+    });
+  });
+</script>

@@ -1,0 +1,25 @@
+{
+  "name": "@cicea/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Componentes Astro compartidos entre los sitios de los grupos de CICEA.",
+  "type": "module",
+  "exports": {
+    "./CiceaBar.astro": "./src/CiceaBar.astro",
+    "./CiceaHeader.astro": "./src/CiceaHeader.astro",
+    "./EventCard.astro": "./src/EventCard.astro",
+    "./ImagePlaceholder.astro": "./src/ImagePlaceholder.astro",
+    "./SectionDivider.astro": "./src/SectionDivider.astro",
+    "./DotDivider.astro": "./src/DotDivider.astro",
+    "./DotMark.astro": "./src/DotMark.astro",
+    "./DotField.astro": "./src/DotField.astro",
+    "./dots": "./src/dots.ts",
+    "./CiceaMark.astro": "./src/CiceaMark.astro"
+  },
+  "peerDependencies": {
+    "astro": "*"
+  },
+  "dependencies": {
+    "@cicea/design-tokens": "*"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@cicea/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tokens del sistema de diseño de CICEA (Tailwind v4 @theme), según el Manual de Identidad Visual (nov. 2026).",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./groups": "./groups.ts"
+  },
+  "files": [
+    "tokens.css",
+    "groups.ts"
+  ],
+  "dependencies": {
+    "@fontsource-variable/comfortaa": "^5.3.0",
+    "@fontsource-variable/ibm-plex-sans": "^5.3.0"
+  }
+}

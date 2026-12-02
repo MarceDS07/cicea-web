@@ -1,0 +1,55 @@
+---
+/**
+ * Tarjeta de evento / difusión, inspirada en las de "Upcoming Events" de Flatiron:
+ * alta, con borde fino, categoría arriba, título + tipo, fecha destacada y un pie (ponente, medio…).
+ * Toda la tarjeta es un enlace cuando tiene `href`.
+ */
+interface Props {
+  category: string;
+  title: string;
+  kind: string;
+  date: string;
+  /** Fecha en formato ISO para <time datetime> */
+  datetime?: string;
+  time?: string;
+  footLabel?: string;
+  foot?: string;
+  href?: string;
+  /** Texto para lectores de pantalla cuando el enlace abre otro sitio */
+  externalLabel?: string;
+}
+const { category, title, kind, date, datetime, time, footLabel, foot, href, externalLabel } = Astro.props;
+const Tag = href ? "a" : "div";
+const external = href?.startsWith("http");
+---
+<Tag
+  href={href}
+  class="event-card group relative flex h-full min-h-[17rem] flex-col rounded-card border border-line bg-card p-5 transition-[border-color,transform,box-shadow] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group hover:shadow-[0_18px_40px_-28px_rgb(31_26_23/0.5)]"
+>
+  <p class="flex items-center gap-2 text-[0.8rem] font-medium text-ink-soft">
+    <span aria-hidden="true" class="size-2 rounded-full bg-group"></span>
+    {category}
+  </p>
+  <h3 class="mt-3 font-display text-[1.2rem] leading-snug">
+    <span class="line-clamp-4" title={title}>{title}</span>
+    {external && externalLabel && <span class="sr-only"> ({externalLabel})</span>}
+  </h3>
+  <p class="text-[1.05rem] font-medium text-group">{kind}</p>
+
+  <p class="mt-4 font-tabular text-[0.95rem] font-semibold">
+    <time datetime={datetime}>{date}</time>
+  </p>
+  {time && <p class="font-tabular text-sm text-ink-soft">{time}</p>}
+
+  {foot && (
+    <div class="mt-auto pt-6">
+      {footLabel && <p class="text-xs text-ink-soft">{footLabel}</p>}
+      <p class="text-sm font-semibold">{foot}</p>
+    </div>
+  )}
+  {href && (
+    <span aria-hidden="true" class="absolute right-4 bottom-4 grid size-8 place-items-center rounded-full bg-group-soft text-group transition-transform duration-300 ease-pop group-hover:translate-x-0.5 group-hover:-rotate-12">
+      {external ? "↗" : "→"}
+    </span>
+  )}
+</Tag>

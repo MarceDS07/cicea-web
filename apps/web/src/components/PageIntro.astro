@@ -1,0 +1,18 @@
+---
+/**
+ * Encabezado de página interna. Va debajo de la barra del grupo, sobre el fondo papel:
+ * en las secciones el hero queda colapsado.
+ */
+import DotDivider from "@cicea/ui/DotDivider.astro";
+interface Props {
+  title: string;
+  lead?: string;
+}
+const { title, lead } = Astro.props;
+---
+<header class="mx-auto max-w-page px-gutter pt-12 md:pt-16">
+  <DotDivider />
+  <h1 class="panel-in mt-6 text-display">{title}</h1>
+  {lead && <p class="panel-in mt-4 max-w-prose text-lead text-ink-soft" style="--d:120ms">{lead}</p>}
+  <slot />
+</header>

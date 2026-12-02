@@ -1,0 +1,44 @@
+---
+/** Una publicación: título, autores, medio, estado y enlace (DOI o URL). */
+import type { Publicacion, TipoPublicacion } from "~/content/provisional";
+import type { Lang } from "~/i18n/ui";
+
+interface Props {
+  pub: Publicacion;
+  lang: Lang;
+  /** Mostrar el año junto a los autores (en listas que no agrupan por año) */
+  showYear?: boolean;
+  /** Mostrar el tipo (artículo, capítulo…) */
+  showType?: boolean;
+}
+const { pub: p, lang, showYear = false, showType = true } = Astro.props;
+const li = lang === "es" ? 0 : 1;
+const tipoLabel: Record<TipoPublicacion, [string, string]> = {
+  articulo: ["Artículo", "Article"],
+  capitulo: ["Capítulo", "Chapter"],
+  ponencia: ["Ponencia", "Conference paper"],
+  libro: ["Libro", "Book"],
+  divulgacion: ["Divulgación", "Outreach article"],
+  registro: ["Registro", "Registration"],
+};
+const href = p.doi ? `https://doi.org/${p.doi}` : p.enlace;
+// Los autores suelen terminar en inicial con punto ("Maiche, A."): se quita para no duplicarlo
+const autores = p.autores.replace(/\.\s*$/, "");
+---
+<div class="max-w-prose">
+  {(showType || p.enPrensa) && (
+    <p class="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-ink-soft uppercase">
+      {showType && <span>{tipoLabel[p.tipo][li]}</span>}
+      {p.enPrensa && <span class="rounded-full bg-group-soft px-2 py-0.5 text-group normal-case">{lang === "es" ? "En prensa" : "In press"}</span>}
+    </p>
+  )}
+  <p class="mt-1 font-display text-lg leading-snug">{p.titulo}</p>
+  <p class="mt-1 text-sm text-ink-soft">
+    {autores}{showYear && <> <span class="font-tabular">({p.anio})</span></>}.{p.medio && <> <em>{p.medio}</em>.</>}
+  </p>
+  {href && (
+    <a class="mt-1 inline-block break-all font-tabular text-sm text-group hover:underline" href={href}>
+      {p.doi ? `doi:${p.doi}` : lang === "es" ? "Ver publicación ↗" : "View publication ↗"}
+    </a>
+  )}
+</div>

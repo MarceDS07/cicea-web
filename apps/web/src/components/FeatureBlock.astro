@@ -1,0 +1,39 @@
+---
+/**
+ * Bloque destacado (patrón de Ai2): imagen grande + tarjeta oscura superpuesta que la pisa.
+ * `flip` invierte los lados para alternar bloques.
+ */
+import ImagePlaceholder from "@cicea/ui/ImagePlaceholder.astro";
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text: string;
+  cta: string;
+  href: string;
+  photo: string;
+  seed?: number;
+  flip?: boolean;
+  lang?: "es" | "en";
+}
+const { eyebrow, title, text, cta, href, photo, seed = 1, flip = false, lang = "es" } = Astro.props;
+---
+<article data-reveal class="relative grid items-center lg:grid-cols-12">
+  <div class:list={["lg:row-start-1", flip ? "lg:col-start-6 lg:col-end-13" : "lg:col-start-1 lg:col-end-8"]}>
+    <ImagePlaceholder label={photo} ratio="16 / 11" seed={seed} lang={lang} />
+  </div>
+  <div
+    class:list={[
+      "on-dark relative z-10 -mt-14 mx-4 rounded-card p-7 shadow-[0_30px_60px_-30px_rgb(31_26_23/0.6)] md:mx-10 md:p-10 lg:row-start-1 lg:mx-0 lg:mt-0",
+      flip ? "lg:col-start-1 lg:col-end-7" : "lg:col-start-7 lg:col-end-13",
+    ]}
+  >
+    <p class="font-tabular text-sm font-medium tracking-wide text-group uppercase">{eyebrow}</p>
+    <h3 class="mt-3 text-h2">{title}</h3>
+    <p class="mt-4 text-ink-soft">{text}</p>
+    <a href={href} class="btn-primary btn-arrow mt-7">
+      {cta}
+      <span class="btn-arrow__icon" aria-hidden="true">→</span>
+    </a>
+  </div>
+</article>

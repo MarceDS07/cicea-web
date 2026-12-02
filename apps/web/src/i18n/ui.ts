@@ -1,0 +1,87 @@
+export type Lang = "es" | "en";
+export const langs: Lang[] = ["es", "en"];
+
+/**
+ * Secciones de Cognición Numérica y su ruta en cada idioma, bajo la ruta del grupo dentro del sitio de CICEA
+ * (/cognicion-numerica/… y /en/numerical-cognition/…). La clave es estable; la ruta es la URL pública.
+ */
+/** Ruta base del sitio ("" en local; "/cicea-web" en GitHub Pages). */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+/** Antepone la ruta base a una ruta absoluta del sitio ("/x/" → "/cicea-web/x/"). */
+export const withBase = (path: string) => `${BASE}${path}`;
+const CN = { es: withBase("/cognicion-numerica"), en: withBase("/en/numerical-cognition") } as const;
+export const routes = {
+  inicio: { es: `${CN.es}/`, en: `${CN.en}/` },
+  // Investigación y Publicaciones van juntas en "Proyectos" (dos pestañas: #investigacion y #publicaciones)
+  proyectos: { es: `${CN.es}/proyectos/`, en: `${CN.en}/projects/` },
+  recursos: { es: `${CN.es}/recursos/`, en: `${CN.en}/resources/` },
+  equipo: { es: `${CN.es}/equipo/`, en: `${CN.en}/team/` },
+  difusion: { es: `${CN.es}/difusion/`, en: `${CN.en}/outreach/` },
+  contacto: { es: `${CN.es}/contacto/`, en: `${CN.en}/contact/` },
+} as const;
+export type RouteKey = keyof typeof routes;
+
+export const nav: RouteKey[] = ["proyectos", "recursos", "equipo", "difusion", "contacto"];
+
+export const ui = {
+  es: {
+    "site.name": "Cognición Numérica",
+    "site.description":
+      "Grupo de investigación de CICEA (Udelar) que estudia cómo niñas y niños desarrollan el sentido numérico y cómo favorecer el aprendizaje de la matemática en el aula.",
+    "skip": "Saltar al contenido",
+    "nav.label": "Secciones de Cognición Numérica",
+    "nav.menu": "Menú",
+    "lang.switch": "English",
+    "lang.switchLabel": "Ver esta página en inglés",
+    "notTranslated": "Este contenido todavía no está traducido.",
+    "footer.contact": "Contacto",
+    "footer.group": "Un grupo de",
+    "footer.udelar": "Universidad de la República, Uruguay",
+    "provisional": "Contenido migrado del sitio anterior, pendiente de actualización.",
+    "page.proyectos": "Proyectos",
+    "page.investigacion": "Investigación",
+    "page.publicaciones": "Publicaciones",
+    "page.recursos": "Recursos",
+    "page.equipo": "Equipo",
+    "page.difusion": "Difusión",
+    "page.contacto": "Contacto",
+    "page.inicio": "Inicio",
+  },
+  en: {
+    "site.name": "Numerical Cognition",
+    "site.description":
+      "A CICEA (Udelar) research group studying how children develop number sense and how to support mathematics learning in the classroom.",
+    "skip": "Skip to content",
+    "nav.label": "Numerical Cognition sections",
+    "nav.menu": "Menu",
+    "lang.switch": "Español",
+    "lang.switchLabel": "View this page in Spanish",
+    "notTranslated": "This content has not been translated yet. Showing the Spanish original.",
+    "footer.contact": "Contact",
+    "footer.group": "A research group of",
+    "footer.udelar": "Universidad de la República, Uruguay",
+    "provisional": "Content migrated from the previous site, pending update.",
+    "page.proyectos": "Projects",
+    "page.investigacion": "Research",
+    "page.publicaciones": "Publications",
+    "page.recursos": "Resources",
+    "page.equipo": "Team",
+    "page.difusion": "Outreach",
+    "page.contacto": "Contact",
+    "page.inicio": "Home",
+  },
+} as const;
+
+export type UiKey = keyof (typeof ui)["es"];
+
+export function useT(lang: Lang) {
+  return (key: UiKey) => ui[lang][key] ?? ui.es[key];
+}
+
+export function otherLang(lang: Lang): Lang {
+  return lang === "es" ? "en" : "es";
+}
+
+export function pageTitle(key: RouteKey, lang: Lang) {
+  return ui[lang][`page.${key}` as UiKey];
+}

@@ -1,0 +1,163 @@
+/**
+ * CONTENIDO PROVISORIO, copiado tal cual del sitio actual (cognicionnumerica.cicea.uy).
+ * Se reemplaza por las consultas a Sanity en la fase de desarrollo del CMS.
+ * Las formas de los tipos siguen el modelo de contenido del brief.
+ * Publicaciones y difusión ya están actualizadas (dic. 2026) y viven en sus propios archivos.
+ * `en` vacío = no traducido: la página en inglés lo indica, sin mezclar idiomas en silencio.
+ */
+
+type L = { es: string; en?: string };
+
+export interface Proyecto {
+  slug: string;
+  inicio: number;
+  titulo: L;
+  resumen: L;
+  financiador?: string;
+}
+
+export interface Recurso {
+  titulo: L;
+  publico: ("docentes" | "familias" | "investigadores")[];
+  tipo: "app" | "libro" | "plataforma";
+  descripcion: L;
+}
+
+export interface Persona {
+  nombre: string;
+  formacion?: string;
+  estado: "actual" | "externo";
+}
+
+export const proyectos: Proyecto[] = [
+  {
+    slug: "aprendiendo-matematica-pares-maquinas",
+    inicio: 2020,
+    titulo: { es: "Aprendiendo matemática a través de la interacción con pares y máquinas inteligentes" },
+    resumen: { es: "Proyecto financiado por la ANII en el que se diseñó una segunda versión de la Prueba Uruguaya de Matemática (PUMA)." },
+    financiador: "ANII",
+  },
+  {
+    slug: "intervenciones-en-el-aula",
+    inicio: 2015,
+    titulo: { es: "Intervenciones en el aula para favorecer el aprendizaje de la matemática" },
+    resumen: { es: "Pequeñas intervenciones para comprender los efectos de distintos programas de estimulación y mejorar las condiciones de niños y adolescentes para aprender matemática." },
+  },
+  {
+    slug: "juegos-de-estimacion-con-cartas",
+    inicio: 2014,
+    titulo: { es: "Juegos de estimación mediante cartas: favoreciendo el aprendizaje de la matemática" },
+    resumen: { es: "Un programa de estimulación del Sistema Numérico Aproximado (sesiones de 20 minutos durante 15 días) llevado a cabo por las propias maestras. Los resultados preliminares muestran una mejora importante de las competencias matemáticas." },
+  },
+  {
+    slug: "jugando-a-estimar",
+    inicio: 2013,
+    titulo: { es: "Jugando a estimar: preparando el aprendizaje de la matemática" },
+    resumen: { es: "Programa de entrenamiento con juegos en tablets para mejorar la precisión del Sistema Numérico Aproximado en 800 niños de 6 años. La mejora en precisión se acompañó de mejoras en el desempeño matemático." },
+  },
+];
+
+export const recursos: Recurso[] = [
+  {
+    titulo: { es: "PUMA · Prueba Uruguaya de Matemática", en: "PUMA · Uruguayan Mathematics Test" },
+    publico: ["docentes", "investigadores"],
+    tipo: "plataforma",
+    descripcion: {
+      es: "Plataforma que evalúa las competencias matemáticas tempranas en niñas y niños de 5 a 7 años. Se aplica de forma grupal o individual, autoadministrada en tablets, computadoras o celulares.",
+    },
+  },
+  {
+    titulo: { es: "Matemáticas Monstruosas (libro)", en: "Matemáticas Monstruosas (book)" },
+    publico: ["docentes", "familias"],
+    tipo: "libro",
+    descripcion: { es: "Actividades pensadas para niños de 2.º y 3.º año de escuela, para trabajar la estimación de cantidades y las magnitudes de tiempo, espacio y cantidad." },
+  },
+  {
+    titulo: { es: "Matemáticas Monstruosas (app)", en: "Matemáticas Monstruosas (app)" },
+    publico: ["docentes", "familias"],
+    tipo: "app",
+    descripcion: { es: "Tres mini-juegos diseñados para las tablets del Plan Ceibal (Android)." },
+  },
+  {
+    titulo: { es: "Pro Futuro: lecturas sobre la cognición matemática temprana" },
+    publico: ["docentes", "investigadores"],
+    tipo: "libro",
+    descripcion: { es: "Libro de lecturas sobre cognición matemática temprana." },
+  },
+];
+
+export const equipo: Persona[] = [
+  { nombre: "Alejandro Maiche", formacion: "Dr. en Psicología", estado: "actual" },
+  { nombre: "Marcela Mena", formacion: "Antropóloga, Mag. en Ciencias Cognitivas", estado: "actual" },
+  { nombre: "Paola García", formacion: "Maestra, Mag. en Educación", estado: "actual" },
+  { nombre: "Lucia Puyol", estado: "actual" },
+  { nombre: "Estela Chauvie", estado: "actual" },
+  { nombre: "Natalia Colino", estado: "actual" },
+  { nombre: "Dinorah De León", formacion: "Mag. en Ciencias Cognitivas", estado: "actual" },
+  { nombre: "Nadir Díaz", formacion: "Psicólogo, Mag. en Ciencias Cognitivas", estado: "actual" },
+  { nombre: "Pablo Araujo", estado: "actual" },
+  { nombre: "Justin Halberda", estado: "externo" },
+  { nombre: "Elizabeth Spelke", estado: "externo" },
+];
+
+export const instituciones: { nombre: string; rol: L }[] = [
+  {
+    nombre: "ANII",
+    rol: { es: "Financió el desarrollo de PUMA y de Matemáticas Monstruosas.", en: "Funded the development of PUMA and Matemáticas Monstruosas." },
+  },
+  {
+    nombre: "Plan Ceibal",
+    rol: { es: "Las apps del grupo están pensadas para las tablets de Ceibal.", en: "The group's apps are designed for Ceibal tablets." },
+  },
+  {
+    nombre: "Universidad de la República",
+    rol: { es: "El grupo es parte de CICEA, centro de la Udelar.", en: "The group is part of CICEA, a Udelar center." },
+  },
+];
+
+export interface Post {
+  slug: string;
+  fecha: string; // ISO
+  titulo: L;
+  extracto: L;
+}
+
+/** Posts del blog actual (último de 2020: se actualizan después de la presentación) */
+export const posts: Post[] = [
+  {
+    slug: "prueba-uruguaya-de-matematica-puma",
+    fecha: "2020-11-18",
+    titulo: { es: "Prueba Uruguaya de Matemática (PUMA)", en: "Uruguayan Mathematics Test (PUMA)" },
+    extracto: {
+      es: "Una segunda versión de PUMA: niños de 5 y 6 años resuelven 9 tareas en tablets, guiados por audio, en un recorrido por el país junto a Noa, Enzo y la maestra.",
+    },
+  },
+  {
+    slug: "monstruosas",
+    fecha: "2017-02-21",
+    titulo: { es: "Matemáticas Monstruosas" },
+    extracto: {
+      es: "Un libro de actividades y una app de tres mini-juegos para trabajar estimación y magnitudes de tiempo, espacio y cantidad.",
+    },
+  },
+  {
+    slug: "laschool-2016",
+    fecha: "2016-01-22",
+    titulo: { es: "LASchool 2016" },
+    extracto: { es: "Alejandro Maiche participa en la LASchool 2016 en Buenos Aires, Argentina." },
+  },
+];
+
+export function formatFecha(iso: string, lang: "es" | "en", precision: "dia" | "mes" = "dia") {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
+  return new Intl.DateTimeFormat(lang === "es" ? "es-UY" : "en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "long",
+    ...(precision === "dia" ? { day: "numeric" } : {}),
+  }).format(date);
+}
+
+export { publicaciones, registros, type Publicacion, type TipoPublicacion } from "./publicaciones";
+export { difusion, type Difusion } from "./difusion";

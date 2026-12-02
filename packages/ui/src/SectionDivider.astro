@@ -1,0 +1,46 @@
+---
+/**
+ * Divisor entre secciones: línea fina + una fila de puntos al centro que crece y decrece
+ * (una pequeña recta numérica). Los puntos se expanden uno a uno al entrar en pantalla.
+ */
+interface Props {
+  count?: number;
+  class?: string;
+}
+const { count = 9, class: className = "" } = Astro.props;
+const mid = (count - 1) / 2;
+const dots = Array.from({ length: count }, (_, i) => {
+  const k = 1 - Math.abs(i - mid) / (mid + 1); // 0..1, máximo al centro
+  return { size: 4 + k * 9, opacity: 0.35 + k * 0.65, delay: Math.abs(i - mid) * 70 };
+});
+---
+<div role="separator" class={`section-divider mx-auto flex max-w-page items-center gap-5 px-gutter ${className}`}>
+  <span class="divider-line h-px flex-1 bg-line"></span>
+  <span data-reveal class="flex items-center gap-2" aria-hidden="true">
+    {dots.map((d) => (
+      <span
+        class="divider-dot block rounded-full bg-group"
+        style={`width:${d.size}px;height:${d.size}px;opacity:${d.opacity};--d:${d.delay}ms`}
+      />
+    ))}
+  </span>
+  <span class="divider-line h-px flex-1 bg-line"></span>
+</div>
+
+<style>
+  .section-divider { padding-block: calc(var(--spacing-section) * 0.6); }
+  /* Los puntos crecen desde 0 cuando el divisor entra en pantalla */
+  :global(html.js) .section-divider [data-reveal] { opacity: 1; transform: none; }
+  :global(html.js) .section-divider [data-reveal] .divider-dot { transform: scale(0); transition: transform 0.55s var(--ease-pop) var(--d); }
+  :global(html.js) .section-divider [data-reveal].is-in .divider-dot { transform: scale(1); }
+  /* Las líneas se extienden desde el centro */
+  .divider-line { transform-origin: var(--origin, center); }
+  .divider-line:first-child { --origin: right; }
+  .divider-line:last-child { --origin: left; }
+  :global(html.js) .section-divider .divider-line { transform: scaleX(0); transition: transform 0.9s var(--ease-out-soft) 0.15s; }
+  :global(html.js) .section-divider:has(.is-in) .divider-line { transform: scaleX(1); }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .section-divider .divider-dot,
+    :global(html.js) .section-divider .divider-line { transform: none; transition: none; }
+  }
+</style>

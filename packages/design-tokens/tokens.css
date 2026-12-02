@@ -1,0 +1,374 @@
+/*
+ * Sistema de diseño CICEA: tokens compartidos por todos los grupos.
+ * Tailwind v4: cada variable de @theme genera utilidades (bg-paper, text-ink, font-display, …).
+ *
+ * Basado en el Manual de Identidad Visual de CICEA (noviembre 2026):
+ *   - Tipografías: IBM Plex Sans (texto y títulos), Comfortaa (logotipos "cicea" y de cada grupo).
+ *     Comfortaa también para números y antetítulos (decisión del piloto, no está en el manual).
+ *   - Paleta: #f8f6f4 · #ffecff · #803f99 · #4c1f5d · #625c5f · #26232b.
+ * Los colores de subsección (un color por grupo) no están en el manual: son decisión del piloto.
+ * Contrastes calculados sobre --color-paper (WCAG 2.2 AA, texto normal ≥ 4.5:1):
+ *   ink 14.4:1 · ink-soft 6.1:1 · cicea 6.3:1 · colores de grupo 4.98–6.54:1 (ver [data-group] abajo)
+ */
+
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "@fontsource-variable/ibm-plex-sans/wght-italic.css";
+@import "@fontsource-variable/comfortaa/wght.css";
+
+@theme {
+  /* — Superficies y texto (manual: #f8f6f4 fondo, #26232b casi negro, #625c5f gris) — */
+  --color-paper: #f8f6f4;
+  --color-paper-deep: #efebe8;
+  --color-card: #ffffff;
+  --color-ink: #26232b;
+  --color-ink-soft: #625c5f;
+  --color-line: #e3dedd;
+
+  /* — Marca CICEA (manual: violeta #803f99, ciruela #4c1f5d, rosa lila #ffecff) — */
+  --color-cicea: #803f99;
+  --color-cicea-deep: #4c1f5d;
+  --color-cicea-soft: #ffecff;
+  --color-cicea-ink: #ffffff;
+
+  /* — Color de subsección: cada grupo lo redefine con [data-group] — */
+  --color-group: var(--color-cicea);
+  --color-group-soft: var(--color-cicea-soft);
+
+  /* — Puntos: los únicos colores saturados del sistema — */
+  --color-dot-coral: #e8573f;
+  --color-dot-amber: #f2a900;
+  --color-dot-teal: #12a39a;
+  --color-dot-blue: #2e6fdb;
+  --color-dot-violet: #803f99;
+
+  /* — Tipografía — */
+  /* Manual: IBM Plex Sans para texto y títulos; Comfortaa solo para el logotipo */
+  --font-display: "IBM Plex Sans Variable", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  /* Números y antetítulos en Comfortaa (decidido el 01/12/2026): redondos, a tono con el logotipo.
+     Ojo: sus cifras no son de ancho fijo; para tablas o contadores animados conviene una fuente tabular. */
+  --font-number: "Comfortaa Variable", "Comfortaa", system-ui, sans-serif;
+  --font-logo: "Comfortaa Variable", "Comfortaa", system-ui, sans-serif;
+
+  /* Escala tipográfica fluida (móvil → escritorio) */
+  --text-display: clamp(2.6rem, min(1.6rem + 4.2vw, 10svh), 5rem); /* también limitado por el alto: el hero entra en pantalla */
+  --text-display--line-height: 1.02;
+  --text-h1: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem);
+  --text-h1--line-height: 1.08;
+  --text-h2: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-h3: 1.3rem;
+  --text-h3--line-height: 1.3;
+  --text-lead: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  --text-lead--line-height: 1.55;
+
+  /* — Espaciado y forma — */
+  --spacing-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --spacing-section: clamp(4rem, 2.5rem + 6vw, 8rem);
+  --radius-card: 0.9rem;
+  --container-page: 76rem;
+  --container-prose: 42rem;
+
+  /* — Movimiento — */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-soft: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* pequeño rebote al expandirse */
+}
+
+/*
+ * Colores de subsección: opción C "Cálidos y vivos" (elegida el 30/11/2026, a confirmar con el manual de marca).
+ * Contraste (WCAG AA ≥ 4.5:1): grupo/papel · grupo/suave · blanco/grupo
+ *   Evaluación del desarrollo  verde bosque     5.93 · 5.39 · 6.39
+ *   Desarrollo del lenguaje    azul petróleo    6.35 · 5.60 · 6.84
+ *   Cognición Numérica         naranja quemado  4.98 · 4.62 · 5.37
+ *   Tecnología y educación     frambuesa        6.54 · 5.70 · 7.05
+ */
+/*
+ * Cada grupo define:
+ *   --group-base       el color del grupo (fijo, no cambia de contexto)
+ *   --group-soft-base  su tinte suave
+ *   --group-on-dark    versión clara para texto sobre fondo oscuro (≥ 6.5:1 sobre #26232b)
+ *   --group-on-color   texto secundario sobre el color del grupo (≥ 4.5:1)
+ * y los contextos (.on-group, .on-dark, .on-paper) reasignan --color-* a partir de ellos.
+ */
+[data-group] {
+  --color-group: var(--group-base);
+  --color-group-soft: var(--group-soft-base);
+}
+[data-group="evaluacion-desarrollo"] { --group-base: #2f6b3a; --group-soft-base: #e3efe3; --group-on-dark: #8fd19e; --group-on-color: #eef6ef; }
+[data-group="desarrollo-lenguaje"]   { --group-base: #1f5f8b; --group-soft-base: #deeaf3; --group-on-dark: #8cc6ee; --group-on-color: #eaf2f8; }
+[data-group="cognicion-numerica"]    { --group-base: #b34a17; --group-soft-base: #fbebe0; --group-on-dark: #f08a5d; --group-on-color: #f9f1ec; }
+[data-group="tecnologia-educacion"]  { --group-base: #9b2f63; --group-soft-base: #f6e2eb; --group-on-dark: #f0a3c8; --group-on-color: #f9eef3; }
+
+/* ── Contextos de color: los componentes usan siempre los mismos tokens y se adaptan al fondo ── */
+.on-group {
+  --color-ink: #ffffff;
+  --color-ink-soft: var(--group-on-color);
+  --color-line: rgb(255 255 255 / 0.32);
+  --color-group: #ffffff;
+  --color-group-soft: rgb(255 255 255 / 0.14);
+  --btn-on: var(--group-base);
+  background: var(--group-base);
+  color: var(--color-ink);
+}
+.on-dark {
+  --color-ink: #ffffff;
+  --color-ink-soft: #d9d4d6;
+  --color-line: rgb(255 255 255 / 0.18);
+  --color-card: #322e38;
+  --color-group: var(--group-on-dark);
+  --color-group-soft: rgb(255 255 255 / 0.08);
+  --btn-on: #26232b;
+  background: #26232b;
+  color: var(--color-ink);
+}
+.on-paper {
+  --color-ink: #26232b;
+  --color-ink-soft: #625c5f;
+  --color-line: #e3dedd;
+  --color-card: #ffffff;
+  --color-group: var(--group-base);
+  --color-group-soft: var(--group-soft-base);
+  --btn-on: #ffffff;
+  color: var(--color-ink);
+}
+
+@layer base {
+  html {
+    overflow-x: clip; /* nunca scroll horizontal (clip no rompe position: sticky) */
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 106.25%; /* 17px: lectura cómoda */
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body { min-height: 100dvh; line-height: 1.6; }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  :focus-visible {
+    outline: 3px solid var(--color-group);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection { background: var(--color-group-soft); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.8rem 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    transition: transform 0.2s var(--ease-out-soft), background-color 0.2s;
+  }
+  .btn-primary { background: var(--color-group); color: var(--btn-on, #fff); }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-group) 28%, transparent);
+  }
+  /* Píldora con flecha en círculo (patrón de Ai2, con el color del grupo) */
+  .btn-arrow { padding-right: 0.45rem; }
+  .btn-arrow .btn-arrow__icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: var(--btn-on, #fff);
+    color: var(--color-group);
+    transition: transform 0.3s var(--ease-pop);
+  }
+  .btn-arrow:hover .btn-arrow__icon { transform: translateX(3px) rotate(-8deg); }
+  .btn-secondary { border: 2px solid var(--color-ink); }
+  .btn-secondary:hover { background: var(--color-card); transform: translateY(-1px); }
+  .eyebrow {
+    font-family: var(--font-number);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-group);
+  }
+  .btn-link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    color: var(--color-ink-soft);
+  }
+  .btn-link:hover { color: var(--color-ink); }
+
+  /* ── Puntos: se expanden al aparecer y se comprimen al irse ── */
+  .dot-in,
+  .dot-out,
+  .dot-idle {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .dot-in {
+    animation: dot-in 0.55s var(--ease-pop) var(--d, 0s) backwards;
+  }
+  /* Durante la tarea de estimación la aparición es casi instantánea, para no regalar tiempo de conteo */
+  .dot-in.fast {
+    animation-duration: 0.18s;
+    animation-timing-function: var(--ease-out-soft);
+  }
+  .dot-out {
+    animation: dot-out 0.26s var(--ease-in-soft) var(--d, 0s) forwards;
+  }
+  /* Respiración muy leve de los puntos decorativos, después de expandirse */
+  .dot-in.dot-idle {
+    animation:
+      dot-in 0.55s var(--ease-pop) var(--d, 0s) backwards,
+      dot-breathe 6s ease-in-out calc(var(--d, 0s) + 0.6s) infinite;
+  }
+  @keyframes dot-in { from { transform: scale(0); } }
+  @keyframes dot-out { to { transform: scale(0); } }
+  @keyframes dot-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.82); }
+  }
+
+  /* ── Paneles (textos del juego, menú móvil): crecen desde un poco más chicos ── */
+  .panel-in {
+    transform-origin: left top;
+    animation: panel-in 0.5s var(--ease-out-soft) var(--d, 0s) backwards;
+  }
+  .panel-out {
+    transform-origin: left top;
+    animation: panel-out 0.24s var(--ease-in-soft) forwards;
+  }
+  @keyframes panel-in { from { opacity: 0; transform: scale(0.96) translateY(8px); } }
+  @keyframes panel-out { to { opacity: 0; transform: scale(0.97); } }
+
+  /* ── Aparición al hacer scroll (data-reveal). Solo con JS: sin JS todo se ve igual ── */
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: scale(0.94) translateY(18px);
+    transform-origin: center top;
+    transition:
+      opacity 0.7s var(--ease-out-soft) var(--d, 0s),
+      transform 0.85s var(--ease-out-soft) var(--d, 0s);
+  }
+  html.js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot-in, .dot-in.dot-idle, .panel-in { animation: none; }
+    .dot-out, .panel-out { animation: none; opacity: 0; }
+    html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  }
+}
+
+@utility font-tabular {
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Transiciones de vista entre páginas ──
+ * El panel del grupo (hero) cambia de altura entre la portada y las secciones: se recorta desde arriba
+ * en vez de deformarse. La barra del grupo se desliza a su nuevo lugar.
+ */
+::view-transition-group(group-panel),
+::view-transition-group(group-bar) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-group(group-panel) { overflow: clip; }
+::view-transition-old(group-panel),
+::view-transition-new(group-panel) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: 50% 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ── Hero al hacer scroll ──
+ * El script de la barra del grupo pone --hero-p (0 → 1) en el panel mientras el hero sale de pantalla:
+ * su contenido baja más lento que la página (parallax) y se desvanece un poco.
+ */
+[data-group-panel]:not([data-collapsed]) { overflow: clip; }
+[data-group-panel]:not([data-collapsed]) #contenido > * {
+  transform: translateY(calc(var(--hero-p, 0) * 22vh));
+  opacity: calc(1 - var(--hero-p, 0) * 0.75);
+  will-change: transform, opacity;
+}
+
+/* ── Hero que entra entero en la primera pantalla ──
+ * .hero-fit = alto de pantalla menos la barra del grupo (--bar-h). En pantallas horizontales es exacto;
+ * en celular y vertical es un mínimo (si el contenido no entra, crece en vez de cortarse).
+ * .hero-stage limita el ancho del recuadro del juego según el alto disponible (relación 3:2),
+ * así el recuadro nunca empuja la franja de números fuera de la pantalla.
+ */
+:root { --bar-h: 3.9rem; }
+/* Con el header de CICEA encima, el hero también descuenta su altura (4rem; 4.5rem desde 64rem) */
+body[data-cicea-header] { --bar-h: calc(3.9rem + 4rem); }
+@media (min-width: 64rem) { body[data-cicea-header] { --bar-h: calc(3.9rem + 4.5rem); } }
+.hero-fit { min-height: calc(100svh - var(--bar-h)); }
+.hero-stage { width: 100%; max-width: max(15rem, calc((100svh - 31rem) * 1.5)); margin-inline: auto; }
+/* Pantallas horizontales desde 48rem (notebooks, tablets apaisadas): dos columnas y alto exacto */
+@media (min-width: 48rem) and (orientation: landscape) {
+  .hero-fit { height: calc(100svh - var(--bar-h)); min-height: 30rem; }
+  .hero-stage { max-width: calc((100svh - var(--bar-h) - 13.6rem) * 1.5); margin-inline: auto 0; }
+}
+
+/* ── Difuminado violeta en fotografías (Manual, p. 12) ──
+ * Degradé de violeta desde el borde inferior. Usar en el contenedor de cualquier foto: class="photo-fade".
+ */
+.photo-fade { position: relative; isolation: isolate; }
+.photo-fade::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 60%;
+  background: linear-gradient(to top, rgb(128 63 153 / 0.92), rgb(128 63 153 / 0.45) 45%, rgb(128 63 153 / 0));
+  pointer-events: none;
+  z-index: 1;
+}
+
+
+/* ── Cambio de grupo: inundación de color ──
+ * Al ir a otro grupo desde el header de CICEA, la página nueva aparece dentro de un círculo que crece
+ * desde la burbuja del grupo destino (--flood-x/--flood-y, los calcula el layout) hasta cubrir la pantalla.
+ * Durante ese cambio, header, barra y hero se animan juntos con la página (sin transiciones propias).
+ */
+html[data-nav="group"] [data-cicea-top],
+html[data-nav="group"] [data-group-panel],
+html[data-nav="group"] [data-group-bar] { view-transition-name: none !important; }
+html[data-nav="group"]::view-transition-old(root) { animation: none !important; }
+html[data-nav="group"]::view-transition-new(root) {
+  animation: color-flood 0.9s cubic-bezier(0.65, 0, 0.35, 1) both !important;
+}
+@keyframes color-flood {
+  from { clip-path: circle(0 at var(--flood-x, 50%) var(--flood-y, 0)); }
+  to { clip-path: circle(150vmax at var(--flood-x, 50%) var(--flood-y, 0)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-nav="group"]::view-transition-new(root) { animation: none !important; }
+}

@@ -1,0 +1,40 @@
+---
+/**
+ * Marcador de posición para fotos que todavía no existen.
+ * Muestra un patrón de puntos y una etiqueta que dice qué foto va en ese lugar.
+ * Lleva el difuminado violeta del manual (.photo-fade), igual que las fotos reales.
+ * Se reemplaza por <Image> de Astro cuando llegue la foto real (desde Sanity).
+ */
+import { cloud, seeded } from "./dots";
+
+interface Props {
+  /** Qué foto va acá, p. ej. "Niños usando PUMA en el aula" */
+  label: string;
+  /** Relación de aspecto CSS, p. ej. "4 / 3" */
+  ratio?: string;
+  seed?: number;
+  class?: string;
+  lang?: "es" | "en";
+}
+const { label, ratio = "4 / 3", seed = 7, class: className = "", lang = "es" } = Astro.props;
+const W = 400;
+const H = 300;
+const dots = cloud(46, { w: W, h: H, rMin: 4, rMax: 16, pad: 6, rand: seeded(seed) });
+const prefix = lang === "es" ? "Foto pendiente" : "Photo to come";
+---
+<div
+  role="img"
+  aria-label={`${prefix}: ${label}`}
+  class={`photo-fade relative overflow-hidden rounded-card bg-group-soft ${className}`}
+  style={`aspect-ratio:${ratio}`}
+>
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" class="absolute inset-0 h-full w-full" aria-hidden="true">
+    {dots.map((d, i) => (
+      <circle cx={d.x} cy={d.y} r={d.r} fill={d.color} opacity={0.55 + (i % 4) * 0.1} />
+    ))}
+  </svg>
+  <span class="absolute bottom-3 left-3 z-10 flex items-center gap-2 rounded-full bg-card/90 px-3 py-1 text-xs font-medium text-ink-soft on-paper" aria-hidden="true">
+    <span class="size-1.5 rounded-full bg-group"></span>
+    {prefix}: {label}
+  </span>
+</div>

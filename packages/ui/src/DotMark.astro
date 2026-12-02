@@ -1,0 +1,28 @@
+---
+/**
+ * Marca de puntos: versión geométrica provisoria de los logos (puntos multicolor para el grupo,
+ * puntos violeta para CICEA). Se reemplaza por el logo oficial cuando llegue el manual de marca.
+ */
+interface Props {
+  variant?: "group" | "cicea";
+  size?: number;
+  class?: string;
+}
+const { variant = "group", size = 32, class: className } = Astro.props;
+const pts = [
+  [7, 9, 4.2], [17, 6, 3.2], [25, 12, 4.6], [10, 20, 3.4], [20, 21, 3.9], [29, 25, 2.8], [14, 29, 3.6], [5, 30, 2.4],
+];
+const multi = ["var(--color-dot-coral)", "var(--color-dot-amber)", "var(--color-dot-teal)", "var(--color-dot-blue)", "var(--color-dot-violet)"];
+---
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 34 34"
+  aria-hidden="true"
+  focusable="false"
+>
+  {pts.map(([x, y, r], i) => (
+    <circle cx={x} cy={y} r={r} fill={variant === "cicea" ? "currentColor" : multi[i % multi.length]} />
+  ))}
+</svg>

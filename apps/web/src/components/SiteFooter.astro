@@ -1,0 +1,48 @@
+---
+import DotDivider from "@cicea/ui/DotDivider.astro";
+import DotMark from "@cicea/ui/DotMark.astro";
+import { groupById, groups, type GroupId } from "@cicea/design-tokens/groups";
+import { nav, pageTitle, routes, useT, withBase, type Lang } from "~/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  group: GroupId;
+}
+const { lang, group } = Astro.props;
+const t = useT(lang);
+const g = groupById(group);
+const isCN = group === "cognicion-numerica";
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-line bg-paper-deep">
+  <div class="mx-auto grid max-w-page gap-10 px-gutter py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <p class="flex items-center gap-3 font-logo text-xl font-bold tracking-wide">
+        <DotMark size={30} /> {g[lang]}
+      </p>
+      {isCN && <p class="mt-3 max-w-sm text-ink-soft">{t("site.description")}</p>}
+    </div>
+    {isCN ? (
+      <nav aria-label={t("nav.label")}>
+        <ul class="space-y-2">
+          {nav.map((k) => <li><a class="hover:underline" href={routes[k][lang]}>{pageTitle(k, lang)}</a></li>)}
+        </ul>
+      </nav>
+    ) : (
+      <nav aria-label={lang === "es" ? "Grupos de CICEA" : "CICEA research groups"}>
+        <ul class="space-y-2">
+          {groups.map((x) => <li><a class="hover:underline" href={withBase(x.path[lang])}>{x[lang]}</a></li>)}
+        </ul>
+      </nav>
+    )}
+    <div class="space-y-2 text-ink-soft">
+      <p>{t("footer.group")} <a class="font-semibold text-cicea hover:underline" href="https://www.cicea.uy">CICEA</a></p>
+      <p>{t("footer.udelar")}</p>
+      {isCN && <p><a class="font-medium text-group hover:underline" href={routes.contacto[lang]}>{t("footer.contact")} →</a></p>}
+    </div>
+  </div>
+  <div class="mx-auto flex max-w-page items-center justify-between gap-4 px-gutter pb-8 text-sm text-ink-soft">
+    <DotDivider count={5} />
+    <span class="font-tabular">© {year}</span>
+  </div>
+</footer>

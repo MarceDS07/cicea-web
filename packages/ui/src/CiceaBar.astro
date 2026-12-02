@@ -1,0 +1,42 @@
+---
+/**
+ * Barra global fina de CICEA: va arriba de la navegación de cada grupo desde el primer día,
+ * para que la migración al sitio completo de CICEA no cambie la estructura.
+ */
+import CiceaMark from "./CiceaMark.astro";
+import { groups } from "@cicea/design-tokens/groups";
+
+interface Props {
+  lang: "es" | "en";
+  current?: string;
+}
+const { lang, current } = Astro.props;
+const t = {
+  es: { home: "CICEA", tagline: "Centro Interdisciplinario en Cognición para la Enseñanza y el Aprendizaje", groups: "Grupos de CICEA" },
+  en: { home: "CICEA", tagline: "Interdisciplinary Center for Cognition in Teaching and Learning", groups: "CICEA research groups" },
+}[lang];
+---
+<div class="border-b border-line bg-paper-deep text-[0.8rem] leading-none text-ink-soft">
+  <div class="mx-auto flex max-w-page items-center gap-4 px-gutter py-2">
+    <a href="https://www.cicea.uy" class="flex shrink-0 items-center gap-2 font-semibold text-cicea hover:underline">
+      <CiceaMark size={20} />
+      <span class="font-logo">cicea</span>
+      <span class="sr-only"> – {t.tagline}</span>
+    </a>
+    <nav aria-label={t.groups} class="ml-auto hidden md:block">
+      <ul class="flex gap-5">
+        {groups.map((g) => (
+          <li>
+            <a
+              href={g.id === current ? undefined : `https://www.cicea.uy`}
+              aria-current={g.id === current ? "page" : undefined}
+              class:list={["hover:text-ink", g.id === current && "font-semibold text-ink"]}
+            >
+              {g[lang]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</div>

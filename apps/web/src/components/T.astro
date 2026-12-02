@@ -1,0 +1,18 @@
+---
+/**
+ * Texto bilingüe: muestra la versión del idioma pedido. Si no hay traducción, muestra el original
+ * en español marcado con lang="es" (lectores de pantalla) y una etiqueta visible: nunca mezcla en silencio.
+ */
+import type { Lang } from "~/i18n/ui";
+interface Props {
+  value: { es: string; en?: string };
+  lang: Lang;
+}
+const { value, lang } = Astro.props;
+const missing = lang === "en" && !value.en;
+---
+{missing ? (
+  <span lang="es">{value.es}<span class="ml-2 inline-block rounded-full border border-line px-2 py-0.5 align-middle font-sans text-[0.7rem] font-medium tracking-wide text-ink-soft uppercase" lang="en">ES</span></span>
+) : (
+  <>{lang === "en" ? value.en : value.es}</>
+)}

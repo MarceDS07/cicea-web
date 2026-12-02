@@ -1,0 +1,162 @@
+---
+/**
+ * Layout común del sitio de CICEA. Sirve para todos los grupos:
+ *   - `group` define el color (data-group) y qué grupo marca la burbuja del header;
+ *   - `paths` son las URLs de esta página en cada idioma (canonical, hreflang, cambio de idioma);
+ *   - `route` (solo Cognición Numérica) marca la sección activa en la barra del grupo.
+ * La navegación usa transiciones de vista (ClientRouter): el header de CICEA persiste entre páginas
+ * y la burbuja viaja al grupo nuevo.
+ */
+import "~/styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import CiceaHeader from "@cicea/ui/CiceaHeader.astro";
+import { features } from "~/config";
+import { groupById, groups, type GroupId } from "@cicea/design-tokens/groups";
+import GroupNav from "~/components/GroupNav.astro";
+import SiteFooter from "~/components/SiteFooter.astro";
+import { useT, withBase, type Lang, type RouteKey } from "~/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  group?: GroupId;
+  paths: { es: string; en: string };
+  route?: RouteKey;
+  title?: string;
+  description?: string;
+  image?: string;
+  /** La página termina en una franja de color: sin espacio antes del pie */
+  flushBottom?: boolean;
+}
+const { lang, group = "cognicion-numerica", paths, route, title, description, image, flushBottom = false } = Astro.props;
+const t = useT(lang);
+const g = groupById(group);
+const isCN = group === "cognicion-numerica";
+const siteName = g[lang];
+const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · CICEA`;
+const desc = description ?? (isCN ? t("site.description") : `${siteName} · CICEA`);
+const site = Astro.site!;
+const canonical = new URL(paths[lang], site).href;
+const alternates = (["es", "en"] as const).map((l) => ({ lang: l, href: new URL(paths[l], site).href }));
+const groupHrefs = Object.fromEntries(groups.map((x) => [x.id, withBase(x.path[lang])]));
+const hasPanel = Astro.slots.has("panel");
+// Barra del grupo arriba del hero (ver groupBarPosition). Con el header de CICEA, la burbuja se funde con la barra.
+const topMode = features.groupBarPosition === "top";
+// Con la barra arriba, el hero es un bloque propio debajo de ella: así la barra (fuera del header) puede quedar fija
+const barOnTop = hasPanel && topMode;
+---
+<!doctype html>
+<html lang={lang === "es" ? "es-UY" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
+    <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
+    <meta name="theme-color" content="#f8f6f4" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${siteName} · CICEA`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, site).href} />}
+    <meta property="og:locale" content={lang === "es" ? "es_UY" : "en_US"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body data-group={group} data-cicea-header={features.ciceaHeader ? "" : undefined} class="flex min-h-dvh flex-col">
+    <a
+      href="#contenido"
+      class="sr-only z-50 rounded-md bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >{t("skip")}</a>
+
+    <!--
+      Panel dentro del header: solo cuando la barra va al pie del hero (groupBarPosition "bottom").
+      Si la barra va arriba, o no hay hero (secciones internas), el panel del header queda colapsado.
+    -->
+    <CiceaHeader lang={lang} current={group} hrefs={groupHrefs} collapsed={!hasPanel || barOnTop} showTop={features.ciceaHeader}>
+      {hasPanel && !barOnTop && (
+        <div id="contenido" tabindex="-1" class="focus:outline-none">
+          <slot name="panel" />
+        </div>
+      )}
+    </CiceaHeader>
+    <!-- Barra del grupo: queda fija arriba al hacer scroll -->
+    <GroupNav lang={lang} group={group} route={route} paths={paths} collapsed={!hasPanel} withHeader={features.ciceaHeader} position={topMode ? "top" : "bottom"} />
+    {/* Hero como bloque propio, debajo de la barra, a todo el ancho y sin redondeos */}
+    {barOnTop && (
+      <div class="group-hero on-group relative z-10" data-group-panel style="view-transition-name: group-hero">
+        <div class="mx-auto max-w-page">
+          <div id="contenido" tabindex="-1" class="focus:outline-none">
+            <slot name="panel" />
+          </div>
+        </div>
+      </div>
+    )}
+
+    <main id={hasPanel ? undefined : "contenido"} tabindex={hasPanel ? undefined : -1} class:list={["flex-1 focus:outline-none", !flushBottom && "pb-section"]}>
+      <slot />
+    </main>
+    <SiteFooter lang={lang} group={group} />
+  </body>
+</html>
+
+<script>
+  // Cambio de grupo desde el header de CICEA: "inundación de color".
+  // Antes de navegar se calcula el centro de la burbuja del grupo destino; <html data-nav="group"> y
+  // --flood-x/--flood-y le dicen a la transición (tokens.css) desde dónde crece el círculo con la página nueva.
+  let flood: { x: number; y: number } | null = null;
+  const applyFlood = () => {
+    const h = document.documentElement;
+    if (flood) {
+      h.dataset.nav = "group";
+      h.style.setProperty("--flood-x", `${flood.x}px`);
+      h.style.setProperty("--flood-y", `${flood.y}px`);
+    } else {
+      delete h.dataset.nav;
+    }
+  };
+  document.addEventListener("astro:before-preparation", (e) => {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-cicea-top] [data-bubble-target]"));
+    const target = links.find((a) => e.to.pathname.startsWith(new URL(a.href, location.href).pathname));
+    flood = null;
+    if (target && target.dataset.groupId !== document.body.dataset.group) {
+      const r = target.getBoundingClientRect();
+      flood = r.width > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : { x: innerWidth / 2, y: 40 };
+    }
+    applyFlood();
+  });
+  // <html> toma los atributos de la página nueva al cambiar: se vuelve a marcar antes de que empiece la animación
+  document.addEventListener("astro:after-swap", applyFlood);
+
+  // Aparición al hacer scroll. `astro:page-load` corre al cargar y después de cada navegación.
+  let io: IntersectionObserver | undefined;
+  // Al navegar, <html> toma los atributos de la página nueva: se vuelve a marcar antes de pintar
+  document.addEventListener("astro:after-swap", () => document.documentElement.classList.add("js"));
+  document.addEventListener("astro:page-load", () => {
+    io?.disconnect();
+    const els = document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      els.forEach((e) => e.classList.add("is-in"));
+      return;
+    }
+    io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io?.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+    );
+    els.forEach((e) => io!.observe(e));
+  });
+</script>

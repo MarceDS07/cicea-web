@@ -1,0 +1,33 @@
+---
+/**
+ * Isotipo simplificado de CICEA (Manual de Identidad Visual, p. 5): un punto central con seis ramas.
+ * PROVISORIO: redibujado a partir del manual. Reemplazar por el SVG oficial cuando esté disponible.
+ *
+ * tone="color": violeta #803f99 y casi negro #26232b, como en el manual.
+ * tone="mono":  todo en currentColor (sobre fondos de color o para versiones en un tono).
+ */
+interface Props {
+  tone?: "color" | "mono";
+  size?: number;
+  class?: string;
+}
+const { tone = "color", size = 32, class: className } = Astro.props;
+const violet = tone === "mono" ? "currentColor" : "#803f99";
+const dark = tone === "mono" ? "currentColor" : "#26232b";
+const c = { x: 50, y: 52 };
+const nodes = [
+  { x: 28, y: 18, r: 13, fill: dark },
+  { x: 77, y: 20, r: 8, fill: violet },
+  { x: 13, y: 47, r: 9, fill: violet },
+  { x: 89, y: 57, r: 12, fill: dark },
+  { x: 33, y: 84, r: 13, fill: violet },
+  { x: 71, y: 85, r: 7, fill: dark },
+];
+---
+<svg class={className} width={size} height={size} viewBox="-2 2 104 100" aria-hidden="true" focusable="false">
+  <g stroke={violet} stroke-width="4" stroke-linecap="round">
+    {nodes.map((n) => <line x1={c.x} y1={c.y} x2={n.x} y2={n.y} />)}
+  </g>
+  {nodes.map((n) => <circle cx={n.x} cy={n.y} r={n.r} fill={n.fill} />)}
+  <circle cx={c.x} cy={c.y} r={14} fill={violet} />
+</svg>

@@ -1,0 +1,11 @@
+---
+/** Aviso discreto (contenido provisorio, sin traducir, sección en construcción). */
+interface Props {
+  lang?: string;
+}
+const { lang } = Astro.props;
+---
+<p lang={lang} class="mx-auto mt-2 flex max-w-page items-start gap-3 px-gutter text-sm text-ink-soft">
+  <span aria-hidden="true" class="mt-1.5 size-2 shrink-0 rounded-full bg-dot-amber"></span>
+  <span><slot /></span>
+</p>

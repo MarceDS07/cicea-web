@@ -1,0 +1,42 @@
+---
+/**
+ * Página provisoria de un grupo que todavía no migró al sitio nuevo.
+ * Sirve para mostrar el sistema funcionando con los cuatro colores y la burbuja viajando entre grupos.
+ */
+import Base from "~/layouts/Base.astro";
+import DotDivider from "@cicea/ui/DotDivider.astro";
+import { groupById, type GroupId } from "@cicea/design-tokens/groups";
+import { withBase, type Lang } from "~/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  group: Exclude<GroupId, "cognicion-numerica">;
+}
+const { lang, group } = Astro.props;
+const g = groupById(group);
+const c = {
+  es: {
+    eyebrow: "Grupo de CICEA",
+    lead: "Este grupo se suma pronto al nuevo sitio de CICEA. Mientras tanto, su información sigue en el sitio actual.",
+    cta: "Ir al sitio actual de CICEA",
+  },
+  en: {
+    eyebrow: "CICEA research group",
+    lead: "This group is joining the new CICEA website soon. In the meantime, its information is on the current site.",
+    cta: "Go to the current CICEA site",
+  },
+}[lang];
+---
+<Base lang={lang} group={group} paths={{ es: withBase(g.path.es), en: withBase(g.path.en) }} description={c.lead}>
+  <div slot="panel" class="px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1 class="panel-in mt-3 max-w-3xl text-display">{g[lang]}</h1>
+    <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms">{c.lead}</p>
+    <a href="https://www.cicea.uy" class="btn-primary btn-arrow panel-in mt-8" style="--d:220ms">
+      {c.cta}<span class="btn-arrow__icon" aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <div class="mx-auto mt-section flex max-w-page justify-center px-gutter">
+    <DotDivider count={9} />
+  </div>
+</Base>

@@ -1,0 +1,71 @@
+---
+/**
+ * Fondo de puntos para heros de color: nube tono sobre tono (blancos translúcidos)
+ * con algunos puntos de color lejos del texto. Flotan muy lento; se quedan quietos con
+ * prefers-reduced-motion. SVG estático: no usa JavaScript.
+ */
+import { seeded, DOT_COLORS } from "./dots";
+
+interface Props {
+  seed?: number;
+  count?: number;
+  class?: string;
+}
+const { seed = 2026, count = 70, class: className = "" } = Astro.props;
+const W = 1600;
+const H = 900;
+const rand = seeded(seed);
+const dots = Array.from({ length: count }, (_, i) => {
+  const x = rand() * W;
+  const y = rand() * H;
+  // Muchos chicos, pocos grandes
+  const r = 3 + Math.pow(rand(), 2.6) * 70;
+  // Los de color solo en las franjas superior e inferior, y chicos: lejos del texto y del recuadro
+  // del juego, para que no se confundan con los puntos que hay que estimar
+  const nearEdge = y < H * 0.1 || y > H * 0.9;
+  const colored = r < 14 && nearEdge && rand() < 0.5;
+  const fill = colored ? DOT_COLORS[Math.floor(rand() * DOT_COLORS.length)] : "#ffffff";
+  const opacity = colored ? 0.9 : r > 22 ? 0.05 + rand() * 0.06 : 0.1 + rand() * 0.12;
+  return {
+    x, y, r, fill, opacity,
+    dur: 22 + rand() * 30,
+    dx: (rand() - 0.5) * 50,
+    dy: (rand() - 0.5) * 40,
+    delay: -rand() * 30,
+    i,
+  };
+});
+---
+<svg
+  class={`dot-field pointer-events-none absolute inset-0 h-full w-full ${className}`}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  {dots.map((d) => (
+    <circle
+      cx={d.x}
+      cy={d.y}
+      r={d.r}
+      fill={d.fill}
+      opacity={d.opacity}
+      class="dot-field__dot"
+      style={`--dx:${d.dx.toFixed(1)}px;--dy:${d.dy.toFixed(1)}px;animation-duration:${d.dur.toFixed(1)}s;animation-delay:${d.delay.toFixed(1)}s`}
+    />
+  ))}
+</svg>
+
+<style>
+  .dot-field__dot {
+    transform-box: fill-box;
+    animation: dot-float ease-in-out infinite alternate;
+  }
+  @keyframes dot-float {
+    from { transform: translate(0, 0); }
+    to { transform: translate(var(--dx), var(--dy)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot-field__dot { animation: none; }
+  }
+</style>

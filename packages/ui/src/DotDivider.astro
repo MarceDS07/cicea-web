@@ -1,0 +1,16 @@
+---
+/** Separador de sección: una fila de puntos que crece de tamaño (una "recta numérica" de puntos). */
+interface Props {
+  count?: number;
+  class?: string;
+}
+const { count = 7, class: className = "" } = Astro.props;
+---
+<div class={`flex items-center gap-2 ${className}`} role="presentation">
+  {Array.from({ length: count }, (_, i) => (
+    <span
+      class="dot-in block rounded-full bg-group"
+      style={`width:${4 + i * 1.6}px;height:${4 + i * 1.6}px;opacity:${0.35 + (i / count) * 0.65};--d:${i * 70}ms`}
+    />
+  ))}
+</div>

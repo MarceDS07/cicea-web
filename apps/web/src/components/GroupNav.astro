@@ -1,0 +1,165 @@
+---
+/**
+ * Barra del grupo: va al pie del hero (mismo color) y al hacer scroll queda fija arriba de la pantalla.
+ * En la portada es recta, parte del hero a todo el ancho. Con el hero colapsado (secciones) se redondea
+ * arriba y abajo.
+ * Va fuera del panel para que `sticky` funcione en toda la página.
+ * Las secciones solo aparecen en los grupos que ya las tienen (por ahora, Cognición Numérica).
+ */
+import DotMark from "@cicea/ui/DotMark.astro";
+import { groupById, type GroupId } from "@cicea/design-tokens/groups";
+import { nav, otherLang, pageTitle, routes, useT, withBase, type Lang, type RouteKey } from "~/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  group: GroupId;
+  paths: { es: string; en: string };
+  route?: RouteKey;
+  /** Hero colapsado: la barra va pegada al header, sin línea divisoria arriba */
+  collapsed?: boolean;
+  /** Hay header de CICEA encima (la barra colapsada puede redondearse arriba) */
+  withHeader?: boolean;
+  /** "top": va arriba del hero completo (ver groupBarPosition en config.ts) */
+  position?: "top" | "bottom";
+}
+const { lang, group, paths, route, collapsed = false, withHeader = false, position = "bottom" } = Astro.props;
+const onTop = position === "top";
+const t = useT(lang);
+const alt = otherLang(lang);
+const g = groupById(group);
+const sections = group === "cognicion-numerica" ? nav : [];
+---
+<div data-group-bar class:list={["group-bar on-group sticky top-0 z-30", collapsed && "is-collapsed", withHeader && "with-header", onTop && "is-top"]} style="view-transition-name: group-bar">
+  <div class:list={["group-bar__row mx-auto flex max-w-page items-center gap-x-3 px-4 sm:gap-x-6 sm:px-6 md:px-10", !collapsed && !onTop && "border-t border-line"]}>
+    <a href={withBase(g.path[lang])} aria-current={route === "inicio" ? "page" : undefined} class="group flex shrink-0 items-center gap-2 sm:gap-2.5">
+      <DotMark variant="cicea" size={24} class="transition-transform duration-500 ease-out-soft group-hover:rotate-12" />
+      <span class="font-logo text-[0.9rem] leading-tight font-bold sm:text-[1.2rem] sm:tracking-wide">{g[lang]}</span>
+    </a>
+
+    {sections.length > 0 && (
+      <nav aria-label={`${t("nav.label")}`} class="ml-auto hidden lg:block">
+        <ul class="flex items-center gap-1">
+          {sections.map((key) => (
+            <li>
+              <a
+                href={routes[key][lang]}
+                aria-current={route === key ? "page" : undefined}
+                class="block rounded-full px-3 py-1.5 font-medium text-ink-soft transition-colors hover:bg-group-soft hover:text-ink aria-[current=page]:bg-group-soft aria-[current=page]:text-ink"
+              >{pageTitle(key, lang)}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <a
+      href={paths[alt]}
+      hreflang={alt}
+      lang={alt}
+      aria-label={t("lang.switchLabel")}
+      class:list={["ml-auto rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-group-soft", sections.length > 0 && "lg:ml-0"]}
+    ><span class="sm:hidden">{alt.toUpperCase()}</span><span class="max-sm:hidden">{t("lang.switch")}</span></a>
+
+    {sections.length > 0 && (
+      <details class="lg:hidden">
+        <summary class="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-sm font-medium sm:gap-2 sm:px-3 [&::-webkit-details-marker]:hidden">
+          {t("nav.menu")}
+          <span aria-hidden="true" class="text-xs">▾</span>
+        </summary>
+        <div class="on-paper panel-in absolute inset-x-4 top-full z-40 mt-2 rounded-card border border-line bg-card p-4 shadow-[0_24px_50px_-24px_rgb(31_26_23/0.45)]">
+          <ul class="grid gap-1">
+            {sections.map((key) => (
+              <li>
+                <a href={routes[key][lang]} aria-current={route === key ? "page" : undefined} class="block rounded-lg px-2 py-2 font-display text-lg hover:bg-paper-deep aria-[current=page]:text-group">
+                  {pageTitle(key, lang)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </details>
+    )}
+  </div>
+</div>
+
+<style>
+  /*
+   * Transición progresiva con el scroll. El script calcula --p (0 → 1):
+   *   - portada: a medida que la barra sube hacia el borde superior;
+   *   - secciones (hero colapsado): en los primeros píxeles de scroll.
+   * Con --p la barra se redondea, gana sombra y se compacta, en proporción al scroll.
+   * Sin JavaScript --p vale 0: la barra queda como en reposo.
+   */
+  .group-bar {
+    --p: 0;
+    box-shadow: 0 14px 30px -18px rgb(31 26 23 / calc(var(--p) * 0.55));
+  }
+  .group-bar__row { padding-block: calc(0.75rem - var(--p) * 0.3rem); }
+  /* Arriba del hero: línea a todo el ancho que lo separa del hero; se desvanece al redondearse */
+  .group-bar.is-top { box-shadow: inset 0 -1px 0 rgb(255 255 255 / calc((1 - var(--p)) * 0.32)), 0 14px 30px -18px rgb(31 26 23 / calc(var(--p) * 0.55)); }
+  /* Portada: recta en reposo, se redondea abajo al subir */
+  .group-bar:not(.is-collapsed) {
+    border-bottom-left-radius: calc(var(--p) * 2.25rem);
+    border-bottom-right-radius: calc(var(--p) * 2.25rem);
+  }
+  /* Barra arriba (portada y secciones, ver groupBarPosition): siempre recta, también al hacer scroll;
+     solo gana sombra. Le gana a los redondeos de la versión colapsada. */
+  .group-bar.is-top { border-radius: 0 !important; }
+  /* Secciones: redondeada arriba y abajo; arriba se vuelve recta al pegarse al borde */
+  .group-bar.is-collapsed {
+    border-bottom-left-radius: 2.25rem;
+    border-bottom-right-radius: 2.25rem;
+    border-top-left-radius: calc((1 - var(--p)) * 2.25rem);
+    border-top-right-radius: calc((1 - var(--p)) * 2.25rem);
+  }
+</style>
+
+<script>
+  /**
+   * Progreso de scroll para la barra del grupo (--p) y para el hero (--hero-p, ver tokens.css).
+   * Se recalcula en cada frame de scroll; con movimiento reducido el cambio es de golpe (0 o 1).
+   */
+  const RANGE = 180; // px en los que la barra pasa de "parte del hero" a "barra flotante"
+  let off: (() => void) | undefined;
+
+  document.addEventListener("astro:page-load", () => {
+    off?.();
+    const bar = document.querySelector<HTMLElement>("[data-group-bar]");
+    if (!bar) return;
+    // El hero visible (el panel del header queda colapsado cuando la barra va arriba)
+    const panel = document.querySelector<HTMLElement>("[data-group-panel]:not([data-collapsed])");
+    const collapsed = bar.classList.contains("is-collapsed");
+    const onTop = bar.classList.contains("is-top");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    bar.before(probe);
+
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let p: number;
+      if (collapsed) p = clamp(window.scrollY / 120);
+      // Arriba del hero: se redondea cuando el final del hero llega a la barra
+      else if (onTop && panel) p = clamp((RANGE - (panel.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom)) / RANGE);
+      // Al pie del hero: se redondea al acercarse al borde superior
+      else p = clamp((RANGE - probe.getBoundingClientRect().top) / RANGE);
+      if (reduce) p = p >= 1 ? 1 : 0;
+      bar.style.setProperty("--p", p.toFixed(3));
+      if (panel && !collapsed && !reduce) {
+        panel.style.setProperty("--hero-p", clamp(window.scrollY / Math.max(1, panel.offsetHeight)).toFixed(3));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+    off = () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  });
+</script>

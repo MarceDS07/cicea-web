@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+descubrimiento/scripts/.tools/
+.DS_Store
+Thumbs.db
+# Material de trabajo local (mediciones e inventario del sitio viejo): no va al repositorio público
+descubrimiento/
+# Configuración local del editor/asistente
+.claude/
