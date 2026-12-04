@@ -65,7 +65,7 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
     </div>
   </div>
 
-  <nav aria-label={t.label} class="cicea-nav relative z-20 mx-auto flex max-w-page items-center gap-3 px-gutter lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+  <nav aria-label={t.label} class="cicea-nav relative z-20 mx-auto flex max-w-page items-center gap-3 px-gutter lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-3 xl:gap-6">
     <ul class="group-row flex items-center justify-evenly">
       {left.map((g) => (
         <li>
@@ -163,7 +163,11 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
     color: var(--color-ink-soft);
     transition: color 0.35s var(--ease-out-soft);
   }
+  /* Escritorio angosto (1024–1279 px): los cuatro grupos y el logo tienen que entrar en una fila */
   @media (min-width: 64rem) {
+    .group-link { padding: 0.5rem 0.7rem; font-size: 0.85rem; }
+  }
+  @media (min-width: 80rem) {
     .group-link { padding: 0.55rem 1.05rem; font-size: 0.95rem; }
   }
   .group-link:hover { color: var(--color-ink); }

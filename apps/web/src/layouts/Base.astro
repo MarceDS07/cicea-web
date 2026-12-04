@@ -44,8 +44,9 @@ const hasPanel = Astro.slots.has("panel");
 // Barra del grupo arriba del hero (ver groupBarPosition). Con el header de CICEA, la burbuja se funde con la barra.
 const topMode = features.groupBarPosition === "top";
 // Con la barra arriba, el hero es un bloque propio debajo de ella: así la barra (fuera del header) puede quedar fija
-// (la portada de CICEA no tiene barra de grupo: su hero va dentro del panel del header)
 const barOnTop = hasPanel && topMode && !isCicea;
+// Hero como bloque recto, debajo del header (y de la barra, si hay). La portada de CICEA también, sin barra.
+const heroBlock = barOnTop || (hasPanel && isCicea);
 ---
 <!doctype html>
 <html lang={lang === "es" ? "es-UY" : "en"}>
@@ -83,8 +84,8 @@ const barOnTop = hasPanel && topMode && !isCicea;
       Panel dentro del header: solo cuando la barra va al pie del hero (groupBarPosition "bottom").
       Si la barra va arriba, o no hay hero (secciones internas), el panel del header queda colapsado.
     -->
-    <CiceaHeader lang={lang} current={group} hrefs={groupHrefs} homeHref={withBase(lang === "es" ? "/" : "/en/")} collapsed={!hasPanel || barOnTop} showTop={features.ciceaHeader}>
-      {hasPanel && !barOnTop && (
+    <CiceaHeader lang={lang} current={group} hrefs={groupHrefs} homeHref={withBase(lang === "es" ? "/" : "/en/")} collapsed={!hasPanel || heroBlock} showTop={features.ciceaHeader}>
+      {hasPanel && !heroBlock && (
         <div id="contenido" tabindex="-1" class="focus:outline-none">
           <slot name="panel" />
         </div>
@@ -93,7 +94,7 @@ const barOnTop = hasPanel && topMode && !isCicea;
     <!-- Barra del grupo: queda fija arriba al hacer scroll -->
     {!isCicea && <GroupNav lang={lang} group={group} route={route} paths={paths} collapsed={!hasPanel} withHeader={features.ciceaHeader} position={topMode ? "top" : "bottom"} />}
     {/* Hero como bloque propio, debajo de la barra, a todo el ancho y sin redondeos */}
-    {barOnTop && (
+    {heroBlock && (
       <div class="group-hero on-group relative z-10" data-group-panel style="view-transition-name: group-hero">
         <div class="mx-auto max-w-page">
           <div id="contenido" tabindex="-1" class="focus:outline-none">
