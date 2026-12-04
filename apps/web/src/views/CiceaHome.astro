@@ -7,6 +7,7 @@
 import Base from "~/layouts/Base.astro";
 import DotDivider from "@cicea/ui/DotDivider.astro";
 import SemicircleField from "@cicea/ui/SemicircleField.astro";
+import HeroVideo from "~/components/HeroVideo.astro";
 import { groupById } from "@cicea/design-tokens/groups";
 import { withBase, type Lang } from "~/i18n/ui";
 
@@ -31,10 +32,13 @@ const c = {
 }[lang];
 ---
 <Base lang={lang} group="cicea" paths={{ es: withBase("/"), en: withBase("/en/") }} description={c.lead}>
-  <div slot="panel" class="relative">
-    {/* Fondo: semicírculos del manual (p. 11), como la nube de puntos de Cognición Numérica */}
+  {/* Fondo violeta también acá: el contenedor se transforma (parallax) y el video se funde contra este fondo */}
+  <div slot="panel" class="relative" style="background: var(--group-base)">
+    {/* Video del aula (semitransparente, del lado derecho) y encima los semicírculos del manual (p. 11) */}
+    <HeroVideo name="cicea-aula" />
     <SemicircleField />
-    <div class="relative px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:py-24">
+    {/* En escritorio el texto deja libre la franja del video */}
+    <div class="relative px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:max-w-[60%] lg:py-24">
     <p class="eyebrow">{c.eyebrow}</p>
     <h1 class="panel-in mt-3 max-w-4xl text-h1 lg:text-[clamp(2.6rem,1.4rem+2.6vw,4.2rem)] lg:leading-[1.05]">{c.title}</h1>
     <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms">{c.lead}</p>

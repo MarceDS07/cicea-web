@@ -1,0 +1,83 @@
+---
+/**
+ * Video de fondo, integrado de forma sutil en un hero de color: semitransparente, teñido con el color del
+ * hero (mix-blend-mode: luminosity) y con los bordes desvanecidos, para que se sigan viendo el color y los
+ * patrones de fondo. Ocupa una franja del lado derecho (el video es vertical) y solo en pantallas anchas:
+ * en celular no se carga, para no gastar datos ni tapar el texto.
+ *
+ * Carga: el video no se descarga con la página. Se pide después de cargar (no afecta la primera
+ * impresión) y se pausa cuando el hero sale de pantalla. Con movimiento reducido o ahorro de datos
+ * queda la imagen fija.
+ */
+import { withBase } from "~/i18n/ui";
+
+interface Props {
+  /** Nombre base de los archivos en public/media: <name>.mp4 (H.264, sin audio) y <name>-poster.jpg */
+  name: string;
+}
+const { name } = Astro.props;
+const src = (ext: string) => withBase(`/media/${name}${ext}`);
+---
+<div class="hero-video pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] lg:block" aria-hidden="true">
+  <video
+    data-hero-video
+    class="h-full w-full object-cover"
+    data-poster={src("-poster.jpg")}
+    muted
+    loop
+    playsinline
+    preload="none"
+    disablepictureinpicture
+    tabindex="-1"
+  >
+    <source data-src={src(".mp4")} type="video/mp4" />
+  </video>
+</div>
+
+<style>
+  .hero-video {
+    opacity: 0.4;
+    /* Toma el tono del hero (violeta): se ve la luz y el movimiento, no los colores del video */
+    mix-blend-mode: luminosity;
+    /* Bordes desvanecidos: se funde hacia el texto (izquierda) y arriba y abajo */
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 45%),
+      linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 45%),
+      linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-composite: intersect;
+  }
+</style>
+
+<script>
+  type Conn = { saveData?: boolean };
+  let io: IntersectionObserver | undefined;
+
+  document.addEventListener("astro:page-load", () => {
+    io?.disconnect();
+    const video = document.querySelector<HTMLVideoElement>("[data-hero-video]");
+    if (!video || video.offsetParent === null) return; // oculto (celular): no se descarga nada
+    if (video.dataset.poster) video.poster = video.dataset.poster;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = (navigator as Navigator & { connection?: Conn }).connection?.saveData;
+    if (reduce || saveData) return; // queda la imagen fija
+
+    const start = () => {
+      video.querySelectorAll<HTMLSourceElement>("source[data-src]").forEach((s) => {
+        s.src = s.dataset.src!;
+        s.removeAttribute("data-src");
+      });
+      video.load();
+      io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      });
+      io.observe(video);
+    };
+    // Después de que la página terminó de cargar, para no competir con lo importante
+    if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 2000 });
+    else setTimeout(start, 800);
+  });
+</script>
