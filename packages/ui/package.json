@@ -15,7 +15,7 @@
     "./DotField.astro": "./src/DotField.astro",
     "./dots": "./src/dots.ts",
     "./CiceaMark.astro": "./src/CiceaMark.astro",
-    "./SemicircleTiles.astro": "./src/SemicircleTiles.astro"
+    "./SemicircleField.astro": "./src/SemicircleField.astro"
   },
   "peerDependencies": {
     "astro": "*"

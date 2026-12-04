@@ -1,0 +1,78 @@
+---
+/**
+ * Fondo de semicírculos para el hero violeta de CICEA, como los "Fondos · colores oscuros" del
+ * Manual de Identidad Visual (p. 11): semicírculos enfrentados (de costado o arriba y abajo) en ciruela
+ * y violeta claro, tono sobre tono sobre el violeta. Es la versión CICEA de la nube de puntos de
+ * Cognición Numérica (DotField).
+ *
+ * Contraste: detrás del texto (mitad izquierda) solo van semicírculos ciruela, que oscurecen el fondo
+ * y mejoran la lectura; los violeta claros, que la empeorarían, van solo en la mitad derecha.
+ * SVG estático, sin JavaScript. Las formas aparecen escalonadas al cargar; quietas con movimiento reducido.
+ */
+import { seeded } from "./dots";
+
+interface Props {
+  seed?: number;
+  class?: string;
+}
+const { seed = 811, class: className = "" } = Astro.props;
+const T = 120; // lado de la baldosa (unidades del viewBox)
+const COLS = 14;
+const ROWS = 8;
+const W = COLS * T;
+const H = ROWS * T;
+const PLUM = "#4c1f5d";
+const LIGHT = "#ffffff";
+const rand = seeded(seed);
+
+const tiles: { x: number; y: number; kind: "lr" | "tb"; fill: string; opacity: number; delay: number }[] = [];
+for (let r = 0; r < ROWS; r++) {
+  for (let c = 0; c < COLS; c++) {
+    const right = c >= COLS * 0.55;
+    const edge = r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1;
+    // Más formas en los bordes y a la derecha, menos detrás del texto
+    const chance = right ? 0.5 : edge ? 0.35 : 0.16;
+    if (rand() > chance) continue;
+    const light = right && rand() < 0.4;
+    tiles.push({
+      x: c * T,
+      y: r * T,
+      kind: rand() < 0.5 ? "lr" : "tb",
+      fill: light ? LIGHT : PLUM,
+      opacity: light ? 0.1 : 0.32 + rand() * 0.18,
+      delay: Math.round((c + r) * 45),
+    });
+  }
+}
+const uid = `sf${seed}`;
+---
+<svg
+  class={`semicircle-field pointer-events-none absolute inset-0 h-full w-full ${className}`}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    {tiles.map((t, i) => (
+      <clipPath id={`${uid}-${i}`}><rect x={t.x} y={t.y} width={T} height={T} /></clipPath>
+    ))}
+  </defs>
+  {tiles.map((t, i) => (
+    <g clip-path={`url(#${uid}-${i})`} fill={t.fill} opacity={t.opacity}>
+      <g class="dot-in" style={`--d:${t.delay}ms`}>
+        {t.kind === "lr" ? (
+          <>
+            <circle cx={t.x} cy={t.y + T / 2} r={T / 2} />
+            <circle cx={t.x + T} cy={t.y + T / 2} r={T / 2} />
+          </>
+        ) : (
+          <>
+            <circle cx={t.x + T / 2} cy={t.y} r={T / 2} />
+            <circle cx={t.x + T / 2} cy={t.y + T} r={T / 2} />
+          </>
+        )}
+      </g>
+    </g>
+  ))}
+</svg>
