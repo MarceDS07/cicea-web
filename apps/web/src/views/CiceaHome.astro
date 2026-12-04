@@ -6,6 +6,7 @@
  */
 import Base from "~/layouts/Base.astro";
 import DotDivider from "@cicea/ui/DotDivider.astro";
+import SemicircleTiles from "@cicea/ui/SemicircleTiles.astro";
 import { groupById } from "@cicea/design-tokens/groups";
 import { withBase, type Lang } from "~/i18n/ui";
 
@@ -30,16 +31,23 @@ const c = {
 }[lang];
 ---
 <Base lang={lang} group="cicea" paths={{ es: withBase("/"), en: withBase("/en/") }} description={c.lead}>
-  <div slot="panel" class="px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20">
+  <div slot="panel" class="grid items-center gap-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-14">
+    <div>
     <p class="eyebrow">{c.eyebrow}</p>
-    <h1 class="panel-in mt-3 max-w-4xl text-display">{c.title}</h1>
+    <h1 class="panel-in mt-3 max-w-4xl text-h1 lg:text-[clamp(2.6rem,1.4rem+2.6vw,4.2rem)] lg:leading-[1.05]">{c.title}</h1>
     <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms">{c.lead}</p>
     <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
       <a href={withBase(cn.path[lang])} class="btn-primary btn-arrow">
         {c.cta}<span class="btn-arrow__icon" aria-hidden="true">→</span>
       </a>
-      <a href="https://www.cicea.uy" class="btn-link !text-ink-soft hover:!text-ink">{c.current} ↗</a>
+      <a href="https://www.cicea.uy" class="btn-link">{c.current} ↗</a>
     </div>
+    </div>
+    {/* Formas del manual: mosaico de semicírculos (pp. 8, 9 y 11) */}
+    <SemicircleTiles
+      class="mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-md"
+      pattern={[["lr", "tb", "-"], ["tb", "-", "lr"], ["-", "lr", "tb"]]}
+    />
   </div>
   <div class="mx-auto mt-section flex max-w-page justify-center px-gutter">
     <DotDivider count={9} />
