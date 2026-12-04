@@ -87,9 +87,42 @@ const li = lang === "es" ? 0 : 1;
               <li class="grid gap-4 border-t border-line pt-8 md:grid-cols-[8rem_1fr]">
                 <span class="font-tabular text-4xl text-group">{p.inicio}</span>
                 <div class="max-w-prose">
+                  {(p.marco || p.estado) && (
+                    <p class="mb-2 flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-ink-soft uppercase">
+                      {p.marco && <span><T value={p.marco} lang={lang} /></span>}
+                      {p.estado && <span class="rounded-full bg-group-soft px-2 py-0.5 text-group normal-case"><T value={p.estado} lang={lang} /></span>}
+                    </p>
+                  )}
                   <h3 class="text-h3"><T value={p.titulo} lang={lang} /></h3>
                   <p class="mt-2 text-ink-soft"><T value={p.resumen} lang={lang} /></p>
+                  {p.pregunta && (
+                    <blockquote class="mt-4 border-l-4 border-group pl-4 font-display text-lg leading-snug">
+                      <T value={p.pregunta} lang={lang} />
+                    </blockquote>
+                  )}
                   {p.financiador && <p class="mt-3 text-sm">{lang === "es" ? "Financia" : "Funded by"}: <strong>{p.financiador}</strong></p>}
+                  {(p.poblacion || p.equipo) && (
+                    <dl class="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+                      {p.poblacion && <><dt class="font-semibold">{lang === "es" ? "Población" : "Population"}</dt><dd class="text-ink-soft"><T value={p.poblacion} lang={lang} /></dd></>}
+                      {p.equipo && <><dt class="font-semibold">{lang === "es" ? "Equipo" : "Team"}</dt><dd class="text-ink-soft">{p.equipo.join(", ")}</dd></>}
+                    </dl>
+                  )}
+                  {p.etapas && (
+                    <details class="group/etapas mt-4">
+                      <summary class="cursor-pointer list-none font-semibold text-group [&::-webkit-details-marker]:hidden">
+                        <span aria-hidden="true" class="mr-1 inline-block transition-transform group-open/etapas:rotate-90">▸</span>
+                        {lang === "es" ? "Cómo se hace" : "How it works"}
+                      </summary>
+                      <ol class="mt-3 space-y-3">
+                        {p.etapas.map((e, n) => (
+                          <li class="grid grid-cols-[2rem_1fr] gap-2">
+                            <span class="font-tabular text-group">0{n + 1}</span>
+                            <span class="text-ink-soft"><T value={e} lang={lang} /></span>
+                          </li>
+                        ))}
+                      </ol>
+                    </details>
+                  )}
                 </div>
               </li>
             ))}

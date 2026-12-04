@@ -14,6 +14,15 @@ export interface Proyecto {
   titulo: L;
   resumen: L;
   financiador?: string;
+  /** Proyecto marco al que pertenece, p. ej. "Proyecto Tutor Matemático Virtual" */
+  marco?: L;
+  /** Etapa actual, p. ej. "Propuesta de investigación" */
+  estado?: L;
+  pregunta?: L;
+  poblacion?: L;
+  /** Cómo se hace: una línea por etapa */
+  etapas?: L[];
+  equipo?: string[];
 }
 
 export interface Recurso {
@@ -30,6 +39,27 @@ export interface Persona {
 }
 
 export const proyectos: Proyecto[] = [
+  {
+    // Fuente: "Propuesta 2: Tutoría y Brecha de Género" y su presentación (dic. 2026)
+    slug: "tutoria-y-brecha-de-genero",
+    inicio: 2026,
+    titulo: { es: "Tutoría y brecha de género" },
+    marco: { es: "Proyecto Tutor Matemático Virtual" },
+    estado: { es: "Propuesta de investigación", en: "Research proposal" },
+    resumen: {
+      es: "Investiga si los tutores matemáticos basados en grandes modelos de lenguaje (inteligencia artificial) tratan distinto a niñas y niños según el género atribuido al estudiante. El experimento se hace primero con estudiantes simulados; después, si resulta pertinente y se aprueba, se evaluará el aprendizaje de estudiantes de 3.º de primaria antes y después de interactuar con un tutor validado.",
+    },
+    pregunta: {
+      es: "¿Qué características debe tener un tutor virtual para favorecer el aprendizaje matemático de niñas y niños, independientemente de su género?",
+    },
+    poblacion: { es: "Estudiantes de 3.º de primaria" },
+    etapas: [
+      { es: "Identificar los sesgos del modelo: un tutor con un prompt neutral conversa con un estudiante de guion fijo; el mismo guion se repite con pares de nombres (Juan/María, John/Mary, Yusuf/Maryam) y un juez ciego al género evalúa cada turno." },
+      { es: "Definir dos tutores: los perfiles observados con nombres de niños y de niñas se traducen en dos prompts (P1 y P2) y se valida que los reproduzcan." },
+      { es: "Evaluar el aprendizaje: estudiantes de 3.º de primaria hacen una prueba (SEA o Aristas), interactúan con P1 o P2 y repiten una prueba equivalente; se compara el progreso de niñas y niños con cada tutor." },
+    ],
+    equipo: ["Juliana Latorre", "Ignacio Remersaro", "Guillermo Trinidad", "Alejandro Maiche"],
+  },
   {
     slug: "aprendiendo-matematica-pares-maquinas",
     inicio: 2020,

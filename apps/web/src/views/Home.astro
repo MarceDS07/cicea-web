@@ -10,7 +10,7 @@ import ImagePlaceholder from "@cicea/ui/ImagePlaceholder.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import DotField from "@cicea/ui/DotField.astro";
 import { routes, useT, type Lang } from "~/i18n/ui";
-import { difusion, formatFecha, instituciones, posts, publicaciones } from "~/content/provisional";
+import { difusion, formatFecha, instituciones, posts, proyectos, publicaciones } from "~/content/provisional";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -21,7 +21,7 @@ const c = {
     stats: [
       { n: "800", label: "niños de 6 años en Jugando a estimar" },
       { n: "9", label: "tareas en PUMA, para niñas y niños de 5 a 7 años" },
-      { n: "4", label: "proyectos de investigación desde 2013" },
+      { n: String(proyectos.length), label: "proyectos de investigación desde 2013" },
     ],
     whatLabel: "Qué hacemos",
     audiences: [
@@ -75,7 +75,7 @@ const c = {
     stats: [
       { n: "800", label: "six-year-olds in Playing at Estimating" },
       { n: "9", label: "tasks in PUMA, for children aged 5 to 7" },
-      { n: "4", label: "research projects since 2013" },
+      { n: String(proyectos.length), label: "research projects since 2013" },
     ],
     whatLabel: "What we do",
     audiences: [
