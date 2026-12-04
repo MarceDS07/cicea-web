@@ -1,7 +1,8 @@
 ---
 /**
  * Fondo de puntos para heros de color: nube tono sobre tono (blancos translúcidos)
- * con algunos puntos de color lejos del texto. Flotan muy lento; se quedan quietos con
+ * con algunos puntos de color lejos del texto. Al cargar se expanden escalonados en diagonal
+ * (como los semicírculos del hero de CICEA) y después flotan muy lento; quietos con
  * prefers-reduced-motion. SVG estático: no usa JavaScript.
  */
 import { seeded, DOT_COLORS } from "./dots";
@@ -32,6 +33,8 @@ const dots = Array.from({ length: count }, (_, i) => {
     dx: (rand() - 0.5) * 50,
     dy: (rand() - 0.5) * 40,
     delay: -rand() * 30,
+    // Expansión al cargar: barrido en diagonal, de arriba a la izquierda hacia abajo a la derecha
+    grow: Math.round((x / W + y / H) * 650),
     i,
   };
 });
@@ -44,15 +47,18 @@ const dots = Array.from({ length: count }, (_, i) => {
   focusable="false"
 >
   {dots.map((d) => (
-    <circle
-      cx={d.x}
-      cy={d.y}
-      r={d.r}
-      fill={d.fill}
-      opacity={d.opacity}
-      class="dot-field__dot"
-      style={`--dx:${d.dx.toFixed(1)}px;--dy:${d.dy.toFixed(1)}px;animation-duration:${d.dur.toFixed(1)}s;animation-delay:${d.delay.toFixed(1)}s`}
-    />
+    /* El grupo se expande al cargar (dot-in); el círculo de adentro flota: dos transformaciones separadas */
+    <g class="dot-in" style={`--d:${d.grow}ms`}>
+      <circle
+        cx={d.x}
+        cy={d.y}
+        r={d.r}
+        fill={d.fill}
+        opacity={d.opacity}
+        class="dot-field__dot"
+        style={`--dx:${d.dx.toFixed(1)}px;--dy:${d.dy.toFixed(1)}px;animation-duration:${d.dur.toFixed(1)}s;animation-delay:${d.delay.toFixed(1)}s`}
+      />
+    </g>
   ))}
 </svg>
 
