@@ -19,7 +19,10 @@ import { groups, type GroupId } from "@cicea/design-tokens/groups";
 
 interface Props {
   lang: "es" | "en";
-  current: GroupId;
+  /** Grupo actual, o "cicea" en la portada de CICEA (la burbuja marca el logo) */
+  current: GroupId | "cicea";
+  /** Enlace del logo: la portada de CICEA. Sin él, va a cicea.uy */
+  homeHref?: string;
   /** Enlace de cada grupo; los que no tienen sitio propio todavía van a cicea.uy */
   hrefs?: Partial<Record<GroupId, string>>;
   /** Hero colapsado (secciones internas): el panel queda vacío y la barra del grupo sube debajo del header */
@@ -30,7 +33,7 @@ interface Props {
    */
   showTop?: boolean;
 }
-const { lang, current, hrefs = {}, collapsed = false, showTop = true } = Astro.props;
+const { lang, current, hrefs = {}, homeHref, collapsed = false, showTop = true } = Astro.props;
 const t = {
   es: { home: "Inicio de CICEA", label: "Grupos de CICEA", menu: "Menú", tagline: "Centro Interdisciplinario en Cognición para la Enseñanza y el Aprendizaje" },
   en: { home: "CICEA home", label: "CICEA research groups", menu: "Menu", tagline: "Interdisciplinary Center for Cognition in Teaching and Learning" },
@@ -38,7 +41,7 @@ const t = {
 const href = (id: GroupId) => hrefs[id] ?? "https://www.cicea.uy";
 const left = groups.slice(0, 2);
 const right = groups.slice(2);
-const currentGroup = groups.find((g) => g.id === current)!;
+const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === current)![lang];
 ---
 <div data-cicea-header class="cicea-header relative w-full" data-no-top={showTop ? undefined : ""}>
   {showTop && (
@@ -71,7 +74,7 @@ const currentGroup = groups.find((g) => g.id === current)!;
       ))}
     </ul>
 
-    <a href="https://www.cicea.uy" data-cicea-logo class="order-first mr-auto flex items-center gap-1.5 text-cicea lg:gap-2.5 lg:order-none lg:mr-0" aria-label={`${t.home}: ${t.tagline}`}>
+    <a href={homeHref ?? "https://www.cicea.uy"} data-cicea-logo data-bubble-target data-group-id="cicea" aria-current={current === "cicea" ? "page" : undefined} class="cicea-logo order-first mr-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-cicea lg:gap-2.5 lg:order-none lg:mr-0" aria-label={`${t.home}: ${t.tagline}`}>
       <CiceaMark size={34} class="size-7 lg:size-[34px]" />
       {/* Logotipo: "cicea" en minúscula, Comfortaa (manual p. 5-7) */}
       <span class="font-logo text-[1.25rem] leading-none font-semibold tracking-wide text-ink lg:text-[1.75rem]">cicea</span>
@@ -120,7 +123,7 @@ const currentGroup = groups.find((g) => g.id === current)!;
     class="group-panel on-group relative z-10"
     data-group-panel
     data-collapsed={collapsed ? "" : undefined}
-    aria-label={collapsed ? undefined : currentGroup[lang]}
+    aria-label={collapsed ? undefined : currentName}
     role={collapsed ? undefined : "region"}
   >
     <div class="mx-auto max-w-page">
@@ -165,6 +168,11 @@ const currentGroup = groups.find((g) => g.id === current)!;
   }
   .group-link:hover { color: var(--color-ink); }
   .group-link[data-under] { color: #fff; }
+  /* En la portada de CICEA la burbuja marca el logo: logotipo e isotipo en blanco sobre el violeta */
+  .cicea-logo { transition: color 0.35s var(--ease-out-soft); }
+  .cicea-logo[data-under],
+  .cicea-logo[data-under] span { color: #fff; }
+  .cicea-logo[data-under] :global(svg *) { fill: #fff; stroke: #fff; transition: fill 0.35s, stroke 0.35s; }
   /* Sin JS: el grupo activo lleva su propia píldora, sin capa líquida */
   :global(html:not(.js)) .group-link[aria-current="page"] { background: var(--group-base); color: #fff; }
   :global(html:not(.js)) .goo-clip { display: none; }

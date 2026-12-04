@@ -1,16 +1,18 @@
 ---
 import DotDivider from "@cicea/ui/DotDivider.astro";
 import DotMark from "@cicea/ui/DotMark.astro";
+import CiceaMark from "@cicea/ui/CiceaMark.astro";
 import { groupById, groups, type GroupId } from "@cicea/design-tokens/groups";
 import { nav, pageTitle, routes, useT, withBase, type Lang } from "~/i18n/ui";
 
 interface Props {
   lang: Lang;
-  group: GroupId;
+  group: GroupId | "cicea";
 }
 const { lang, group } = Astro.props;
 const t = useT(lang);
-const g = groupById(group);
+const isCicea = group === "cicea";
+const name = isCicea ? "CICEA" : groupById(group)[lang];
 const isCN = group === "cognicion-numerica";
 const year = new Date().getFullYear();
 ---
@@ -18,7 +20,7 @@ const year = new Date().getFullYear();
   <div class="mx-auto grid max-w-page gap-10 px-gutter py-12 md:grid-cols-[1.4fr_1fr_1fr]">
     <div>
       <p class="flex items-center gap-3 font-logo text-xl font-bold tracking-wide">
-        <DotMark size={30} /> {g[lang]}
+        {isCicea ? <CiceaMark size={30} /> : <DotMark size={30} />} {name}
       </p>
       {isCN && <p class="mt-3 max-w-sm text-ink-soft">{t("site.description")}</p>}
     </div>

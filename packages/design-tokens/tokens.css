@@ -95,6 +95,8 @@
   --color-group: var(--group-base);
   --color-group-soft: var(--group-soft-base);
 }
+/* CICEA (portada general): violeta del manual. Contraste: blanco 6.8 · secundario 6.0 · on-dark 7.8 */
+[data-group="cicea"]                 { --group-base: #803f99; --group-soft-base: #ffecff; --group-on-dark: #d7a6ea; --group-on-color: #f6eefa; }
 [data-group="evaluacion-desarrollo"] { --group-base: #2f6b3a; --group-soft-base: #e3efe3; --group-on-dark: #8fd19e; --group-on-color: #eef6ef; }
 [data-group="desarrollo-lenguaje"]   { --group-base: #1f5f8b; --group-soft-base: #deeaf3; --group-on-dark: #8cc6ee; --group-on-color: #eaf2f8; }
 [data-group="cognicion-numerica"]    { --group-base: #b34a17; --group-soft-base: #fbebe0; --group-on-dark: #f08a5d; --group-on-color: #f9f1ec; }

@@ -18,7 +18,8 @@ import { useT, withBase, type Lang, type RouteKey } from "~/i18n/ui";
 
 interface Props {
   lang: Lang;
-  group?: GroupId;
+  /** Grupo de la página, o "cicea" para la portada general de CICEA */
+  group?: GroupId | "cicea";
   paths: { es: string; en: string };
   route?: RouteKey;
   title?: string;
@@ -29,11 +30,12 @@ interface Props {
 }
 const { lang, group = "cognicion-numerica", paths, route, title, description, image, flushBottom = false } = Astro.props;
 const t = useT(lang);
-const g = groupById(group);
+const isCicea = group === "cicea";
 const isCN = group === "cognicion-numerica";
-const siteName = g[lang];
-const fullTitle = title ? `${title} · ${siteName}` : `${siteName} · CICEA`;
-const desc = description ?? (isCN ? t("site.description") : `${siteName} · CICEA`);
+const ciceaName = lang === "es" ? "Centro Interdisciplinario en Cognición para la Enseñanza y el Aprendizaje" : "Interdisciplinary Center for Cognition in Teaching and Learning";
+const siteName = isCicea ? "CICEA" : groupById(group)[lang];
+const fullTitle = title ? `${title} · ${siteName}` : isCicea ? `CICEA · ${ciceaName}` : `${siteName} · CICEA`;
+const desc = description ?? (isCN ? t("site.description") : isCicea ? ciceaName : `${siteName} · CICEA`);
 const site = Astro.site!;
 const canonical = new URL(paths[lang], site).href;
 const alternates = (["es", "en"] as const).map((l) => ({ lang: l, href: new URL(paths[l], site).href }));
@@ -42,7 +44,8 @@ const hasPanel = Astro.slots.has("panel");
 // Barra del grupo arriba del hero (ver groupBarPosition). Con el header de CICEA, la burbuja se funde con la barra.
 const topMode = features.groupBarPosition === "top";
 // Con la barra arriba, el hero es un bloque propio debajo de ella: así la barra (fuera del header) puede quedar fija
-const barOnTop = hasPanel && topMode;
+// (la portada de CICEA no tiene barra de grupo: su hero va dentro del panel del header)
+const barOnTop = hasPanel && topMode && !isCicea;
 ---
 <!doctype html>
 <html lang={lang === "es" ? "es-UY" : "en"}>
@@ -80,7 +83,7 @@ const barOnTop = hasPanel && topMode;
       Panel dentro del header: solo cuando la barra va al pie del hero (groupBarPosition "bottom").
       Si la barra va arriba, o no hay hero (secciones internas), el panel del header queda colapsado.
     -->
-    <CiceaHeader lang={lang} current={group} hrefs={groupHrefs} collapsed={!hasPanel || barOnTop} showTop={features.ciceaHeader}>
+    <CiceaHeader lang={lang} current={group} hrefs={groupHrefs} homeHref={withBase(lang === "es" ? "/" : "/en/")} collapsed={!hasPanel || barOnTop} showTop={features.ciceaHeader}>
       {hasPanel && !barOnTop && (
         <div id="contenido" tabindex="-1" class="focus:outline-none">
           <slot name="panel" />
@@ -88,7 +91,7 @@ const barOnTop = hasPanel && topMode;
       )}
     </CiceaHeader>
     <!-- Barra del grupo: queda fija arriba al hacer scroll -->
-    <GroupNav lang={lang} group={group} route={route} paths={paths} collapsed={!hasPanel} withHeader={features.ciceaHeader} position={topMode ? "top" : "bottom"} />
+    {!isCicea && <GroupNav lang={lang} group={group} route={route} paths={paths} collapsed={!hasPanel} withHeader={features.ciceaHeader} position={topMode ? "top" : "bottom"} />}
     {/* Hero como bloque propio, debajo de la barra, a todo el ancho y sin redondeos */}
     {barOnTop && (
       <div class="group-hero on-group relative z-10" data-group-panel style="view-transition-name: group-hero">
@@ -124,7 +127,12 @@ const barOnTop = hasPanel && topMode;
   };
   document.addEventListener("astro:before-preparation", (e) => {
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-cicea-top] [data-bubble-target]"));
-    const target = links.find((a) => e.to.pathname.startsWith(new URL(a.href, location.href).pathname));
+    // El destino es el enlace cuya ruta coincide más con la nueva página (el logo de CICEA es la raíz:
+    // todas las rutas empiezan por ella, así que gana el grupo si hay uno que coincida)
+    const target = links
+      .map((a) => ({ a, path: new URL(a.href, location.href).pathname }))
+      .filter(({ path }) => e.to.pathname.startsWith(path))
+      .sort((x, y) => y.path.length - x.path.length)[0]?.a;
     flood = null;
     if (target && target.dataset.groupId !== document.body.dataset.group) {
       const r = target.getBoundingClientRect();
