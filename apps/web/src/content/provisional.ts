@@ -12,8 +12,13 @@ export interface Proyecto {
   slug: string;
   inicio: number;
   titulo: L;
-  resumen: L;
+  /** Opcional: el CV de proyectos no trae descripciones y no se inventan */
+  resumen?: L;
   financiador?: string;
+  /** Período, p. ej. "Febrero 2025 – Febrero 2026" */
+  periodo?: L;
+  /** Investigadores principales */
+  responsables?: string[];
   /** Proyecto marco al que pertenece, p. ej. "Proyecto Tutor Matemático Virtual" */
   marco?: L;
   /** Etapa actual, p. ej. "Propuesta de investigación" */
@@ -38,7 +43,7 @@ export interface Persona {
   estado: "actual" | "externo";
 }
 
-export const proyectos: Proyecto[] = [
+const listaProyectos: Proyecto[] = [
   {
     // Fuente: "Propuesta 2: Tutoría y Brecha de Género" y su presentación (dic. 2026)
     slug: "tutoria-y-brecha-de-genero",
@@ -65,7 +70,9 @@ export const proyectos: Proyecto[] = [
     inicio: 2020,
     titulo: { es: "Aprendiendo matemática a través de la interacción con pares y máquinas inteligentes" },
     resumen: { es: "Proyecto financiado por la ANII en el que se diseñó una segunda versión de la Prueba Uruguaya de Matemática (PUMA)." },
-    financiador: "ANII",
+    financiador: "ANII · Fondo Sectorial de Educación, Inclusión Digital (2019)",
+    periodo: { es: "Julio 2020 – Diciembre 2022", en: "July 2020 – December 2022" },
+    responsables: ["Alejandro Maiche", "Elizabeth Spelke"],
   },
   {
     slug: "intervenciones-en-el-aula",
@@ -84,8 +91,50 @@ export const proyectos: Proyecto[] = [
     inicio: 2013,
     titulo: { es: "Jugando a estimar: preparando el aprendizaje de la matemática" },
     resumen: { es: "Programa de entrenamiento con juegos en tablets para mejorar la precisión del Sistema Numérico Aproximado en 800 niños de 6 años. La mejora en precisión se acompañó de mejoras en el desempeño matemático." },
+    financiador: "Plan Ceibal",
+    periodo: { es: "Agosto 2013 – Marzo 2014", en: "August 2013 – March 2014" },
+    responsables: ["Alejandro Maiche"],
+  },
+  // Fuente de los siguientes: "CV Proyectos de Alejandro Maiche" (Google Docs, dic. 2026). Sin montos.
+  {
+    slug: "matematica-temprana-aproximacion",
+    inicio: 2025,
+    titulo: { es: "Matemática temprana: el poder de la aproximación en el inicio de la escolarización" },
+    financiador: "Fundación ReachingU",
+    periodo: { es: "Febrero 2025 – Febrero 2026", en: "February 2025 – February 2026" },
+    responsables: ["Alejandro Maiche"],
+  },
+  {
+    slug: "prueba-nacional-evaluacion-temprana",
+    inicio: 2023,
+    titulo: { es: "Prueba nacional y estandarizada para la evaluación temprana de competencias lingüísticas y matemáticas: una clave para el acompañamiento de trayectorias educativas" },
+    financiador: "ANII · Fondo Sectorial de Educación, Inclusión Digital (2022)",
+    periodo: { es: "Julio 2023 – Diciembre 2024", en: "July 2023 – December 2024" },
+    responsables: ["Camila Zugarramurdi", "Alejandro Maiche"],
+  },
+  {
+    slug: "matematica-con-la-tablet",
+    inicio: 2015,
+    titulo: { es: "Favoreciendo el aprendizaje de la matemática con la tablet: juguemos con el tiempo, el espacio y las cantidades" },
+    // Descripción tomada de la página de Recursos del sitio actual (es el proyecto de Matemáticas Monstruosas)
+    resumen: { es: "Se desarrollaron materiales que estimulan la estimación de cantidades y la comparación de magnitudes de tiempo, espacio y cantidad, que sirven de base para la matemática formal: el libro y la app Matemáticas Monstruosas." },
+    financiador: "ANII · Fondo Sectorial de Educación, Inclusión Digital (2015)",
+    periodo: { es: "18 meses", en: "18 months" },
+    responsables: ["Alejandro Maiche", "Justin Halberda"],
+  },
+  {
+    slug: "cognicion-numerica-espacio-tiempo",
+    inicio: 2015,
+    titulo: { es: "Cognición numérica: de la percepción del espacio y del tiempo a la matemática" },
+    financiador: "Comisión Sectorial de Investigación Científica (CSIC, Udelar)",
+    periodo: { es: "Marzo 2015 – Marzo 2017", en: "March 2015 – March 2017" },
+    responsables: ["Alejandro Maiche", "Alejandro Vasquez"],
   },
 ];
+
+/** De más reciente a más antiguo */
+export const proyectos: Proyecto[] = [...listaProyectos].sort((a, b) => b.inicio - a.inicio);
+
 
 export const recursos: Recurso[] = [
   {
