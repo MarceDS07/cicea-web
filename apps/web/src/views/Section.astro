@@ -10,7 +10,7 @@ import T from "~/components/T.astro";
 import { pageTitle, routes, useT, type Lang, type RouteKey } from "~/i18n/ui";
 import EventCard from "@cicea/ui/EventCard.astro";
 import KindIcon from "@cicea/ui/KindIcon.astro";
-import { difusion, equipo, formatFecha, proyectos, publicaciones, recursos, registros } from "~/content/provisional";
+import { categoriasEquipo, difusion, equipo, formatFecha, proyectos, publicaciones, recursos, registros } from "~/content/provisional";
 import PublicationItem from "~/components/PublicationItem.astro";
 
 interface Props {
@@ -174,30 +174,46 @@ const kindIcon = { prensa: "note", charla: "talk", video: "video", distincion: "
 
     {route === "equipo" && (
       <>
-        <ul class="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {equipo.filter((p) => p.estado === "actual").map((p, i) => (
-            <li data-reveal style={`--d:${Math.min(i, 5) * 60}ms`} class="flex items-start gap-4 border-t border-line pt-5">
-              <span aria-hidden="true" class="grid size-14 shrink-0 place-items-center rounded-full bg-group-soft font-display text-xl text-group">
-                {p.nombre.split(" ").map((w) => w[0]).slice(0, 2).join("")}
-              </span>
-              <div>
-                <h2 class="font-display text-lg">{p.nombre}</h2>
-                {p.formacion && <p lang="es" class="text-sm text-ink-soft">{p.formacion}</p>}
-                {p.distinciones && (
-                  <ul class="mt-2 space-y-1 text-sm">
-                    {p.distinciones.map((dst) => (
-                      <li class="flex gap-2"><KindIcon kind="award" class="mt-0.5 size-3.5 shrink-0 text-group" /><span>{dst[lang] ?? dst.es}</span></li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </li>
+        {/* Grupos en el orden de categoriasEquipo; los vacíos no se muestran. Coordinación y equipo
+            de investigación van como fichas; colaboradores externos y alumni, como lista de nombres. */}
+        {categoriasEquipo.map((cat) => ({ cat, gente: equipo.filter((p) => p.categoria === cat.id) }))
+          .filter(({ gente }) => gente.length > 0)
+          .map(({ cat, gente }, g) => (
+            <section aria-labelledby={`equipo-${cat.id}`} class={g > 0 ? "mt-14" : ""}>
+              <h2 id={`equipo-${cat.id}`} class="text-h3"><T value={cat.titulo} lang={lang} /></h2>
+              {cat.id === "coordinacion" || cat.id === "investigacion" ? (
+                <ul class="mt-5 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+                  {gente.map((p, i) => (
+                    <li data-reveal style={`--d:${Math.min(i, 5) * 60}ms`} class="flex items-start gap-4 border-t border-line pt-5">
+                      <span aria-hidden="true" class="grid size-14 shrink-0 place-items-center rounded-full bg-group-soft font-display text-xl text-group">
+                        {p.nombre.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                      </span>
+                      <div>
+                        <h3 class="font-display text-lg">{p.nombre}</h3>
+                        {p.formacion && <p lang="es" class="text-sm text-ink-soft">{p.formacion}</p>}
+                        {p.distinciones && (
+                          <ul class="mt-2 space-y-1 text-sm">
+                            {p.distinciones.map((dst) => (
+                              <li class="flex gap-2"><KindIcon kind="award" class="mt-0.5 size-3.5 shrink-0 text-group" /><span>{dst[lang] ?? dst.es}</span></li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+                  {gente.map((p) => (
+                    <li>
+                      <span class="font-display text-lg">{p.nombre}</span>
+                      {p.formacion && <span lang="es" class="block text-sm text-ink-soft">{p.formacion}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           ))}
-        </ul>
-        <h2 class="mt-14 text-h3">{lang === "es" ? "Colaboradores externos" : "External collaborators"}</h2>
-        <ul class="mt-4 flex flex-wrap gap-x-8 gap-y-2 font-display text-lg">
-          {equipo.filter((p) => p.estado === "externo").map((p) => <li>{p.nombre}</li>)}
-        </ul>
       </>
     )}
 

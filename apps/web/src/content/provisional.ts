@@ -42,8 +42,24 @@ export interface Persona {
   formacion?: string;
   /** Premios y distinciones (también aparecen en Difusión) */
   distinciones?: L[];
-  estado: "actual" | "externo";
+  /** Grupo en la página de Equipo (ver `categoriasEquipo` para el orden y los títulos) */
+  categoria: CategoriaEquipo;
 }
+
+export type CategoriaEquipo = "coordinacion" | "investigacion" | "externo" | "alumni";
+
+/**
+ * Títulos y orden de los grupos de Equipo, al estilo de los laboratorios de referencia
+ * (Carleton Math Lab, MCLL, MEMAT). Un grupo sin integrantes no se muestra.
+ * "Equipo de investigación" agrupa a quienes todavía no tienen un rol confirmado
+ * (investigador, estudiante de posgrado, asistente); se pueden separar cuando se confirmen.
+ */
+export const categoriasEquipo: { id: CategoriaEquipo; titulo: L }[] = [
+  { id: "coordinacion", titulo: { es: "Coordinación", en: "Coordination" } },
+  { id: "investigacion", titulo: { es: "Equipo de investigación", en: "Research team" } },
+  { id: "externo", titulo: { es: "Colaboradores externos", en: "External collaborators" } },
+  { id: "alumni", titulo: { es: "Alumni", en: "Alumni" } },
+];
 
 const listaProyectos: Proyecto[] = [
   {
@@ -185,20 +201,23 @@ export const equipo: Persona[] = [
     formacion: "Dr. en Psicología",
     // Fuente: Boletín CIBPsi n.º V (noviembre de 2026)
     distinciones: [{ es: "IMBES Translation Award 2026", en: "2026 IMBES Translation Award" }],
-    estado: "actual",
+    categoria: "coordinacion",
   },
-  { nombre: "Marcela Mena", formacion: "Antropóloga, Mag. en Ciencias Cognitivas", estado: "actual" },
-  { nombre: "Paola García", formacion: "Maestra, Mag. en Educación", estado: "actual" },
-  { nombre: "Lucia Puyol", estado: "actual" },
-  { nombre: "Estela Chauvie", estado: "actual" },
-  { nombre: "Natalia Colino", estado: "actual" },
-  { nombre: "Dinorah De León", formacion: "Mag. en Ciencias Cognitivas", estado: "actual" },
-  { nombre: "Nadir Díaz", formacion: "Psicólogo, Mag. en Ciencias Cognitivas", estado: "actual" },
-  { nombre: "Pablo Araujo", estado: "actual" },
+  { nombre: "Marcela Mena", formacion: "Antropóloga, Mag. en Ciencias Cognitivas", categoria: "investigacion" },
+  { nombre: "Paola García", formacion: "Maestra, Mag. en Educación", categoria: "investigacion" },
+  { nombre: "Lucia Puyol", categoria: "investigacion" },
+  { nombre: "Estela Chauvie", categoria: "investigacion" },
+  { nombre: "Natalia Colino", categoria: "investigacion" },
+  { nombre: "Nadir Díaz", formacion: "Psicólogo, Mag. en Ciencias Cognitivas", categoria: "investigacion" },
+  { nombre: "Pablo Araujo", categoria: "investigacion" },
   // Confirmado por Marcelo (7 dic. 2026). Corresponsable del proyecto CSIC 2015–2017
-  { nombre: "Alejandro Vasquez", estado: "actual" },
-  { nombre: "Justin Halberda", estado: "externo" },
-  { nombre: "Elizabeth Spelke", estado: "externo" },
+  { nombre: "Alejandro Vasquez", categoria: "investigacion" },
+  { nombre: "Justin Halberda", categoria: "externo" },
+  { nombre: "Elizabeth Spelke", categoria: "externo" },
+  // Agregado a pedido de Marcelo (7 dic. 2026)
+  { nombre: "Daniel Ansari", categoria: "externo" },
+  // Pasó a alumni a pedido de Marcelo (7 dic. 2026)
+  { nombre: "Dinorah De León", formacion: "Mag. en Ciencias Cognitivas", categoria: "alumni" },
 ];
 
 export const instituciones: { nombre: string; rol: L }[] = [
