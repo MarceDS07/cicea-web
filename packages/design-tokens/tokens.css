@@ -323,7 +323,9 @@
 }
 
 /* ── Hero que entra entero en la primera pantalla ──
- * .hero-fit = alto de pantalla menos la barra del grupo (--bar-h). En pantallas horizontales es exacto;
+ * .hero-fit = alto de pantalla menos lo que hay arriba del hero (header de CICEA y barra del grupo).
+ * Base.astro mide ese alto y lo guarda en --hero-top; --bar-h es la estimación hasta que corre el script.
+ * En pantallas horizontales es exacto;
  * en celular y vertical es un mínimo (si el contenido no entra, crece en vez de cortarse).
  * .hero-stage limita el ancho del recuadro del juego según el alto disponible (relación 3:2),
  * así el recuadro nunca empuja la franja de números fuera de la pantalla.
@@ -332,12 +334,15 @@
 /* Con el header de CICEA encima, el hero también descuenta su altura (4rem; 4.5rem desde 64rem) */
 body[data-cicea-header] { --bar-h: calc(3.9rem + 4rem); }
 @media (min-width: 64rem) { body[data-cicea-header] { --bar-h: calc(3.9rem + 4.5rem); } }
-.hero-fit { min-height: calc(100svh - var(--bar-h)); }
-.hero-stage { width: 100%; max-width: max(15rem, calc((100svh - 31rem) * 1.5)); margin-inline: auto; }
+/* Portada de CICEA: sin barra de grupo, solo el header */
+body[data-group="cicea"][data-cicea-header] { --bar-h: 4.25rem; }
+@media (min-width: 64rem) { body[data-group="cicea"][data-cicea-header] { --bar-h: 4.8rem; } }
+.hero-fit { min-height: calc(100svh - var(--hero-top, var(--bar-h))); }
+.hero-stage { width: 100%; max-width: max(14rem, calc((100svh - 32.5rem) * 1.5)); margin-inline: auto; }
 /* Pantallas horizontales desde 48rem (notebooks, tablets apaisadas): dos columnas y alto exacto */
 @media (min-width: 48rem) and (orientation: landscape) {
-  .hero-fit { height: calc(100svh - var(--bar-h)); min-height: 30rem; }
-  .hero-stage { max-width: calc((100svh - var(--bar-h) - 13.6rem) * 1.5); margin-inline: auto 0; }
+  .hero-fit { height: calc(100svh - var(--hero-top, var(--bar-h))); min-height: 30rem; }
+  .hero-stage { max-width: calc((100svh - var(--hero-top, var(--bar-h)) - 13.6rem) * 1.5); margin-inline: auto 0; }
 }
 
 /* ── Difuminado violeta en fotografías (Manual, p. 12) ──

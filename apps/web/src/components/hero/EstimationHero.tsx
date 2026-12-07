@@ -261,7 +261,8 @@ export default function EstimationHero({ lang, researchHref }: Props) {
         <div className="relative">
         {/* Tarjeta fantasma detrás: da profundidad al recuadro */}
         <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-3 rotate-[2.5deg] rounded-card bg-white/15" />
-        <div className="on-paper relative overflow-hidden rounded-card bg-card shadow-[0_30px_60px_-30px_rgb(31_26_23/0.55)]">
+        {/* @container: la presentación de adentro se dimensiona según el ancho del recuadro, no de la pantalla */}
+        <div className="@container on-paper relative overflow-hidden rounded-card bg-card shadow-[0_30px_60px_-30px_rgb(31_26_23/0.55)]">
           <svg
             viewBox={`0 0 ${W} ${H}`}
             className="block h-auto w-full"
@@ -302,12 +303,13 @@ export default function EstimationHero({ lang, researchHref }: Props) {
             con la que hay que estimar. Los únicos puntos que aparecen acá son los del ensayo.
           */}
           {(phase === "intro" || phase === "skipped" || (phase === "clearing" && from === "idle")) && (
-            <div className={`absolute inset-0 flex flex-col items-center justify-center gap-4 p-5 text-center sm:gap-6 sm:p-8 ${phase === "clearing" ? "panel-out" : "panel-in"}`}>
-              <p className="max-w-[26rem] text-[1rem] leading-snug text-ink-soft sm:text-lead">{t.lead}</p>
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-                <button type="button" onClick={start} className="btn-primary">{t.start}</button>
+            <div className={`absolute inset-0 flex flex-col items-center justify-center gap-[clamp(0.4rem,3.5cqi,1.5rem)] p-[clamp(0.6rem,4cqi,2rem)] text-center ${phase === "clearing" ? "panel-out" : "panel-in"}`}>
+              <p className="max-w-[26rem] text-[length:clamp(0.8rem,5cqi,1.3rem)] leading-snug text-ink-soft">{t.lead}</p>
+              {/* En recuadros chicos (celulares bajos) botón y enlace más compactos, para que entren en una fila */}
+              <div className="flex flex-wrap items-center justify-center gap-x-[clamp(0.6rem,4cqi,1.25rem)] gap-y-2">
+                <button type="button" onClick={start} className="btn-primary @max-[20rem]:px-4 @max-[20rem]:py-2 @max-[20rem]:text-sm">{t.start}</button>
                 {phase !== "skipped" && (
-                  <button type="button" onClick={() => setPhase("skipped")} className="btn-link">{t.skip}</button>
+                  <button type="button" onClick={() => setPhase("skipped")} className="btn-link @max-[20rem]:text-sm">{t.skip}</button>
                 )}
               </div>
             </div>

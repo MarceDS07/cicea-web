@@ -33,16 +33,18 @@ const c = {
 ---
 <Base lang={lang} group="cicea" paths={{ es: withBase("/"), en: withBase("/en/") }} description={c.lead}>
   {/* Fondo violeta también acá: el contenedor se transforma (parallax) y el video se funde contra este fondo */}
-  <div slot="panel" class="relative" style="background: var(--group-base)">
+  {/* hero-fit: entra entero en la primera pantalla, con el contenido centrado en vertical */}
+  <div slot="panel" class="hero-fit relative flex items-center" style="background: var(--group-base)">
     {/* Video del aula (semitransparente, del lado derecho) y encima los semicírculos del manual (p. 11) */}
     <HeroVideo name="cicea-aula" />
     <SemicircleField />
     {/* En escritorio el texto deja libre la franja del video */}
-    <div class="relative px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:max-w-[60%] lg:py-24">
+    <div class="relative w-full px-6 py-[clamp(1.5rem,5svh,3.5rem)] md:px-10 lg:max-w-[60%] lg:py-[clamp(2rem,7svh,6rem)]">
     <p class="eyebrow">{c.eyebrow}</p>
-    <h1 class="panel-in mt-3 max-w-4xl text-h1 lg:text-[clamp(2.6rem,1.4rem+2.6vw,4.2rem)] lg:leading-[1.05]">{c.title}</h1>
-    <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms">{c.lead}</p>
-    <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
+    {/* El título también se limita por el alto de la pantalla, para que el hero entre en pantallas bajas */}
+    <h1 class="panel-in mt-3 max-w-4xl text-[length:min(var(--text-h1),4.8svh)] leading-[1.08] lg:text-[length:min(clamp(2.6rem,1.4rem+2.6vw,4.2rem),7.4svh)] lg:leading-[1.05]">{c.title}</h1>
+    <p class="panel-in mt-4 max-w-prose text-base text-ink-soft sm:mt-5 sm:text-lead" style="--d:120ms">{c.lead}</p>
+    <div class="panel-in mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8" style="--d:220ms">
       <a href={withBase(cn.path[lang])} class="btn-primary btn-arrow">
         {c.cta}<span class="btn-arrow__icon" aria-hidden="true">→</span>
       </a>

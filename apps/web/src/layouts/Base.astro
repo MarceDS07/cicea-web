@@ -119,6 +119,18 @@ const heroBlock = barOnTop || (hasPanel && isCicea);
       <slot />
     </main>
     <SiteFooter lang={lang} group={group} />
+    <script>
+      /** Alto real de lo que hay arriba del hero (header + barra del grupo), para .hero-fit (tokens.css) */
+      function measureHeroTop() {
+        const hero = document.querySelector<HTMLElement>(".group-hero");
+        if (!hero) return document.documentElement.style.removeProperty("--hero-top");
+        const top = hero.getBoundingClientRect().top + window.scrollY;
+        document.documentElement.style.setProperty("--hero-top", `${Math.round(top)}px`);
+      }
+      document.addEventListener("astro:page-load", measureHeroTop);
+      addEventListener("resize", measureHeroTop);
+      document.fonts?.ready.then(measureHeroTop);
+    </script>
   </body>
 </html>
 
