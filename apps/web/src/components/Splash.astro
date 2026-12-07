@@ -1,0 +1,265 @@
+---
+/**
+ * Pantalla de carga (splash) de la primera visita.
+ *
+ * 1. Carga: los siete puntos del isotipo de CICEA, en fila, son la barra de carga: una línea avanza
+ *    de izquierda a derecha según lo que ya cargó (imágenes, fuentes) y va encendiendo cada punto.
+ * 2. Cuando la página terminó de cargar (imágenes, estilos y fuentes), cada punto va a su lugar
+ *    en el isotipo, se dibujan las ramas y aparece "cicea".
+ * 3. El logo completo viaja al logo del header y la pantalla se desvanece.
+ *
+ * Solo aparece una vez por sesión (sessionStorage) y nunca con prefers-reduced-motion ni sin
+ * JavaScript: el script en línea de Base.astro marca <html data-splash> antes de pintar, y sin esa
+ * marca este bloque queda oculto. Si algo falla, se cierra solo a los pocos segundos.
+ */
+const violet = "#803f99";
+const dark = "#26232b";
+// Mismas posiciones que CiceaMark (isotipo provisorio, manual p. 5)
+const c = { x: 50, y: 52, r: 14, fill: violet };
+const nodes = [
+  { x: 28, y: 18, r: 13, fill: dark },
+  { x: 77, y: 20, r: 8, fill: violet },
+  { x: 13, y: 47, r: 9, fill: violet },
+  { x: 89, y: 57, r: 12, fill: dark },
+  { x: 33, y: 84, r: 13, fill: violet },
+  { x: 71, y: 85, r: 7, fill: dark },
+];
+// Fila de carga: los siete puntos del mismo tamaño, ordenados de izquierda a derecha según su lugar
+// final (así se mueven lo menos posible hacia los costados)
+const ROW_R = 5.5;
+const dots = [...nodes, c]
+  .sort((a, b) => a.x - b.x)
+  .map((d, i, all) => {
+    const rowX = 50 + (i - (all.length - 1) / 2) * 30; // fila más ancha que el isotipo: se lee como barra
+    return { ...d, tx: rowX - d.x, ty: 52 - d.y, s: ROW_R / d.r, i };
+  });
+const ROW = { x1: -40, x2: 140, y: 52 };
+const lines = nodes.map((n) => ({ ...n, len: Math.hypot(n.x - c.x, n.y - c.y) }));
+---
+<div data-splash-screen class="splash" aria-hidden="true">
+  <div class="splash__bg"></div>
+  <div data-splash-logo class="splash__logo">
+    <svg data-splash-mark class="splash__mark" viewBox="-2 2 104 100" focusable="false">
+      {/* Barra de carga: riel tenue y relleno que avanza con --p (0 a 1) */}
+      <g class="splash__bar" stroke-width="3" stroke-linecap="round">
+        <line x1={ROW.x1} y1={ROW.y} x2={ROW.x2} y2={ROW.y} stroke={violet} stroke-opacity="0.15" />
+        <line class="splash__fill" x1={ROW.x1} y1={ROW.y} x2={ROW.x2} y2={ROW.y} stroke={violet} style={`--len:${ROW.x2 - ROW.x1}`} />
+      </g>
+      <g stroke={violet} stroke-width="4" stroke-linecap="round">
+        {lines.map((l) => (
+          <line class="splash__line" x1={c.x} y1={c.y} x2={l.x} y2={l.y} style={`--len:${l.len.toFixed(1)}`} />
+        ))}
+      </g>
+      {dots.map((d) => (
+        <g class="splash__dot" style={`transform-origin:${d.x}px ${d.y}px;--tx:${d.tx.toFixed(1)}px;--ty:${d.ty.toFixed(1)}px;--s:${d.s.toFixed(3)};--i:${d.i}`}>
+          <circle class="splash__bob" cx={d.x} cy={d.y} r={d.r} fill={d.fill} />
+        </g>
+      ))}
+    </svg>
+    <span class="splash__word"><span>cicea</span></span>
+  </div>
+</div>
+
+<style>
+  .splash { display: none; }
+  :global(html[data-splash]) { overflow: hidden; }
+  /* Visible desde el primer pintado (marca en <html>) y mientras dure la animación (data-phase) */
+  :global(html[data-splash]) .splash,
+  .splash[data-phase] {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    --m: clamp(64px, 22vw, 112px); /* tamaño del isotipo en la pantalla de carga */
+  }
+  /* El logo del header queda oculto hasta que llega el del splash */
+  :global(html[data-splash] [data-cicea-logo]) { opacity: 0; }
+  :global(html [data-cicea-logo]) { transition: opacity 0.3s ease, color 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .splash__bg {
+    position: absolute;
+    inset: 0;
+    background: var(--color-paper, #f8f6f4);
+    transition: opacity 0.6s ease;
+  }
+  .splash[data-phase="fly"] .splash__bg { opacity: 0; }
+  .splash[data-phase="fly"] { pointer-events: none; }
+
+  /* Logo: isotipo + palabra. La palabra ocupa 0 de ancho mientras carga, así la fila queda centrada */
+  .splash__logo {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 0fr;
+    align-items: center;
+    transform-origin: 0 0;
+    transition: grid-template-columns 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .splash[data-phase="word"] .splash__logo,
+  .splash[data-phase="fly"] .splash__logo { grid-template-columns: auto 1fr; }
+
+  .splash__mark { width: var(--m); height: var(--m); overflow: visible; }
+
+  .splash__word { overflow: hidden; min-width: 0; }
+  .splash__word span {
+    display: block;
+    padding-left: calc(var(--m) * 0.3);
+    font-family: var(--font-logo);
+    font-weight: 600;
+    font-size: calc(var(--m) * 0.82);
+    line-height: 1;
+    letter-spacing: 0.025em;
+    color: var(--color-ink, #26232b);
+    opacity: 0;
+    transform: translateX(-0.4em);
+    transition: opacity 0.45s ease 0.1s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  }
+  .splash[data-phase="word"] .splash__word span,
+  .splash[data-phase="fly"] .splash__word span { opacity: 1; transform: none; }
+
+  /* Puntos: en fila (carga) o en su lugar del isotipo (form en adelante) */
+  .splash__dot {
+    transform: translate(var(--tx), var(--ty)) scale(var(--s));
+    transition: transform 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) calc(var(--i) * 45ms);
+  }
+  .splash[data-formed] .splash__dot { transform: none; }
+
+  /* Barra de carga: el relleno avanza con --p y cada punto se enciende cuando el relleno lo alcanza */
+  .splash__fill {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: calc(var(--len) * (1 - var(--p, 0)));
+    transition: stroke-dashoffset 0.25s linear;
+  }
+  .splash__bar { transition: opacity 0.3s ease; }
+  .splash[data-formed] .splash__bar { opacity: 0; }
+
+  .splash__bob {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0.2;
+    transition: opacity 0.25s ease;
+  }
+  .splash__dot[data-on] .splash__bob { opacity: 1; animation: splash-pop 0.4s cubic-bezier(0.34, 1.6, 0.64, 1); }
+  .splash[data-formed] .splash__bob { opacity: 1; }
+  @keyframes splash-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.5); }
+    100% { transform: scale(1); }
+  }
+
+  /* Ramas: se dibujan desde el centro después de que los puntos llegan */
+  .splash__line {
+    stroke-dasharray: var(--len);
+    stroke-dashoffset: var(--len);
+    opacity: 0; /* sin esto, las puntas redondeadas se ven como puntitos durante la carga */
+    transition: stroke-dashoffset 0.45s ease-out 0.55s, opacity 0s linear 0.55s;
+  }
+  .splash[data-formed] .splash__line { stroke-dashoffset: 0; opacity: 1; }
+
+  /* Vuelo al header */
+  .splash[data-phase="fly"] .splash__logo {
+    transition: transform 0.75s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.2s ease 0.7s;
+  }
+  .splash[data-phase="done"] { opacity: 0; transition: opacity 0.25s ease; }
+</style>
+
+<script>
+  const MIN_LOADING = 1100; // ms que tarda la barra como mínimo en llenarse, para que se llegue a ver
+  const MAX_WAIT = 6000; // si la carga se demora, se forma el logo igual
+  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+  /**
+   * Barra de carga con el avance real: imágenes que no son diferidas, fuentes y el evento load.
+   * Lo que se muestra nunca va más rápido que MIN_LOADING ni retrocede.
+   */
+  function progressBar(splash: HTMLElement) {
+    const dots = Array.from(splash.querySelectorAll<SVGGElement>(".splash__dot"));
+    const imgs = Array.from(document.images).filter((i) => i.loading !== "lazy");
+    let fontsDone = false;
+    let loadDone = document.readyState === "complete";
+    document.fonts?.ready.then(() => (fontsDone = true)) ?? (fontsDone = true);
+    if (!loadDone) addEventListener("load", () => (loadDone = true), { once: true });
+    const t0 = performance.now();
+    let last = t0;
+    let shown = 0;
+
+    return new Promise<void>((resolve) => {
+      const tick = () => {
+        const done = imgs.filter((i) => i.complete).length + (fontsDone ? 1 : 0) + (loadDone ? 1 : 0);
+        const real = loadDone ? 1 : done / (imgs.length + 2);
+        const now = performance.now();
+        const timedOut = now - t0 > MAX_WAIT;
+        // Avanza hacia lo realmente cargado, pero a ritmo parejo: la barra entera tarda al menos MIN_LOADING
+        const step = (now - last) / MIN_LOADING;
+        last = now;
+        shown = timedOut ? 1 : Math.min(real, shown + step, 1);
+        splash.style.setProperty("--p", shown.toFixed(3));
+        dots.forEach((d, i) => d.toggleAttribute("data-on", shown >= i / (dots.length - 1) - 0.001));
+        if (shown >= 1) setTimeout(resolve, 350); // un instante con la barra llena
+        else setTimeout(tick, 60);
+      };
+      tick();
+    });
+  }
+
+  async function run(splash: HTMLElement) {
+    const root = document.documentElement;
+    const logo = splash.querySelector<HTMLElement>("[data-splash-logo]")!;
+    const mark = splash.querySelector<HTMLElement>("[data-splash-mark]")!;
+    let released = false;
+    /** Devuelve la página: muestra el logo del header y avisa (la burbuja del header sale de ahí) */
+    const release = () => {
+      if (released) return;
+      released = true;
+      root.removeAttribute("data-splash");
+      document.dispatchEvent(new CustomEvent("cicea:splash-done"));
+    };
+    const finish = () => {
+      release();
+      splash.remove();
+    };
+    // Por si algo falla: nunca dejar la página tapada
+    const failsafe = setTimeout(finish, MAX_WAIT + 4000);
+
+    splash.dataset.phase = "load";
+    await progressBar(splash);
+
+    // Se forma el isotipo y aparece la palabra
+    splash.dataset.phase = "form";
+    splash.setAttribute("data-formed", ""); // de acá en adelante: puntos en el isotipo, ramas dibujadas
+    await wait(1000);
+    splash.dataset.phase = "word";
+    await wait(750);
+
+    // Viaje al logo del header (si está a la vista); si no, solo se desvanece
+    const target = document.querySelector<HTMLElement>("[data-cicea-logo] svg");
+    const t = target?.getBoundingClientRect();
+    const visible = t && t.width > 0 && t.bottom > 0 && t.top < innerHeight;
+    if (visible) {
+      const s = mark.getBoundingClientRect();
+      const l = logo.getBoundingClientRect();
+      const k = t.width / s.width;
+      // El logo escala desde su esquina: se ubica de modo que el isotipo caiga sobre el del header
+      const dx = t.left - (l.left + (s.left - l.left) * k);
+      const dy = t.top - (l.top + (s.top - l.top) * k);
+      splash.dataset.phase = "fly";
+      logo.style.transform = `translate(${dx}px, ${dy}px) scale(${k})`;
+      await wait(740);
+      // Llegó: aparece el logo real del header (mismo lugar y tamaño) y se apaga el del splash
+      release();
+      logo.style.transition = "opacity 0.3s ease";
+      logo.style.opacity = "0";
+      await wait(320);
+    } else {
+      splash.dataset.phase = "done";
+      release();
+      await wait(260);
+    }
+    clearTimeout(failsafe);
+    finish();
+  }
+
+  const splash = document.querySelector<HTMLElement>("[data-splash-screen]");
+  if (splash && document.documentElement.hasAttribute("data-splash")) run(splash);
+  else splash?.remove();
+</script>

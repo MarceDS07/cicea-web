@@ -14,6 +14,7 @@ import { features } from "~/config";
 import { groupById, groups, type GroupId } from "@cicea/design-tokens/groups";
 import GroupNav from "~/components/GroupNav.astro";
 import SiteFooter from "~/components/SiteFooter.astro";
+import Splash from "~/components/Splash.astro";
 import { useT, withBase, type Lang, type RouteKey } from "~/i18n/ui";
 
 interface Props {
@@ -62,6 +63,15 @@ const heroBlock = barOnTop || (hasPanel && isCicea);
     <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
     <meta name="theme-color" content="#f8f6f4" />
     <script is:inline>document.documentElement.classList.add("js");</script>
+    {/* Pantalla de carga: solo en la primera página de la sesión y sin movimiento reducido (ver Splash.astro) */}
+    <script is:inline>
+      try {
+        if (!sessionStorage.getItem("cicea-splash") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          sessionStorage.setItem("cicea-splash", "1");
+          document.documentElement.setAttribute("data-splash", "");
+        }
+      } catch (e) {}
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={`${siteName} · CICEA`} />
@@ -75,6 +85,7 @@ const heroBlock = barOnTop || (hasPanel && isCicea);
     <slot name="head" />
   </head>
   <body data-group={group} data-cicea-header={features.ciceaHeader ? "" : undefined} class="flex min-h-dvh flex-col">
+    <Splash />
     <a
       href="#contenido"
       class="sr-only z-50 rounded-md bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

@@ -2,7 +2,7 @@
 /**
  * Header global de CICEA: el logo de CICEA al centro y los cuatro grupos repartidos a los costados.
  * El grupo activo se marca con una burbuja de su color que:
- *   - al cargar, sale del logo de CICEA y viaja hasta el grupo activo, y ahí se queda
+ *   - al cargar, ya está en el grupo activo (sin animación de entrada)
  *     (no sigue al mouse: marca dónde estás);
  *   - se funde con el panel del grupo (el "cuerpo" del hero) mediante un filtro gooey:
  *     burbuja + cuello (del ancho de la burbuja) + franja se desenfocan y se umbralizan juntas,
@@ -252,7 +252,7 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
 <script>
   /**
    * La burbuja vive en [data-cicea-top], que persiste entre páginas (transition:persist).
-   * - Primera carga: sale del logo de CICEA y viaja al grupo actual.
+   * - Primera carga: aparece directamente en el grupo actual.
    * - Navegación a otro grupo: el grupo actual se lee de <body data-group> de la página nueva
    *   y la burbuja viaja desde donde estaba.
    */
@@ -263,7 +263,6 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
 
   function setup(top: Top) {
     const targets = Array.from(top.querySelectorAll<HTMLElement>("[data-bubble-target]"));
-    const logo = top.querySelector<HTMLElement>("[data-cicea-logo]");
     const active = () => targets.find((el) => el.getAttribute("aria-current") === "page" && visible(el));
 
     function place(el?: HTMLElement | null, instant = false) {
@@ -282,28 +281,10 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
     }
     top._place = place;
 
-    // Entrada desde el logo de CICEA (solo si la pestaña está a la vista)
-    const animateIntro = !reduce() && !!logo && document.visibilityState === "visible";
-    top._introDone = !animateIntro;
-    if (animateIntro && logo) {
-      const r = logo.getBoundingClientRect();
-      const p = top.getBoundingClientRect();
-      top.setAttribute("data-instant", "");
-      top.style.setProperty("--bx", `${r.left - p.left + r.width / 2 - 20}px`);
-      top.style.setProperty("--by", `${r.top - p.top + r.height / 2 - 20}px`);
-      top.style.setProperty("--bw", "40px");
-      top.style.setProperty("--bh", "40px");
-      void top.offsetWidth;
-      setTimeout(() => {
-        top.removeAttribute("data-instant");
-        setTimeout(() => {
-          place();
-          setTimeout(() => (top._introDone = true), 900);
-        }, 250);
-      }, 40);
-    } else {
-      place(null, true);
-    }
+    // Al entrar directo a una página, la burbuja ya está en su lugar (sin animación de entrada).
+    // Solo viaja al navegar de un grupo a otro (ver update).
+    place(null, true);
+    top._introDone = true;
 
     new ResizeObserver(() => top._introDone && place(null, true)).observe(top);
     document.fonts?.ready.then(() => top._introDone && place(null, true));
