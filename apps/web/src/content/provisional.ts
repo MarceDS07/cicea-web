@@ -68,6 +68,18 @@ const listaProyectos: Proyecto[] = [
     equipo: ["Juliana Latorre", "Ignacio Remersaro", "Guillermo Trinidad", "Alejandro Maiche"],
   },
   {
+    // Fuente: correo de Nadir Díaz, "Proyecto Cogn Matemática | Charlas Numéricas" (4 dic. 2026).
+    // El correo no trae año de inicio, período, financiador ni resto del equipo: inicio 2026 es provisorio, a confirmar.
+    slug: "charlas-numericas",
+    inicio: 2026,
+    titulo: { es: "Charlas Numéricas" },
+    resumen: {
+      es: "Las Charlas Numéricas son una práctica educativa cuyo objetivo es desarrollar un repertorio variado de estrategias para resolver problemas aritméticos. A través de un estudio de intervención, evaluamos el impacto de tres meses de Charlas Matemáticas en el desarrollo de competencias matemáticas en niños y niñas de 3.º, 4.º y 5.º grado de Educación Primaria.",
+    },
+    poblacion: { es: "Niñas y niños de 3.º, 4.º y 5.º grado de Educación Primaria" },
+    equipo: ["Nadir Díaz"],
+  },
+  {
     slug: "aprendiendo-matematica-pares-maquinas",
     inicio: 2020,
     titulo: { es: "Aprendiendo matemática a través de la interacción con pares y máquinas inteligentes" },
@@ -183,6 +195,8 @@ export const equipo: Persona[] = [
   { nombre: "Dinorah De León", formacion: "Mag. en Ciencias Cognitivas", estado: "actual" },
   { nombre: "Nadir Díaz", formacion: "Psicólogo, Mag. en Ciencias Cognitivas", estado: "actual" },
   { nombre: "Pablo Araujo", estado: "actual" },
+  // Confirmado por Marcelo (7 dic. 2026). Corresponsable del proyecto CSIC 2015–2017
+  { nombre: "Alejandro Vasquez", estado: "actual" },
   { nombre: "Justin Halberda", estado: "externo" },
   { nombre: "Elizabeth Spelke", estado: "externo" },
 ];
