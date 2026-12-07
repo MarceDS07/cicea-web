@@ -1,6 +1,7 @@
 /**
  * Difusión del grupo: prensa, charlas y videos.
- * Fuente: "CV Notas de Prensa y conferencias Alejandro Maiche" (Google Docs, dic. 2026).
+ * Fuentes: "CV Notas de Prensa y conferencias Alejandro Maiche" (Google Docs, dic. 2026) y
+ * boletines del CIBPsi (mayo 2024 – noviembre 2026; ver nota en cada ítem).
  * Criterio de carga (piloto): notas y charlas sobre cognición numérica, aprendizaje de la matemática,
  * tecnología en el aula y neurociencia aplicada a la educación. Quedan fuera las notas sobre cargos
  * institucionales (Subsecretaría de Educación, INEEd) y la de percepción (La Gaceta de Tucumán, 2012).
@@ -12,8 +13,8 @@ export interface Difusion {
   titulo: string;
   medio: string;
   fecha: string; // ISO (año-mes o año-mes-día)
-  precision: "dia" | "mes";
-  tipo: "prensa" | "charla" | "video";
+  precision: "dia" | "mes" | "anio";
+  tipo: "prensa" | "charla" | "video" | "distincion";
   enlace?: string;
   personas?: string;
 }
@@ -167,6 +168,33 @@ const items: Difusion[] = [
     tipo: "video",
     enlace: "https://www.youtube.com/watch?v=ZSclfvTht0w",
     personas: `${AM} y otros`,
+  },
+
+  // Distinciones
+  {
+    // Fuente: Boletín CIBPsi n.º V (noviembre de 2026). Primer investigador del Sur Global en recibirlo
+    // desde su creación (2014), por integrar las ciencias cognitivas y la educación en América Latina.
+    // El boletín no da fecha exacta ni enlace.
+    titulo: "IMBES Translation Award 2026",
+    medio: "International Mind, Brain, and Education Society (IMBES)",
+    fecha: "2026",
+    precision: "anio",
+    tipo: "distincion",
+    personas: AM,
+  },
+
+  // Charlas sin video
+  {
+    // Fuente: Boletín CIBPsi n.º I (mayo de 2024). Simposio del 18 al 20 de junio de 2024 en la
+    // Paris School of Economics y el Collège de France. Presenta las "cajas mágicas": el trabajo publicado
+    // en Cognitive Science (2025) y el proyecto "Aprendiendo matemática a través de la interacción con
+    // pares y máquinas inteligentes".
+    titulo: "Learning Math through interactions with peers and with intelligent machines",
+    medio: "Learning Together for Children's Learning Convening (París)",
+    fecha: "2024-06",
+    precision: "mes",
+    tipo: "charla",
+    personas: AM,
   },
 
   // Conferencias y charlas filmadas

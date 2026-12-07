@@ -9,6 +9,7 @@ import Notice from "~/components/Notice.astro";
 import T from "~/components/T.astro";
 import { pageTitle, routes, useT, type Lang, type RouteKey } from "~/i18n/ui";
 import EventCard from "@cicea/ui/EventCard.astro";
+import KindIcon from "@cicea/ui/KindIcon.astro";
 import { difusion, equipo, formatFecha, proyectos, publicaciones, recursos, registros } from "~/content/provisional";
 import PublicationItem from "~/components/PublicationItem.astro";
 
@@ -30,7 +31,7 @@ const leads: Record<typeof route, { es: string; en: string }> = {
     en: "Open materials for teachers, families and researchers.",
   },
   equipo: { es: "Las personas que hacen Cognición Numérica.", en: "The people behind Numerical Cognition." },
-  difusion: { es: "Notas de prensa, charlas y videos.", en: "Press coverage, talks and videos." },
+  difusion: { es: "Notas de prensa, charlas, videos y distinciones.", en: "Press coverage, talks, videos and awards." },
   contacto: {
     es: "Escribinos. Contanos quién sos y te respondemos a la brevedad.",
     en: "Get in touch. Tell us who you are and we'll get back to you.",
@@ -45,6 +46,7 @@ const tabs = [
 const years = [...new Set(publicaciones.map((p) => p.anio))].sort((a, b) => b - a);
 const publicoLabel = { docentes: ["Docentes", "Teachers"], familias: ["Familias", "Families"], investigadores: ["Investigadores", "Researchers"] } as const;
 const li = lang === "es" ? 0 : 1;
+const kindIcon = { prensa: "note", charla: "talk", video: "video", distincion: "award" } as const;
 ---
 <Base lang={lang} route={route} paths={routes[route]} title={title} description={leads[route][lang]}>
   <PageIntro title={title} lead={leads[route][lang]} />
@@ -181,6 +183,13 @@ const li = lang === "es" ? 0 : 1;
               <div>
                 <h2 class="font-display text-lg">{p.nombre}</h2>
                 {p.formacion && <p lang="es" class="text-sm text-ink-soft">{p.formacion}</p>}
+                {p.distinciones && (
+                  <ul class="mt-2 space-y-1 text-sm">
+                    {p.distinciones.map((dst) => (
+                      <li class="flex gap-2"><KindIcon kind="award" class="mt-0.5 size-3.5 shrink-0 text-group" /><span>{dst[lang] ?? dst.es}</span></li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </li>
           ))}
@@ -197,7 +206,8 @@ const li = lang === "es" ? 0 : 1;
         {difusion.map((d, i) => (
           <li data-reveal style={`--d:${Math.min(i, 5) * 80}ms`}>
             <EventCard
-              category={{ prensa: ["Nota de prensa", "Press"], charla: ["Charla", "Talk"], video: ["Video", "Video"] }[d.tipo][li]}
+              category={{ prensa: ["Nota de prensa", "Press"], charla: ["Charla", "Talk"], video: ["Video", "Video"], distincion: ["Distinción", "Award"] }[d.tipo][li]}
+              icon={kindIcon[d.tipo]}
               title={d.titulo}
               kind={d.medio}
               date={formatFecha(d.fecha, lang, d.precision)}

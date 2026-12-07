@@ -4,8 +4,12 @@
  * alta, con borde fino, categoría arriba, título + tipo, fecha destacada y un pie (ponente, medio…).
  * Toda la tarjeta es un enlace cuando tiene `href`.
  */
+import KindIcon, { type Kind } from "./KindIcon.astro";
+
 interface Props {
   category: string;
+  /** Ícono de la etiqueta de categoría; sin él, un punto del color del grupo */
+  icon?: Kind;
   title: string;
   kind: string;
   date: string;
@@ -18,7 +22,7 @@ interface Props {
   /** Texto para lectores de pantalla cuando el enlace abre otro sitio */
   externalLabel?: string;
 }
-const { category, title, kind, date, datetime, time, footLabel, foot, href, externalLabel } = Astro.props;
+const { category, icon, title, kind, date, datetime, time, footLabel, foot, href, externalLabel } = Astro.props;
 const Tag = href ? "a" : "div";
 const external = href?.startsWith("http");
 ---
@@ -26,8 +30,8 @@ const external = href?.startsWith("http");
   href={href}
   class="event-card group relative flex h-full min-h-[17rem] flex-col rounded-card border border-line bg-card p-5 transition-[border-color,transform,box-shadow] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group hover:shadow-[0_18px_40px_-28px_rgb(31_26_23/0.5)]"
 >
-  <p class="flex items-center gap-2 text-[0.8rem] font-medium text-ink-soft">
-    <span aria-hidden="true" class="size-2 rounded-full bg-group"></span>
+  <p class="self-start inline-flex items-center gap-1.5 rounded-full bg-group-soft py-1 pr-2.5 pl-2 text-[0.8rem] font-semibold text-group">
+    {icon ? <KindIcon kind={icon} /> : <span aria-hidden="true" class="size-2 rounded-full bg-group"></span>}
     {category}
   </p>
   <h3 class="mt-3 font-display text-[1.2rem] leading-snug">

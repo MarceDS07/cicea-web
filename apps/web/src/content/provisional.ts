@@ -40,6 +40,8 @@ export interface Recurso {
 export interface Persona {
   nombre: string;
   formacion?: string;
+  /** Premios y distinciones (también aparecen en Difusión) */
+  distinciones?: L[];
   estado: "actual" | "externo";
 }
 
@@ -166,7 +168,13 @@ export const recursos: Recurso[] = [
 ];
 
 export const equipo: Persona[] = [
-  { nombre: "Alejandro Maiche", formacion: "Dr. en Psicología", estado: "actual" },
+  {
+    nombre: "Alejandro Maiche",
+    formacion: "Dr. en Psicología",
+    // Fuente: Boletín CIBPsi n.º V (noviembre de 2026)
+    distinciones: [{ es: "IMBES Translation Award 2026", en: "2026 IMBES Translation Award" }],
+    estado: "actual",
+  },
   { nombre: "Marcela Mena", formacion: "Antropóloga, Mag. en Ciencias Cognitivas", estado: "actual" },
   { nombre: "Paola García", formacion: "Maestra, Mag. en Educación", estado: "actual" },
   { nombre: "Lucia Puyol", estado: "actual" },
@@ -227,13 +235,13 @@ export const posts: Post[] = [
   },
 ];
 
-export function formatFecha(iso: string, lang: "es" | "en", precision: "dia" | "mes" = "dia") {
+export function formatFecha(iso: string, lang: "es" | "en", precision: "dia" | "mes" | "anio" = "dia") {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
   return new Intl.DateTimeFormat(lang === "es" ? "es-UY" : "en-US", {
     timeZone: "UTC",
     year: "numeric",
-    month: "long",
+    ...(precision !== "anio" ? { month: "long" } : {}),
     ...(precision === "dia" ? { day: "numeric" } : {}),
   }).format(date);
 }

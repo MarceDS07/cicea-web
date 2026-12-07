@@ -8,6 +8,7 @@
     "./CiceaBar.astro": "./src/CiceaBar.astro",
     "./CiceaHeader.astro": "./src/CiceaHeader.astro",
     "./EventCard.astro": "./src/EventCard.astro",
+    "./KindIcon.astro": "./src/KindIcon.astro",
     "./ImagePlaceholder.astro": "./src/ImagePlaceholder.astro",
     "./SectionDivider.astro": "./src/SectionDivider.astro",
     "./DotDivider.astro": "./src/DotDivider.astro",

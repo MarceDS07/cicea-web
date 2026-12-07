@@ -61,7 +61,7 @@ const c = {
     outreach: "Difusión",
     outreachTitle: "En los medios y en charlas",
     allOutreach: "Ver toda la difusión",
-    kinds: { prensa: "Nota de prensa", charla: "Charla", video: "Video" },
+    kinds: { prensa: "Nota de prensa", charla: "Charla", video: "Video", distincion: "Distinción" },
     medium: "Medio",
     external: "abre en otro sitio",
     pubs: "Publicaciones",
@@ -115,7 +115,7 @@ const c = {
     outreach: "Outreach",
     outreachTitle: "In the media and on stage",
     allOutreach: "See all outreach",
-    kinds: { prensa: "Press", charla: "Talk", video: "Video" },
+    kinds: { prensa: "Press", charla: "Talk", video: "Video", distincion: "Award" },
     medium: "Outlet",
     external: "opens another site",
     pubs: "Publications",
@@ -218,6 +218,7 @@ const [lead, ...rest] = posts;
           <li data-reveal style={`--d:${i * 80}ms`}>
             <EventCard
               category={c.kinds[d.tipo]}
+              icon={({ prensa: "note", charla: "talk", video: "video", distincion: "award" } as const)[d.tipo]}
               title={d.titulo}
               kind={d.medio}
               date={formatFecha(d.fecha, lang, d.precision)}
