@@ -38,7 +38,7 @@ const year = new Date().getFullYear();
       </nav>
     )}
     <div class="space-y-2 text-ink-soft">
-      <p>{t("footer.group")} <a class="font-semibold text-cicea hover:underline" href="https://www.cicea.uy">CICEA</a></p>
+      <p>{t("footer.group")} <a class="font-semibold text-cicea hover:underline" href={withBase(lang === "es" ? "/" : "/en/")}>CICEA</a></p>
       <p>{t("footer.udelar")}</p>
       {isCN && <p><a class="font-medium text-group hover:underline" href={routes.contacto[lang]}>{t("footer.contact")} →</a></p>}
     </div>

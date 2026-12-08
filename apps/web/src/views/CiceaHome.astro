@@ -1,37 +1,112 @@
 ---
 /**
- * Portada general de CICEA (raíz del sitio), simple como las páginas provisorias de los grupos.
- * La burbuja del header marca el logo de CICEA y se funde con el hero violeta.
- * La presentación sale del Manual de Identidad Visual (p. 3).
+ * Portada general de CICEA (raíz del sitio). El contenido sale de Sanity (`~/datos/cicea`), migrado del sitio
+ * actual (www.cicea.ei.udelar.edu.uy): presentación, líneas, novedades, formación, integrantes, publicaciones
+ * y contacto. La burbuja del header marca el logo de CICEA y se funde con el hero violeta.
  */
 import Base from "~/layouts/Base.astro";
+import T from "~/components/T.astro";
 import DotDivider from "@cicea/ui/DotDivider.astro";
+import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import SemicircleField from "@cicea/ui/SemicircleField.astro";
 import HeroVideo from "~/components/HeroVideo.astro";
 import { groupById } from "@cicea/design-tokens/groups";
 import { withBase, type Lang } from "~/i18n/ui";
+import { cicea, formatFecha, imagenUrl } from "~/datos/cicea";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const cn = groupById("cognicion-numerica");
+const { config, lineas, novedades, cursos, integrantes, publicaciones, totalPublicaciones } = await cicea();
+
+/** Sitio actual de CICEA (las entradas enlazan ahí hasta que tengan página propia) */
+const SITIO_ACTUAL = "https://www.cicea.ei.udelar.edu.uy/";
+
 const c = {
   es: {
     eyebrow: "Universidad de la República",
-    title: "Centro Interdisciplinario en Cognición para la Enseñanza y el Aprendizaje",
-    lead: "Investigación, docencia y extensión en ciencias cognitivas aplicadas a la enseñanza y el aprendizaje. El nuevo sitio empieza por el grupo Cognición Numérica.",
-    cta: "Conocé Cognición Numérica",
+    ctaLineas: "Conocé las líneas de investigación",
     current: "Ir al sitio actual de CICEA",
+    about: "Nosotros",
+    aboutTitle: "Ciencias Cognitivas para la educación",
+    whatIs: "¿Qué son las Ciencias Cognitivas?",
+    lines: "Investigación",
+    linesTitle: "Líneas de investigación",
+    goLine: "Ver la línea",
+    lineSite: "Sitio propio",
+    news: "Novedades",
+    newsTitle: "Actividades y blog",
+    kinds: { blog: "Blog", actividad: "Actividad", formacion: "Curso" },
+    readMore: "Leer en el sitio actual",
+    external: "abre en otro sitio",
+    training: "Formación",
+    trainingTitle: "Maestría y cursos",
+    courses: "Cursos",
+    start: "Inicio",
+    mode: "Modalidad",
+    audience: "Destinatarios",
+    finished: "Finalizado",
+    open: "En curso",
+    website: "Sitio web",
+    people: "Integrantes",
+    peopleTitle: "Quiénes somos",
+    director: "Dirección",
+    pubs: "Publicaciones",
+    pubsTitle: "Publicaciones recientes",
+    pubsTotal: (n: number) => `${n} publicaciones de los integrantes del centro, entre artículos, capítulos y libros.`,
+    contact: "Contacto",
+    contactTitle: "Dónde encontrarnos",
+    address: "Dirección",
+    phone: "Teléfono",
+    email: "Correo",
+    social: "Redes",
+    links: "Links de interés",
   },
   en: {
     eyebrow: "Universidad de la República",
-    title: "Interdisciplinary Center for Cognition in Teaching and Learning",
-    lead: "Research, teaching and outreach in the cognitive sciences applied to teaching and learning. The new website starts with the Numerical Cognition group.",
-    cta: "Discover Numerical Cognition",
+    ctaLineas: "Explore our research lines",
     current: "Go to the current CICEA site",
+    about: "About us",
+    aboutTitle: "Cognitive Sciences for education",
+    whatIs: "What are the Cognitive Sciences?",
+    lines: "Research",
+    linesTitle: "Research lines",
+    goLine: "See the line",
+    lineSite: "Own website",
+    news: "News",
+    newsTitle: "Activities and blog",
+    kinds: { blog: "Blog", actividad: "Activity", formacion: "Course" },
+    readMore: "Read on the current site",
+    external: "opens another site",
+    training: "Training",
+    trainingTitle: "Master's degree and courses",
+    courses: "Courses",
+    start: "Starts",
+    mode: "Format",
+    audience: "For",
+    finished: "Finished",
+    open: "Ongoing",
+    website: "Website",
+    people: "Members",
+    peopleTitle: "Who we are",
+    director: "Direction",
+    pubs: "Publications",
+    pubsTitle: "Recent publications",
+    pubsTotal: (n: number) => `${n} publications by the center's members, including articles, chapters and books.`,
+    contact: "Contact",
+    contactTitle: "Where to find us",
+    address: "Address",
+    phone: "Phone",
+    email: "Email",
+    social: "Social media",
+    links: "Links of interest",
   },
 }[lang];
+
+const iniciales = (nombre: string) =>
+  nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+const telefonoHref = config.telefono && `tel:${config.telefono.replace(/[^\d+]/g, "")}`;
 ---
-<Base lang={lang} group="cicea" paths={{ es: withBase("/"), en: withBase("/en/") }} description={c.lead}>
+<Base lang={lang} group="cicea" paths={{ es: withBase("/"), en: withBase("/en/") }} description={config.bienvenida[lang] ?? config.bienvenida.es}>
   {/* Fondo violeta también acá: el contenedor se transforma (parallax) y el video se funde contra este fondo */}
   {/* hero-fit: entra entero en la primera pantalla, con el contenido centrado en vertical */}
   <div slot="panel" class="hero-fit relative flex items-center" style="background: var(--group-base)">
@@ -42,17 +117,263 @@ const c = {
     <div class="relative w-full px-6 py-[clamp(1.5rem,5svh,3.5rem)] md:px-10 lg:max-w-[60%] lg:py-[clamp(2rem,7svh,6rem)]">
     <p class="eyebrow">{c.eyebrow}</p>
     {/* El título también se limita por el alto de la pantalla, para que el hero entre en pantallas bajas */}
-    <h1 class="panel-in mt-3 max-w-4xl text-[length:min(var(--text-h1),4.8svh)] leading-[1.08] lg:text-[length:min(clamp(2.6rem,1.4rem+2.6vw,4.2rem),7.4svh)] lg:leading-[1.05]">{c.title}</h1>
-    <p class="panel-in mt-4 max-w-prose text-base text-ink-soft sm:mt-5 sm:text-lead" style="--d:120ms">{c.lead}</p>
+    <h1 class="panel-in mt-3 max-w-4xl text-[length:min(var(--text-h1),4.8svh)] leading-[1.08] lg:text-[length:min(clamp(2.6rem,1.4rem+2.6vw,4.2rem),7.4svh)] lg:leading-[1.05]"><T value={config.nombre} lang={lang} /></h1>
+    <p class="panel-in mt-4 max-w-prose text-base text-ink-soft sm:mt-5 sm:text-lead" style="--d:120ms"><T value={config.bienvenida} lang={lang} /></p>
     <div class="panel-in mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8" style="--d:220ms">
-      <a href={withBase(cn.path[lang])} class="btn-primary btn-arrow">
-        {c.cta}<span class="btn-arrow__icon" aria-hidden="true">→</span>
+      <a href="#lineas" class="btn-primary btn-arrow">
+        {c.ctaLineas}<span class="btn-arrow__icon" aria-hidden="true">↓</span>
       </a>
-      <a href="https://www.cicea.uy" class="btn-link">{c.current} ↗</a>
+      <a href={SITIO_ACTUAL} class="btn-link">{c.current} ↗</a>
     </div>
     </div>
   </div>
-  <div class="mx-auto mt-section flex max-w-page justify-center px-gutter">
-    <DotDivider count={9} />
-  </div>
+
+  <!-- Nosotros: objetivo, qué son las ciencias cognitivas y los tres ejes -->
+  <section aria-labelledby="nosotros" class="mx-auto mt-section max-w-page px-gutter">
+    <p class="eyebrow">{c.about}</p>
+    <h2 id="nosotros" class="mt-2 text-h1">{c.aboutTitle}</h2>
+    <div class="mt-8 grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <p data-reveal class="font-display text-h3 font-normal"><T value={config.objetivo} lang={lang} /></p>
+      <div data-reveal style="--d:100ms">
+        <h3 class="text-h3">{c.whatIs}</h3>
+        <p class="mt-3 text-ink-soft"><T value={config.cienciasCognitivas} lang={lang} /></p>
+      </div>
+    </div>
+    <ul class="mt-12 grid gap-5 md:grid-cols-3">
+      {config.ejes.map((e, i) => (
+        <li data-reveal style={`--d:${i * 90}ms`} class="rounded-card border border-line bg-card p-7">
+          <p class="font-tabular text-ink-soft">0{i + 1}</p>
+          <h3 class="mt-2 text-h3"><T value={e.titulo} lang={lang} /></h3>
+          <p class="mt-3 text-ink-soft"><T value={e.texto} lang={lang} /></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <SectionDivider />
+
+  <!-- Líneas de investigación: una tarjeta por grupo, con su color -->
+  <section aria-labelledby="lineas" class="mx-auto max-w-page scroll-mt-28 px-gutter">
+    <p class="eyebrow">{c.lines}</p>
+    <h2 id="lineas" class="mt-2 scroll-mt-28 text-h1">{c.linesTitle}</h2>
+    <p class="mt-4 max-w-prose text-ink-soft"><T value={config.lineasIntro} lang={lang} /></p>
+    <ul class="mt-10 grid gap-6 md:grid-cols-2">
+      {lineas.map((l, i) => {
+        const g = groupById(l.grupo);
+        return (
+          <li data-reveal data-group={l.grupo} style={`--d:${i * 90}ms`} class="flex flex-col overflow-hidden rounded-card border border-line bg-card">
+            {l.imagen ? (
+              <img src={imagenUrl(l.imagen, 900, 480)} alt="" width="900" height="480" loading="lazy" class="aspect-[15/8] w-full object-cover" />
+            ) : (
+              <div class="aspect-[15/8] w-full bg-group-soft" />
+            )}
+            <div class="flex flex-1 flex-col border-t-4 border-group p-7">
+              <h3 class="text-h2 text-group">{g[lang]}</h3>
+              <p class="mt-3 flex-1 text-ink-soft"><T value={l.resumen} lang={lang} /></p>
+              <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <a href={withBase(g.path[lang])} class="btn-primary btn-arrow">
+                  {c.goLine}<span class="btn-arrow__icon" aria-hidden="true">→</span>
+                </a>
+                {l.sitioWeb && <a href={l.sitioWeb} class="btn-link">{c.lineSite} ↗</a>}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <SectionDivider />
+
+  <!-- Novedades: blog y actividades del centro -->
+  <section aria-labelledby="novedades" class="mx-auto max-w-page px-gutter">
+    <p class="eyebrow">{c.news}</p>
+    <h2 id="novedades" class="mt-2 text-h1">{c.newsTitle}</h2>
+    <ul class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {novedades.map((n, i) => (
+        <li data-reveal style={`--d:${(i % 3) * 90}ms`}>
+          <article class="flex h-full flex-col">
+            {n.portada ? (
+              <img src={imagenUrl(n.portada, 720, 450)} alt="" width="720" height="450" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" />
+            ) : (
+              <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />
+            )}
+            <p class="mt-4 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
+              <span class="rounded-full bg-group-soft px-2 py-0.5 text-xs font-medium text-group">{c.kinds[n.tipo]}</span>
+              <time class="font-tabular" datetime={n.fecha}>{formatFecha(n.fecha, lang)}</time>
+            </p>
+            <h3 class="mt-2 text-h3" lang="es">{n.titulo}</h3>
+            {n.extracto && <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{n.extracto}</p>}
+            {n.fuente && (
+              <a href={n.fuente} class="btn-link mt-3 inline-block text-sm">
+                {c.readMore} ↗<span class="sr-only"> ({c.external})</span>
+              </a>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <SectionDivider />
+
+  <!-- Formación: maestría y cursos -->
+  <section aria-labelledby="formacion" class="mx-auto max-w-page px-gutter">
+    <p class="eyebrow">{c.training}</p>
+    <h2 id="formacion" class="mt-2 text-h1">{c.trainingTitle}</h2>
+    <div class="mt-10 grid gap-10 lg:grid-cols-2">
+      {config.maestriaNombre && (
+        <article data-reveal class="rounded-card border border-line bg-card p-7">
+          {config.maestriaLogo && (
+            <img src={imagenUrl(config.maestriaLogo, 320)} alt="" loading="lazy" class="h-14 w-auto" />
+          )}
+          <h3 class="mt-5 text-h2"><T value={config.maestriaNombre} lang={lang} /></h3>
+          {config.maestriaDescripcion.map((p) => (
+            <p class="mt-3 text-ink-soft"><T value={p} lang={lang} /></p>
+          ))}
+          <p class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            {config.maestriaSitio && (
+              <a href={config.maestriaSitio} class="btn-primary btn-arrow">
+                {c.website}<span class="btn-arrow__icon" aria-hidden="true">↗</span>
+              </a>
+            )}
+            {config.maestriaEmail && <a href={`mailto:${config.maestriaEmail}`} class="btn-link">{config.maestriaEmail}</a>}
+          </p>
+        </article>
+      )}
+      <div>
+        <h3 class="text-h3">{c.courses}</h3>
+        <ul class="mt-4 divide-y divide-line border-y border-line">
+          {cursos.map((cu, i) => (
+            <li data-reveal style={`--d:${i * 90}ms`} class="grid grid-cols-[6rem_1fr] gap-5 py-5 sm:grid-cols-[8rem_1fr]">
+              {cu.portada ? (
+                <img src={imagenUrl(cu.portada, 320, 320)} alt="" width="160" height="160" loading="lazy" class="aspect-square w-full rounded-card object-cover" />
+              ) : (
+                <div class="aspect-square w-full rounded-card bg-group-soft" />
+              )}
+              <div>
+                {cu.curso && (
+                  <p class="text-xs font-medium tracking-wide text-ink-soft uppercase">
+                    {cu.curso.finalizado ? c.finished : c.open}
+                  </p>
+                )}
+                <h4 class="mt-1 font-display text-lg leading-snug" lang="es">{cu.titulo}</h4>
+                <dl class="mt-2 space-y-0.5 text-sm text-ink-soft">
+                  {cu.curso?.inicio && <div><dt class="inline font-medium">{c.start}:</dt> <dd class="inline" lang="es">{cu.curso.inicio}</dd></div>}
+                  {cu.curso?.modalidad && <div><dt class="inline font-medium">{c.mode}:</dt> <dd class="inline" lang="es">{cu.curso.modalidad}</dd></div>}
+                  {cu.curso?.destinatarios && <div><dt class="inline font-medium">{c.audience}:</dt> <dd class="inline" lang="es">{cu.curso.destinatarios}</dd></div>}
+                </dl>
+                {cu.fuente && <a href={cu.fuente} class="btn-link mt-2 inline-block text-sm">{c.readMore} ↗</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <SectionDivider />
+
+  <!-- Integrantes -->
+  <section aria-labelledby="integrantes" class="mx-auto max-w-page px-gutter">
+    <p class="eyebrow">{c.people}</p>
+    <h2 id="integrantes" class="mt-2 text-h1">{c.peopleTitle}</h2>
+    <ul class="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      {integrantes.map((p, i) => (
+        <li data-reveal style={`--d:${(i % 5) * 60}ms`}>
+          {p.foto ? (
+            <img src={imagenUrl(p.foto, 320, 320)} alt="" width="160" height="160" loading="lazy" class="aspect-square w-full rounded-full object-cover" />
+          ) : (
+            <div aria-hidden="true" class="grid aspect-square w-full place-items-center rounded-full bg-group-soft font-display text-h2 text-group">{iniciales(p.nombre)}</div>
+          )}
+          <p class="mt-3 font-display text-lg leading-snug">{p.nombre}</p>
+          {p.coordinacion && <p class="text-xs font-medium tracking-wide text-group uppercase">{c.director}</p>}
+          {p.formacion && <p class="mt-1 text-sm text-ink-soft" lang="es">{p.formacion}</p>}
+          <ul class="mt-2 flex flex-wrap gap-1.5">
+            {p.grupos.map((g) => (
+              <li data-group={g} class="rounded-full bg-group-soft px-2 py-0.5 text-[0.7rem] font-medium text-group">{groupById(g)[lang]}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <SectionDivider />
+
+  <!-- Publicaciones -->
+  <section aria-labelledby="publicaciones" class="mx-auto grid max-w-page gap-10 px-gutter md:grid-cols-[1fr_2fr]">
+    <div>
+      <p class="eyebrow">{c.pubs}</p>
+      <h2 id="publicaciones" class="mt-2 text-h2">{c.pubsTitle}</h2>
+      <DotDivider class="mt-5" count={5} />
+      <p class="mt-5 text-ink-soft">{c.pubsTotal(totalPublicaciones)}</p>
+    </div>
+    <ul class="space-y-6">
+      {publicaciones.map((p, i) => {
+        const href = p.doi ? `https://doi.org/${p.doi}` : p.enlace;
+        return (
+          <li data-reveal style={`--d:${i * 90}ms`} class="max-w-prose border-t border-line pt-6">
+            {p.cita ? (
+              <p class="text-ink-soft"><span class="font-tabular">{p.anio}</span> · {p.cita}</p>
+            ) : (
+              <>
+                <p class="font-display text-lg leading-snug">{p.titulo}</p>
+                <p class="mt-1 text-sm text-ink-soft">
+                  {p.autores?.replace(/\.\s*$/, "")} <span class="font-tabular">({p.anio})</span>.{p.medio && <> <em>{p.medio}</em>.</>}
+                </p>
+              </>
+            )}
+            {href && (
+              <a class="mt-1 inline-block break-all font-tabular text-sm text-group hover:underline" href={href}>
+                {p.doi ? `doi:${p.doi}` : lang === "es" ? "Ver publicación ↗" : "View publication ↗"}
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- Contacto y links de interés: franja oscura -->
+  <section aria-labelledby="contacto" class="on-dark mt-section py-section">
+    <div class="mx-auto grid max-w-page gap-12 px-gutter lg:grid-cols-[1fr_1.2fr]">
+      <div>
+        <p class="eyebrow">{c.contact}</p>
+        <h2 id="contacto" class="mt-2 text-h1">{c.contactTitle}</h2>
+        <dl class="mt-8 space-y-4">
+          {config.direccion && <div><dt class="text-sm text-ink-soft">{c.address}</dt><dd class="mt-0.5 text-lg">{config.direccion}</dd></div>}
+          {config.telefono && <div><dt class="text-sm text-ink-soft">{c.phone}</dt><dd class="mt-0.5 text-lg"><a class="hover:underline" href={telefonoHref}>{config.telefono}</a></dd></div>}
+          {config.email && <div><dt class="text-sm text-ink-soft">{c.email}</dt><dd class="mt-0.5 text-lg"><a class="hover:underline" href={`mailto:${config.email}`}>{config.email}</a></dd></div>}
+          {config.redes.length > 0 && (
+            <div>
+              <dt class="text-sm text-ink-soft">{c.social}</dt>
+              <dd class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-lg">
+                {config.redes.map((r) => <a class="hover:underline" href={r.url}>{r.texto} ↗</a>)}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
+      {config.enlaces.length > 0 && (
+        <div>
+          <h3 class="eyebrow">{c.links}</h3>
+          <ul class="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            {config.enlaces.map((e) => (
+              <li>
+                <a href={e.url} class="flex h-full flex-col items-start gap-4 rounded-card border border-line bg-card p-6 transition-colors hover:border-ink-soft">
+                  {e.logo && (
+                    <span class="grid h-16 w-full place-items-center rounded-lg bg-white p-2">
+                      <img src={imagenUrl(e.logo, 400)} alt="" loading="lazy" class="max-h-12 w-auto" />
+                    </span>
+                  )}
+                  <span class="font-medium">{e.texto} ↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
 </Base>
