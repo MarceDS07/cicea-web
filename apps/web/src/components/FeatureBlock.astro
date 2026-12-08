@@ -2,6 +2,7 @@
 /**
  * Bloque destacado (patrón de Ai2): imagen grande + tarjeta oscura superpuesta que la pisa.
  * `flip` invierte los lados para alternar bloques.
+ * Con `image` muestra la foto real (con el difuminado del manual); sin ella, el marcador de foto pendiente.
  */
 import ImagePlaceholder from "@cicea/ui/ImagePlaceholder.astro";
 
@@ -12,15 +13,27 @@ interface Props {
   cta: string;
   href: string;
   photo: string;
+  /** URL de la foto real */
+  image?: string;
+  /** Enlace secundario junto al botón */
+  secondary?: { label: string; href: string };
   seed?: number;
   flip?: boolean;
   lang?: "es" | "en";
+  /** Idioma del texto, cuando no coincide con el de la página (contenido sin traducir) */
+  textLang?: "es" | "en";
 }
-const { eyebrow, title, text, cta, href, photo, seed = 1, flip = false, lang = "es" } = Astro.props;
+const { eyebrow, title, text, cta, href, photo, image, secondary, seed = 1, flip = false, lang = "es", textLang } = Astro.props;
 ---
 <article data-reveal class="relative grid items-center lg:grid-cols-12">
   <div class:list={["lg:row-start-1", flip ? "lg:col-start-6 lg:col-end-13" : "lg:col-start-1 lg:col-end-8"]}>
-    <ImagePlaceholder label={photo} ratio="16 / 11" seed={seed} lang={lang} />
+    {image ? (
+      <div class="photo-fade overflow-hidden rounded-card" style="aspect-ratio:16 / 11">
+        <img src={image} alt="" loading="lazy" class="h-full w-full object-cover" />
+      </div>
+    ) : (
+      <ImagePlaceholder label={photo} ratio="16 / 11" seed={seed} lang={lang} />
+    )}
   </div>
   <div
     class:list={[
@@ -30,10 +43,13 @@ const { eyebrow, title, text, cta, href, photo, seed = 1, flip = false, lang = "
   >
     <p class="font-tabular text-sm font-medium tracking-wide text-group uppercase">{eyebrow}</p>
     <h3 class="mt-3 text-h2">{title}</h3>
-    <p class="mt-4 text-ink-soft">{text}</p>
-    <a href={href} class="btn-primary btn-arrow mt-7">
-      {cta}
-      <span class="btn-arrow__icon" aria-hidden="true">→</span>
-    </a>
+    <p class="mt-4 text-ink-soft" lang={textLang}>{text}</p>
+    <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a href={href} class="btn-primary btn-arrow">
+        {cta}
+        <span class="btn-arrow__icon" aria-hidden="true">→</span>
+      </a>
+      {secondary && <a href={secondary.href} class="btn-link">{secondary.label} ↗</a>}
+    </div>
   </div>
 </article>
