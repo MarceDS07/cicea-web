@@ -1,0 +1,327 @@
+/**
+ * Documentos del sitio de CICEA. Los campos siguen el contenido provisorio de `apps/web/src/content/`,
+ * del que se migra todo con `npm run migrar -w @cicea/studio`.
+ */
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { campoGrupo, campoGrupos, campoOrden, opcionesGrupo } from "./comunes";
+
+const slug = (from = "titulo.es") =>
+  defineField({ name: "slug", title: "Dirección (slug)", type: "slug", options: { source: from, maxLength: 96 }, validation: (r) => r.required() });
+
+/* ───────────── Configuración general (documento único) ───────────── */
+
+export const configuracion = defineType({
+  name: "configuracion",
+  title: "Configuración de CICEA",
+  type: "document",
+  groups: [
+    { name: "general", title: "General", default: true },
+    { name: "nosotros", title: "Nosotros" },
+    { name: "contacto", title: "Contacto y redes" },
+    { name: "maestria", title: "Maestría" },
+  ],
+  fields: [
+    defineField({ name: "nombre", title: "Nombre del centro", type: "texto", group: "general" }),
+    defineField({ name: "bienvenida", title: "Bienvenida (portada)", type: "textoLargo", group: "general" }),
+    defineField({ name: "lineasIntro", title: "Introducción a las líneas (portada)", type: "textoLargo", group: "general" }),
+    defineField({ name: "objetivo", title: "Objetivo", type: "textoLargo", group: "nosotros" }),
+    defineField({ name: "cienciasCognitivas", title: "Qué son las Ciencias Cognitivas", type: "textoLargo", group: "nosotros" }),
+    defineField({
+      name: "ejes",
+      title: "Docencia, investigación y extensión",
+      type: "array",
+      group: "nosotros",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "eje",
+          fields: [
+            defineField({ name: "titulo", title: "Título", type: "texto" }),
+            defineField({ name: "texto", title: "Texto", type: "textoLargo" }),
+          ],
+          preview: { select: { title: "titulo.es" } },
+        }),
+      ],
+    }),
+    defineField({ name: "direccion", title: "Dirección", type: "string", group: "contacto" }),
+    defineField({ name: "telefono", title: "Teléfono", type: "string", group: "contacto" }),
+    defineField({ name: "email", title: "Correo", type: "string", group: "contacto" }),
+    defineField({ name: "redes", title: "Redes sociales", type: "array", of: [{ type: "enlace" }], group: "contacto" }),
+    defineField({
+      name: "enlacesDeInteres",
+      title: "Enlaces de interés",
+      type: "array",
+      group: "contacto",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "enlaceConLogo",
+          fields: [
+            defineField({ name: "texto", title: "Nombre", type: "string" }),
+            defineField({ name: "url", title: "Dirección", type: "url" }),
+            defineField({ name: "logo", title: "Logo", type: "image" }),
+          ],
+          preview: { select: { title: "texto", subtitle: "url", media: "logo" } },
+        }),
+      ],
+    }),
+    defineField({ name: "maestriaNombre", title: "Nombre", type: "texto", group: "maestria" }),
+    defineField({ name: "maestriaDescripcion", title: "Descripción", type: "array", of: [{ type: "textoLargo" }], group: "maestria" }),
+    defineField({ name: "maestriaSitio", title: "Sitio web", type: "url", group: "maestria" }),
+    defineField({ name: "maestriaEmail", title: "Correo", type: "string", group: "maestria" }),
+    defineField({ name: "maestriaLogo", title: "Logo", type: "image", group: "maestria" }),
+  ],
+  preview: { prepare: () => ({ title: "Configuración de CICEA" }) },
+});
+
+/* ───────────── Líneas de investigación (una por grupo) ───────────── */
+
+export const linea = defineType({
+  name: "linea",
+  title: "Línea de investigación",
+  type: "document",
+  fields: [
+    campoGrupo({ requerido: true }),
+    defineField({ name: "resumen", title: "Resumen (portada)", type: "textoLargo" }),
+    defineField({ name: "investigacion", title: "Texto de la página Investigación", type: "textoLargo" }),
+    defineField({ name: "descripcion", title: "Presentación de la línea", type: "array", of: [{ type: "textoLargo" }] }),
+    defineField({ name: "proyectosEnCurso", title: "Proyectos en curso (texto)", type: "textoLargo" }),
+    defineField({ name: "imagen", title: "Imagen", type: "imagenConTexto" }),
+    defineField({ name: "sitioWeb", title: "Sitio web propio", type: "url" }),
+  ],
+  preview: {
+    select: { grupo: "grupo", media: "imagen" },
+    prepare: ({ grupo, media }) => ({ title: opcionesGrupo.find((o) => o.value === grupo)?.title ?? grupo, media }),
+  },
+});
+
+/* ───────────── Personas ───────────── */
+
+export const categoriasEquipo = [
+  { title: "Coordinación / dirección", value: "coordinacion" },
+  { title: "Equipo de investigación", value: "investigacion" },
+  { title: "Colaborador/a externo/a", value: "externo" },
+  { title: "Alumni", value: "alumni" },
+];
+
+export const persona = defineType({
+  name: "persona",
+  title: "Persona",
+  type: "document",
+  fields: [
+    defineField({ name: "nombre", title: "Nombre", type: "string", validation: (r) => r.required() }),
+    slug("nombre"),
+    defineField({ name: "foto", title: "Foto", type: "image", options: { hotspot: true } }),
+    defineField({ name: "formacion", title: "Formación", description: "Ej.: Doctora en Psicología", type: "string" }),
+    defineField({
+      name: "participaciones",
+      title: "Grupos en los que participa",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "participacion",
+          fields: [
+            campoGrupo({ requerido: true }),
+            defineField({ name: "categoria", title: "Rol", type: "string", options: { list: categoriasEquipo }, initialValue: "investigacion" }),
+            defineField({ name: "orden", title: "Orden en el equipo", description: "Menor = aparece antes dentro de su rol.", type: "number" }),
+          ],
+          preview: {
+            select: { grupo: "grupo", categoria: "categoria" },
+            prepare: ({ grupo, categoria }) => ({
+              title: opcionesGrupo.find((o) => o.value === grupo)?.title ?? grupo,
+              subtitle: categoriasEquipo.find((c) => c.value === categoria)?.title,
+            }),
+          },
+        }),
+      ],
+    }),
+    defineField({ name: "distinciones", title: "Premios y distinciones", type: "array", of: [{ type: "texto" }] }),
+    defineField({ name: "orden", title: "Orden", description: "Menor = aparece antes dentro de su rol.", type: "number" }),
+    defineField({ name: "notaInterna", title: "Nota interna", description: "No se publica. Para dudas pendientes.", type: "text", rows: 2 }),
+  ],
+  orderings: [{ title: "Orden", name: "orden", by: [{ field: "orden", direction: "asc" }] }],
+  preview: { select: { title: "nombre", subtitle: "formacion", media: "foto" } },
+});
+
+/* ───────────── Proyectos ───────────── */
+
+export const proyecto = defineType({
+  name: "proyecto",
+  title: "Proyecto",
+  type: "document",
+  groups: [
+    { name: "principal", title: "Principal", default: true },
+    { name: "detalle", title: "Detalle" },
+  ],
+  fields: [
+    defineField({ name: "titulo", title: "Título", type: "texto", group: "principal" }),
+    slug(),
+    campoGrupo({ requerido: true }),
+    defineField({ name: "sigla", title: "Nombre corto o marca", description: "Ej.: Lexiland, PUMa", type: "string", group: "principal" }),
+    defineField({ name: "inicio", title: "Año de inicio", type: "number", group: "principal" }),
+    { ...campoOrden(), group: "principal" },
+    defineField({ name: "resumen", title: "Resumen", type: "textoLargo", group: "principal" }),
+    defineField({ name: "descripcion", title: "Descripción ampliada", type: "array", of: [{ type: "textoLargo" }], group: "principal" }),
+    defineField({ name: "enlaces", title: "Enlaces", type: "array", of: [{ type: "enlace" }], group: "principal" }),
+    defineField({ name: "logo", title: "Logo", type: "image", group: "principal" }),
+    defineField({ name: "imagen", title: "Imagen", type: "imagenConTexto", group: "principal" }),
+    defineField({ name: "financiador", title: "Financiador", type: "string", group: "detalle" }),
+    defineField({ name: "periodo", title: "Período", description: "Ej.: Febrero 2025 – Febrero 2026", type: "texto", group: "detalle" }),
+    defineField({ name: "responsables", title: "Responsables", type: "array", of: [{ type: "string" }], group: "detalle" }),
+    defineField({ name: "equipo", title: "Equipo", type: "array", of: [{ type: "string" }], group: "detalle" }),
+    defineField({ name: "marco", title: "Proyecto marco", type: "texto", group: "detalle" }),
+    defineField({ name: "estado", title: "Etapa actual", type: "texto", group: "detalle" }),
+    defineField({ name: "pregunta", title: "Pregunta de investigación", type: "textoLargo", group: "detalle" }),
+    defineField({ name: "poblacion", title: "Población", type: "texto", group: "detalle" }),
+    defineField({ name: "etapas", title: "Etapas", type: "array", of: [{ type: "textoLargo" }], group: "detalle" }),
+  ],
+  orderings: [{ title: "Más recientes", name: "inicioDesc", by: [{ field: "inicio", direction: "desc" }] }],
+  preview: { select: { title: "titulo.es", subtitle: "inicio", media: "logo" } },
+});
+
+/* ───────────── Publicaciones ───────────── */
+
+export const tiposPublicacion = [
+  { title: "Artículo", value: "articulo" },
+  { title: "Capítulo de libro", value: "capitulo" },
+  { title: "Ponencia", value: "ponencia" },
+  { title: "Libro", value: "libro" },
+  { title: "Divulgación", value: "divulgacion" },
+  { title: "Registro o patente", value: "registro" },
+];
+
+export const publicacion = defineType({
+  name: "publicacion",
+  title: "Publicación",
+  type: "document",
+  fields: [
+    defineField({ name: "tipo", title: "Tipo", type: "string", options: { list: tiposPublicacion }, validation: (r) => r.required() }),
+    defineField({ name: "anio", title: "Año", type: "number", validation: (r) => r.required().integer() }),
+    campoGrupos(),
+    defineField({
+      name: "cita",
+      title: "Cita completa",
+      description: "Para publicaciones cargadas como una sola cita. Si se completan autores y título, se usan esos campos.",
+      type: "text",
+      rows: 3,
+    }),
+    defineField({ name: "autores", title: "Autores", type: "string" }),
+    defineField({ name: "titulo", title: "Título", type: "string" }),
+    defineField({ name: "medio", title: "Revista, libro o medio", type: "string" }),
+    defineField({ name: "doi", title: "DOI", description: "Sin https://doi.org/", type: "string" }),
+    defineField({ name: "enlace", title: "Enlace", description: "Cuando no hay DOI", type: "url" }),
+    defineField({ name: "enPrensa", title: "En prensa", type: "boolean", initialValue: false }),
+    campoOrden(),
+  ],
+  orderings: [{ title: "Más recientes", name: "anioDesc", by: [{ field: "anio", direction: "desc" }] }],
+  preview: {
+    select: { titulo: "titulo", cita: "cita", anio: "anio", tipo: "tipo" },
+    prepare: ({ titulo, cita, anio, tipo }) => ({
+      title: titulo || cita,
+      subtitle: [anio, tiposPublicacion.find((t) => t.value === tipo)?.title].filter(Boolean).join(" · "),
+    }),
+  },
+});
+
+/* ───────────── Entradas: blog, actividades y cursos ───────────── */
+
+export const tiposEntrada = [
+  { title: "Artículo del blog", value: "blog" },
+  { title: "Actividad", value: "actividad" },
+  { title: "Curso / formación", value: "formacion" },
+];
+
+export const entrada = defineType({
+  name: "entrada",
+  title: "Entrada",
+  type: "document",
+  fields: [
+    defineField({ name: "titulo", title: "Título", type: "string", validation: (r) => r.required() }),
+    slug("titulo"),
+    defineField({ name: "tipo", title: "Tipo", type: "string", options: { list: tiposEntrada, layout: "radio" }, initialValue: "blog", validation: (r) => r.required() }),
+    defineField({ name: "fecha", title: "Fecha", type: "date", validation: (r) => r.required() }),
+    campoGrupos(),
+    defineField({ name: "portada", title: "Portada", type: "imagenConTexto" }),
+    defineField({ name: "tituloEn", title: "Título en inglés", type: "string" }),
+    defineField({ name: "resumen", title: "Resumen", description: "Una o dos oraciones para los listados.", type: "text", rows: 3 }),
+    defineField({ name: "resumenEn", title: "Resumen en inglés", type: "text", rows: 3 }),
+    defineField({ name: "cuerpo", title: "Cuerpo", type: "cuerpo" }),
+    defineField({
+      name: "curso",
+      title: "Datos del curso",
+      type: "object",
+      hidden: ({ parent }) => parent?.tipo !== "formacion",
+      fields: [
+        defineField({ name: "inicio", title: "Inicio", type: "string" }),
+        defineField({ name: "finalizado", title: "Finalizado", type: "boolean" }),
+        defineField({ name: "destinatarios", title: "Destinatarios", type: "string" }),
+        defineField({ name: "modalidad", title: "Modalidad", type: "string" }),
+      ],
+    }),
+    defineField({ name: "fuente", title: "Dirección en el sitio anterior", type: "url", readOnly: true }),
+  ],
+  orderings: [{ title: "Más recientes", name: "fechaDesc", by: [{ field: "fecha", direction: "desc" }] }],
+  preview: {
+    select: { title: "titulo", fecha: "fecha", tipo: "tipo", media: "portada" },
+    prepare: ({ title, fecha, tipo, media }) => ({
+      title,
+      subtitle: [fecha, tiposEntrada.find((t) => t.value === tipo)?.title].filter(Boolean).join(" · "),
+      media,
+    }),
+  },
+});
+
+/* ───────────── Difusión (prensa, charlas, videos, distinciones) ───────────── */
+
+export const difusion = defineType({
+  name: "difusion",
+  title: "Difusión",
+  type: "document",
+  fields: [
+    defineField({ name: "titulo", title: "Título", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "medio", title: "Medio o lugar", type: "string" }),
+    defineField({ name: "fecha", title: "Fecha", description: "AAAA, AAAA-MM o AAAA-MM-DD", type: "string", validation: (r) => r.required().regex(/^\d{4}(-\d{2}){0,2}$/) }),
+    defineField({ name: "tipo", title: "Tipo", type: "string", options: { list: ["prensa", "charla", "video", "distincion"] } }),
+    defineField({ name: "enlace", title: "Enlace", type: "url" }),
+    defineField({ name: "personas", title: "Personas", type: "string" }),
+    campoGrupos(),
+    campoOrden(),
+  ],
+  preview: { select: { title: "titulo", subtitle: "fecha" } },
+});
+
+/* ───────────── Recursos e instituciones (Cognición Numérica) ───────────── */
+
+export const recurso = defineType({
+  name: "recurso",
+  title: "Recurso",
+  type: "document",
+  fields: [
+    defineField({ name: "titulo", title: "Título", type: "texto" }),
+    campoGrupo(),
+    defineField({ name: "tipo", title: "Tipo", type: "string", options: { list: ["app", "libro", "plataforma"] } }),
+    defineField({ name: "publico", title: "Público", type: "array", of: [{ type: "string" }], options: { list: ["docentes", "familias", "investigadores"] } }),
+    defineField({ name: "descripcion", title: "Descripción", type: "textoLargo" }),
+    defineField({ name: "enlace", title: "Enlace", type: "url" }),
+    campoOrden(),
+  ],
+  preview: { select: { title: "titulo.es", subtitle: "tipo" } },
+});
+
+export const institucion = defineType({
+  name: "institucion",
+  title: "Institución",
+  type: "document",
+  fields: [
+    defineField({ name: "nombre", title: "Nombre", type: "string", validation: (r) => r.required() }),
+    campoGrupo(),
+    defineField({ name: "rol", title: "Relación con el grupo", type: "textoLargo" }),
+    defineField({ name: "logo", title: "Logo", type: "image" }),
+    defineField({ name: "url", title: "Sitio web", type: "url" }),
+    campoOrden(),
+  ],
+  preview: { select: { title: "nombre", subtitle: "rol.es", media: "logo" } },
+});
+
+export const documentos = [configuracion, linea, persona, proyecto, publicacion, entrada, difusion, recurso, institucion];

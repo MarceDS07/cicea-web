@@ -10,10 +10,11 @@ import ImagePlaceholder from "@cicea/ui/ImagePlaceholder.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import DotField from "@cicea/ui/DotField.astro";
 import { routes, useT, type Lang } from "~/i18n/ui";
-import { difusion, formatFecha, instituciones, posts, proyectos, publicaciones } from "~/content/provisional";
+import { cognicionNumerica, formatFecha } from "~/datos/cognicion-numerica";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const { difusion, instituciones, posts, proyectos, publicaciones } = await cognicionNumerica();
 const t = useT(lang);
 const c = {
   es: {

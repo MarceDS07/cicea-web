@@ -10,7 +10,8 @@
     "dev": "npm run dev -w @cicea/web",
     "build": "npm run build -w @cicea/web",
     "preview": "npm run preview -w @cicea/web",
-    "check": "npm run check -w @cicea/web"
+    "check": "npm run check -w @cicea/web",
+    "studio": "npm run dev -w @cicea/studio"
   },
   "engines": {
     "node": ">=22"

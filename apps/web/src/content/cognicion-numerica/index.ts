@@ -1,12 +1,15 @@
 /**
- * CONTENIDO PROVISORIO, copiado tal cual del sitio actual (cognicionnumerica.cicea.uy).
- * Se reemplaza por las consultas a Sanity en la fase de desarrollo del CMS.
+ * Módulo de contenido del grupo COGNICIÓN NUMÉRICA (en el sitio anterior de CICEA, "Cognición matemática").
+ * ORIGEN DE LA MIGRACIÓN A SANITY: el sitio ya NO lee este archivo (lee `~/datos/cognicion-numerica`).
+ * Para cambiar contenido, editar en el Studio. Este archivo solo sirve para volver a cargar todo desde cero
+ * (`npm run migrar -w @cicea/studio -- cognicion-numerica`, que pisa lo editado en el Studio).
+ * Copiado tal cual del sitio actual (cognicionnumerica.cicea.uy).
  * Las formas de los tipos siguen el modelo de contenido del brief.
  * Publicaciones y difusión ya están actualizadas (dic. 2026) y viven en sus propios archivos.
- * `en` vacío = no traducido: la página en inglés lo indica, sin mezclar idiomas en silencio.
+ * Lo del centro en general está en `../cicea/`.
  */
-
-type L = { es: string; en?: string };
+import type { L } from "../comun";
+export { formatFecha } from "../comun";
 
 export interface Proyecto {
   slug: string;
@@ -165,6 +168,30 @@ const listaProyectos: Proyecto[] = [
 /** De más reciente a más antiguo */
 export const proyectos: Proyecto[] = [...listaProyectos].sort((a, b) => b.inicio - a.inicio);
 
+/**
+ * Proyectos de la línea que mostraba el sitio de CICEA (página "Cognición matemática", dic. 2026) y que no
+ * están en la lista del sitio piloto. No tienen año de inicio, así que todavía no se muestran en Proyectos:
+ * se cargan en Sanity para completarlos y confirmarlos ahí.
+ */
+export const proyectosPorConfirmar: (Omit<Proyecto, "inicio"> & { sigla?: string; enlaces?: { texto: string; url: string }[] })[] = [
+  {
+    slug: "cajas-magicas",
+    titulo: { es: "Cajas mágicas" },
+    resumen: {
+      es: "Este proyecto ha sido desarrollado en colaboración con investigadores del área de robótica de la Facultad de Ingeniería. Las «cajas mágicas» constituyen un juego de caja que integra tecnología de Arduino para facilitar la interacción de los niños en la resolución de problemas matemáticos planteados a través de cartas.",
+    },
+  },
+  {
+    slug: "puma",
+    sigla: "PUMa",
+    titulo: { es: "Prueba Uruguaya de Matemática" },
+    resumen: {
+      es: "La Prueba Uruguaya de Matemática es una evaluación de competencias matemáticas tempranas destinada a niños y niñas de 5 a 7 años en un entorno de aula. Esta prueba se lleva a cabo de manera autónoma a través de dispositivos digitales con conexión a internet, como tablets, computadoras o incluso teléfonos celulares, y su aplicación no requiere más de 20 minutos. Actualmente, PUMa se implementa de manera gratuita en diversas instituciones educativas, tanto públicas como privadas, contribuyendo al fortalecimiento de las habilidades matemáticas desde las primeras etapas del desarrollo académico.",
+    },
+    enlaces: [{ texto: "Prueba Uruguaya de Matemática", url: "https://puma.cicea.uy/" }],
+  },
+];
+
 
 export const recursos: Recurso[] = [
   {
@@ -267,17 +294,6 @@ export const posts: Post[] = [
     extracto: { es: "Alejandro Maiche participa en la LASchool 2016 en Buenos Aires, Argentina." },
   },
 ];
-
-export function formatFecha(iso: string, lang: "es" | "en", precision: "dia" | "mes" | "anio" = "dia") {
-  const [y, m, d] = iso.split("-").map(Number);
-  const date = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));
-  return new Intl.DateTimeFormat(lang === "es" ? "es-UY" : "en-US", {
-    timeZone: "UTC",
-    year: "numeric",
-    ...(precision !== "anio" ? { month: "long" } : {}),
-    ...(precision === "dia" ? { day: "numeric" } : {}),
-  }).format(date);
-}
 
 export { publicaciones, registros, type Publicacion, type TipoPublicacion } from "./publicaciones";
 export { difusion, type Difusion } from "./difusion";

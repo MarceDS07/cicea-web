@@ -5,6 +5,8 @@ dist/
 .env.*
 !.env.example
 descubrimiento/scripts/.tools/
+apps/studio/migracion-prueba*.json
+.sanity/
 .DS_Store
 Thumbs.db
 # Material de trabajo local (mediciones e inventario del sitio viejo): no va al repositorio público

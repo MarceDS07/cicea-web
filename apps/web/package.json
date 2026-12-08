@@ -14,6 +14,7 @@
     "@astrojs/sitemap": "^3.7.6",
     "@cicea/design-tokens": "*",
     "@cicea/ui": "*",
+    "@sanity/client": "^8.18.0",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "react": "^19.3.1",
