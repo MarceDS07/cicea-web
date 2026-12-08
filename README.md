@@ -36,6 +36,10 @@ npm run studio     # Sanity Studio en http://localhost:3333
 3. Migrar el contenido: `npm run migrar:prueba -w @cicea/studio` muestra qué se va a subir sin subir nada;
    `npm run migrar -w @cicea/studio` lo sube. Se puede repetir sin duplicar, pero pisa lo editado en el Studio.
 
+El Studio está publicado en **https://cicea.sanity.studio** (pide iniciar sesión). Para darle acceso a alguien:
+sanity.io/manage → proyecto → Members → Invite, eligiendo su rol. Después de cambiar el Studio (esquemas,
+estructura), volver a publicarlo con `npx sanity deploy` desde `apps/studio`.
+
 ## Publicación
 
 Cada cambio que se sube a la rama `main` se compila y se publica solo en GitHub Pages
