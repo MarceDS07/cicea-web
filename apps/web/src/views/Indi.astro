@@ -2,19 +2,22 @@
 /**
  * Sitio de EVALUACIÓN DEL DESARROLLO: el Inventario de Desarrollo Infantil (INDI), importado de
  * indi.ei.udelar.edu.uy (apps/studio/scripts/migracion/indi.ts) y editable en Sanity.
+ * Cinco secciones, como Cognición Numérica: Sobre INDI · Investigación (proyectos | publicaciones) ·
+ * Recursos (docentes | familias) · Novedades (noticias | blog docente) · Equipo (con instituciones y contacto).
  * Una vista por tipo de página (`vista`); las rutas salen de ~/lib/indi-rutas.
  */
 import Base from "~/layouts/Base.astro";
 import PageIntro from "~/components/PageIntro.astro";
 import Cuerpo from "~/components/Cuerpo.astro";
+import CuerpoSecciones from "~/components/CuerpoSecciones.astro";
+import Pestanas from "~/components/Pestanas.astro";
 import Notice from "~/components/Notice.astro";
 import T from "~/components/T.astro";
 import PersonCarousel from "~/components/PersonCarousel.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
-import DotDivider from "@cicea/ui/DotDivider.astro";
 import { edRoutes, edTitles, rutaInterna, type EdRouteKey, type Lang } from "~/i18n/ui";
 import { formatFecha, imagenUrl } from "~/datos/cicea";
-import { evaluacionDesarrollo, textoPlano, type Pagina } from "~/datos/evaluacion-desarrollo";
+import { evaluacionDesarrollo, textoPlano, type EntradaIndi, type Pagina } from "~/datos/evaluacion-desarrollo";
 import { rutaEntrada, rutaPagina, type Vista } from "~/lib/indi-rutas";
 
 interface Props {
@@ -24,8 +27,7 @@ interface Props {
   route: EdRouteKey;
 }
 const { lang, vista, paths, route } = Astro.props;
-const d = await evaluacionDesarrollo();
-const { linea, paginas, entradas, proyectos, publicaciones, equipo, instituciones } = d;
+const { linea, paginas, entradas, proyectos, publicaciones, equipo, instituciones } = await evaluacionDesarrollo();
 
 const c = {
   es: {
@@ -39,36 +41,46 @@ const c = {
     allNews: "Ver todas las novedades",
     who: "Para quién",
     audiences: [
-      { who: "Docentes", what: "Guías de aplicación, fichas y modelos de reportes", key: "recursos" },
-      { who: "Familias", what: "Qué es la disposición para la escolarización y cómo estimularla en casa", key: "familias" },
-      { who: "Investigadores", what: "Publicaciones, informes técnicos y tesis", key: "publicaciones" },
-    ] as { who: string; what: string; key: EdRouteKey }[],
+      { who: "Docentes", what: "Guías de aplicación, fichas, modelos de reportes y tutoriales", href: `${edRoutes.recursos.es}#docentes` },
+      { who: "Familias", what: "Qué es la disposición para la escolarización y cómo estimularla en casa", href: `${edRoutes.recursos.es}#familias` },
+      { who: "Investigadores", what: "Proyectos, publicaciones, informes técnicos y tesis", href: `${edRoutes.investigacion.es}#publicaciones` },
+    ],
     support: "Con el apoyo de",
     supportTitle: "Instituciones que colaboran con el INDI",
-    inSection: "En esta sección",
-    kinds: { noticia: "Noticia", blog: "Blog docente", actividad: "Actividad", formacion: "Curso" } as Record<string, string>,
-    blog: "Blog docente",
-    blogLead: "Experiencias de docentes que usan el INDI en sus clases.",
-    allPosts: "Noticias",
+    aboutMore: "Más sobre el INDI",
+    aboutMoreTitle: "Historia, implementación y preguntas",
+    tabsResearch: { proyectos: "Proyectos", publicaciones: "Publicaciones" },
+    tabsResources: { docentes: "Para docentes", familias: "Para familias" },
+    tabsNews: { noticias: "Noticias", blog: "Blog docente" },
+    featured: "Programa",
+    knowMore: "Conocer el programa",
+    projectMore: "Más sobre el proyecto",
     responsible: "Responsables",
-    funding: "Financiación",
+    funding: "Financia",
     period: "Período",
-    team: "Equipo",
+    familiesMore: "Para leer en casa",
+    blogLead: "Experiencias de docentes que usan el INDI en sus clases.",
     teamLead: "Tocá o pasá el cursor sobre cada tarjeta para conocer a la persona; con un clic vas a su CVUy.",
     cats: { coordinacion: "Coordinación", investigacion: "Equipo de investigación", estudiante: "Estudiantes", externo: "Colaboradores", alumni: "Integrantes anteriores" },
     institutions: "Instituciones colaboradoras",
-    pubTypes: { libro: "Libros", capitulo: "Capítulos de libro", articulo: "Artículos", informe: "Informes técnicos", tesis: "Tesis", ponencia: "Ponencias", divulgacion: "Divulgación" } as Record<string, string>,
-    inPress: "En prensa",
+    contact: "Contacto",
+    contactTitle: "Hablemos",
     contactLead: "Si tenés dudas sobre el uso del INDI en una institución, o querés participar de nuestros proyectos, escribinos.",
     write: "Escribinos",
+    pubTypes: { libro: "Libro", capitulo: "Capítulo", articulo: "Artículo", informe: "Informe técnico", tesis: "Tesis", ponencia: "Ponencia", divulgacion: "Divulgación" } as Record<string, string>,
+    inPress: "En prensa",
+    download: "Descargar",
     back: "Volver a",
+    keepReading: "Seguí leyendo",
+    moreNews: "Más novedades",
+    kinds: { noticia: "Noticia", blog: "Blog docente", actividad: "Actividad", formacion: "Curso" } as Record<string, string>,
     untranslated: "",
     leads: {
-      proyectos: "Las investigaciones que se hacen con el INDI y a partir de él.",
-      equipo: "Quiénes desarrollan el INDI y quiénes colaboraron con el proyecto.",
-      publicaciones: "Libros, artículos, informes técnicos y tesis sobre el INDI y la evaluación del desarrollo.",
+      sobre: "",
+      investigacion: "Las investigaciones que se hacen con el INDI y a partir de él, y lo que se publicó sobre ellas.",
+      recursos: "Materiales para aplicar el INDI e interpretar sus reportes, y propuestas para acompañar el desarrollo en casa.",
       novedades: "Noticias del INDI y el Blog docente.",
-      contacto: "",
+      equipo: "Quiénes desarrollan el INDI, con quiénes colaboramos y cómo contactarnos.",
     } as Record<string, string>,
   },
   en: {
@@ -82,36 +94,46 @@ const c = {
     allNews: "See all news",
     who: "Who it is for",
     audiences: [
-      { who: "Teachers", what: "Administration guides, class sheets and report templates", key: "recursos" },
-      { who: "Families", what: "What school readiness is and how to support it at home", key: "familias" },
-      { who: "Researchers", what: "Publications, technical reports and theses", key: "publicaciones" },
-    ] as { who: string; what: string; key: EdRouteKey }[],
+      { who: "Teachers", what: "Administration guides, class sheets, report templates and tutorials", href: `${edRoutes.recursos.en}#docentes` },
+      { who: "Families", what: "What school readiness is and how to support it at home", href: `${edRoutes.recursos.en}#familias` },
+      { who: "Researchers", what: "Projects, publications, technical reports and theses", href: `${edRoutes.investigacion.en}#publicaciones` },
+    ],
     support: "Supported by",
     supportTitle: "Institutions that collaborate with INDI",
-    inSection: "In this section",
-    kinds: { noticia: "News", blog: "Teachers' blog", actividad: "Activity", formacion: "Course" } as Record<string, string>,
-    blog: "Teachers' blog",
-    blogLead: "Stories from teachers who use INDI in their classrooms.",
-    allPosts: "News",
+    aboutMore: "More about INDI",
+    aboutMoreTitle: "History, implementation and questions",
+    tabsResearch: { proyectos: "Projects", publicaciones: "Publications" },
+    tabsResources: { docentes: "For teachers", familias: "For families" },
+    tabsNews: { noticias: "News", blog: "Teachers' blog" },
+    featured: "Programme",
+    knowMore: "About the programme",
+    projectMore: "More about the project",
     responsible: "Principal investigators",
-    funding: "Funding",
+    funding: "Funded by",
     period: "Period",
-    team: "Team",
+    familiesMore: "Reading for families",
+    blogLead: "Stories from teachers who use INDI in their classrooms.",
     teamLead: "Tap or hover over each card to meet the person; click to open their CVUy.",
     cats: { coordinacion: "Coordination", investigacion: "Research team", estudiante: "Students", externo: "Collaborators", alumni: "Former members" },
     institutions: "Collaborating institutions",
-    pubTypes: { libro: "Books", capitulo: "Book chapters", articulo: "Articles", informe: "Technical reports", tesis: "Theses", ponencia: "Conference papers", divulgacion: "Outreach" } as Record<string, string>,
-    inPress: "In press",
+    contact: "Contact",
+    contactTitle: "Get in touch",
     contactLead: "If you have questions about using INDI at a school, or would like to take part in our projects, write to us.",
     write: "Write to us",
+    pubTypes: { libro: "Book", capitulo: "Chapter", articulo: "Article", informe: "Technical report", tesis: "Thesis", ponencia: "Conference paper", divulgacion: "Outreach" } as Record<string, string>,
+    inPress: "In press",
+    download: "Download",
     back: "Back to",
+    keepReading: "Keep reading",
+    moreNews: "More news",
+    kinds: { noticia: "News", blog: "Teachers' blog", actividad: "Activity", formacion: "Course" } as Record<string, string>,
     untranslated: "This page has not been translated yet: it is shown in Spanish.",
     leads: {
-      proyectos: "Research carried out with and around INDI.",
-      equipo: "The people who develop INDI and those who collaborated with the project.",
-      publicaciones: "Books, articles, technical reports and theses on INDI and developmental assessment.",
+      sobre: "",
+      investigacion: "Research carried out with and around INDI, and what has been published about it.",
+      recursos: "Materials to administer INDI and interpret its reports, and ideas to support development at home.",
       novedades: "INDI news and the Teachers' blog.",
-      contacto: "",
+      equipo: "The people who develop INDI, who we collaborate with and how to reach us.",
     } as Record<string, string>,
   },
 }[lang];
@@ -122,54 +144,61 @@ const enSeccion = (...s: Pagina["seccion"][]) => paginas.filter((p) => s.include
 const principal = (s: Pagina["seccion"]) => paginas.find((p) => p.seccion === s && p.principal);
 /** Cuerpo de una página en el idioma, o en español con aviso */
 const cuerpoDe = (p: Pagina) => (lang === "en" && p.cuerpoEn?.length ? { bloques: p.cuerpoEn, traducida: true } : { bloques: p.cuerpo, traducida: lang === "es" });
+/** Las tarjetas del texto que coinciden con una página llevan a ella (p. ej. las dimensiones) */
+const vinculos = paginas.map((p) => ({ titulo: p.titulo.es, href: rutaPagina(p.seccion, p.slug).es.replace(/^.*?(?=\/evaluacion-desarrollo\/)/, ""), imagen: p.imagen }));
+const resumenDe = (p: Pagina) => tr(p.resumen) || textoPlano(p.cuerpo, 180);
+const tituloEntrada = (e: EntradaIndi) => (lang === "en" && e.tituloEn) || e.titulo;
 
 const pagina = vista.tipo === "pagina" ? paginas.find((p) => p.slug === vista.slug)! : undefined;
 const entrada = vista.tipo === "entrada" ? entradas.find((e) => e.slug === vista.slug)! : undefined;
-const seccionPrincipal = vista.tipo === "seccion" ? principal(vista.clave) : undefined;
+const sobre = principal("sobre");
+const recursosDocentes = principal("recursos");
+const familias = principal("familias");
 
-const title =
-  vista.tipo === "inicio" ? undefined
-  : pagina ? tr(pagina.titulo)
-  : entrada ? (lang === "en" && entrada.tituloEn) || entrada.titulo
-  : edTitles[route][lang];
+const title = vista.tipo === "inicio" ? undefined : pagina ? tr(pagina.titulo) : entrada ? tituloEntrada(entrada) : edTitles[route][lang];
 const description =
   vista.tipo === "inicio" ? tr(linea.sitioBajada) || tr(linea.resumen)
-  : pagina ? tr(pagina.resumen) || textoPlano(pagina.cuerpo)
+  : pagina ? resumenDe(pagina)
   : entrada ? entrada.resumen || textoPlano(entrada.cuerpo)
-  : seccionPrincipal ? tr(seccionPrincipal.resumen) || textoPlano(seccionPrincipal.cuerpo)
+  : vista.tipo === "sobre" && sobre ? resumenDe(sobre)
   : c.leads[vista.tipo] || undefined;
 
 const dimensiones = enSeccion("dimension");
 const noticias = entradas.filter((e) => e.tipo !== "blog");
 const blog = entradas.filter((e) => e.tipo === "blog");
-const tiposPub = [...new Set(publicaciones.map((p) => p.tipo))].sort(
-  (a, b) => ["libro", "capitulo", "articulo", "informe", "tesis"].indexOf(a) - ["libro", "capitulo", "articulo", "informe", "tesis"].indexOf(b),
-);
+const anios = [...new Set(publicaciones.map((p) => p.anio))].sort((a, b) => b - a);
 const filas = (["coordinacion", "investigacion"] as const).map((cat) => ({ cat, gente: equipo.filter((p) => p.categoria === cat) })).filter((f) => f.gente.length);
 const listas = (["estudiante", "externo", "alumni"] as const).map((cat) => ({ cat, gente: equipo.filter((p) => p.categoria === cat) })).filter((f) => f.gente.length);
 const email = linea.sitioEmail;
+const fuera = (u: string) => u.startsWith("http");
+
+/* Página suelta: a qué sección vuelve y qué otras páginas sugiere */
+const volver = pagina ? (pagina.seccion === "familias" ? { href: `${edRoutes.recursos[lang]}#familias`, label: c.tabsResources.familias } : { href: edRoutes[route][lang], label: edTitles[route][lang] }) : undefined;
+const hermanas = pagina
+  ? enSeccion(...(pagina.seccion === "dimension" || pagina.seccion === "sobre" ? (["dimension", "sobre"] as const) : [pagina.seccion])).filter((p) => p.slug !== pagina.slug && !(p.principal && p.seccion !== "familias")).slice(0, 6)
+  : [];
 ---
 <Base lang={lang} group="evaluacion-desarrollo" route={route} paths={paths} title={title} description={description} image={entrada?.portada}>
 
   {vista.tipo === "inicio" && (
-      <div slot="panel" class="grid items-center gap-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:grid-cols-[1.3fr_1fr]">
-        <div>
-          <p class="eyebrow">{linea.sitioNombre ?? "INDI"} · {c.eyebrow}</p>
-          <h1 class="panel-in mt-3 max-w-3xl text-display">{tr(linea.sitioTitulo) || edTitles.inicio[lang]}</h1>
-          {linea.sitioBajada && <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={linea.sitioBajada} lang={lang} /></p>}
-          <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
-            <a href={edRoutes.sobre[lang]} class="btn-primary btn-arrow">{c.about}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>
-            {linea.destacados.filter((x) => x.boton?.url).slice(0, 2).map((x) => (
-              <a href={rutaInterna(x.boton!.url, lang)} class="btn-link">{tr(x.titulo)} {x.boton!.url.startsWith("http") ? "↗" : "→"}</a>
-            ))}
-          </div>
+    <div slot="panel" class="grid items-center gap-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:grid-cols-[1.3fr_1fr]">
+      <div>
+        <p class="eyebrow">{linea.sitioNombre ?? "INDI"} · {c.eyebrow}</p>
+        <h1 class="panel-in mt-3 max-w-3xl text-display">{tr(linea.sitioTitulo) || edTitles.inicio[lang]}</h1>
+        {linea.sitioBajada && <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={linea.sitioBajada} lang={lang} /></p>}
+        <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
+          <a href={edRoutes.sobre[lang]} class="btn-primary btn-arrow">{c.about}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>
+          {linea.destacados.filter((x) => x.boton?.url).slice(0, 2).map((x) => (
+            <a href={rutaInterna(x.boton!.url, lang)} class="btn-link">{tr(x.titulo)} {fuera(x.boton!.url) ? "↗" : "→"}</a>
+          ))}
         </div>
-        {linea.imagen && (
-          <div class="panel-in photo-fade hidden overflow-hidden rounded-card lg:block" style="--d:200ms; aspect-ratio:4 / 3">
-            <img src={imagenUrl(linea.imagen, 900, 675)} alt="" class="h-full w-full object-cover" />
-          </div>
-        )}
       </div>
+      {linea.imagen && (
+        <div class="panel-in photo-fade hidden overflow-hidden rounded-card lg:block" style="--d:200ms; aspect-ratio:4 / 3">
+          <img src={imagenUrl(linea.imagen, 900, 675)} alt="" class="h-full w-full object-cover" />
+        </div>
+      )}
+    </div>
   )}
 
   {vista.tipo === "inicio" && (
@@ -199,7 +228,7 @@ const email = linea.sitioEmail;
         <ul class="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-3">
           {c.audiences.map((a, i) => (
             <li data-reveal style={`--d:${i * 90}ms`} class="border-t border-line pt-5">
-              <a href={edRoutes[a.key][lang]} class="group block">
+              <a href={a.href} class="group block">
                 <h3 class="text-h3 group-hover:text-group">{a.who} →</h3>
                 <p class="mt-2 text-ink-soft">{a.what}</p>
               </a>
@@ -214,7 +243,7 @@ const email = linea.sitioEmail;
             <div data-reveal style={`--d:${i * 90}ms`} class="flex flex-col rounded-card bg-group-soft p-7">
               <h2 class="text-h3">{tr(x.titulo)}</h2>
               {x.texto && <p class="mt-3 text-ink-soft">{tr(x.texto)}</p>}
-              {x.boton?.url && <a href={rutaInterna(x.boton.url, lang)} class="btn-primary mt-auto self-start" style="margin-top:1.5rem">{x.boton.texto}</a>}
+              {x.boton?.url && <div class="mt-auto pt-6"><a href={rutaInterna(x.boton.url, lang)} class="btn-primary">{x.boton.texto}</a></div>}
             </div>
           ))}
         </section>
@@ -237,7 +266,7 @@ const email = linea.sitioEmail;
                   <a href={rutaEntrada(n.slug)[lang]} class="group flex h-full flex-col">
                     {n.portada ? <img src={imagenUrl(n.portada, 720, 450)} alt="" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" /> : <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />}
                     <time datetime={n.fecha} class="mt-4 font-tabular text-sm text-ink-soft">{formatFecha(n.fecha, lang)}</time>
-                    <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{(lang === "en" && n.tituloEn) || n.titulo}</h3>
+                    <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{tituloEntrada(n)}</h3>
                   </a>
                 </li>
               ))}
@@ -267,102 +296,197 @@ const email = linea.sitioEmail;
     </>
   )}
 
-  {/* Sobre INDI, Recursos, Familias: la página principal de la sección y las demás páginas de ella */}
-  {vista.tipo === "seccion" && (
+  {/* ───────── Sobre INDI: el texto en bloques (las dimensiones como tarjetas) y las demás páginas ───────── */}
+  {vista.tipo === "sobre" && (
     <>
-      <PageIntro title={seccionPrincipal ? tr(seccionPrincipal.titulo) : edTitles[route][lang]} />
-      {seccionPrincipal && !cuerpoDe(seccionPrincipal).traducida && <Notice lang="en">{c.untranslated}</Notice>}
-      <div class="mx-auto mt-12 grid max-w-page gap-12 px-gutter lg:grid-cols-[minmax(0,1fr)_18rem]">
-        {seccionPrincipal && <Cuerpo bloques={cuerpoDe(seccionPrincipal).bloques} lang={lang} textLang={cuerpoDe(seccionPrincipal).traducida ? undefined : "es"} />}
-        {(() => {
-          const otras = enSeccion(...(vista.clave === "sobre" ? (["sobre", "dimension"] as const) : [vista.clave])).filter((p) => !p.principal);
-          return otras.length > 0 && (
-            <nav aria-label={c.inSection} class="lg:sticky lg:top-28 lg:self-start">
-              <p class="eyebrow">{c.inSection}</p>
-              <ul class="mt-4 divide-y divide-line border-y border-line">
-                {otras.map((p) => (
-                  <li><a href={hrefPagina(p)} class="flex items-center justify-between gap-3 py-3 hover:text-group"><span><T value={p.titulo} lang={lang} /></span><span aria-hidden="true">→</span></a></li>
+      <PageIntro title={sobre ? tr(sobre.titulo) : edTitles.sobre[lang]} />
+      {sobre && !cuerpoDe(sobre).traducida && <Notice lang="en">{c.untranslated}</Notice>}
+      {sobre && (
+        <div class="mx-auto mt-12 max-w-page px-gutter">
+          <CuerpoSecciones bloques={cuerpoDe(sobre).bloques} lang={lang} textLang={cuerpoDe(sobre).traducida ? undefined : "es"} vinculos={vinculos} />
+        </div>
+      )}
+      {enSeccion("sobre").filter((p) => !p.principal).length > 0 && (
+        <>
+          <SectionDivider />
+          <section aria-labelledby="mas" class="mx-auto max-w-page px-gutter">
+            <p class="eyebrow">{c.aboutMore}</p>
+            <h2 id="mas" class="mt-2 text-h1">{c.aboutMoreTitle}</h2>
+            <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {enSeccion("sobre").filter((p) => !p.principal).map((p, i) => (
+                <li data-reveal style={`--d:${(i % 3) * 90}ms`}>
+                  <a href={hrefPagina(p)} class="group flex h-full flex-col rounded-card border border-line bg-card p-6 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group">
+                    <span class="font-tabular text-sm text-group">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 class="mt-2 text-h3"><T value={p.titulo} lang={lang} /></h3>
+                    <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{resumenDe(p)}</p>
+                    <span class="mt-auto pt-4 text-sm font-medium text-group">{c.more} →</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+    </>
+  )}
+
+  {/* ───────── Investigación: proyectos | publicaciones ───────── */}
+  {vista.tipo === "investigacion" && (
+    <>
+      <PageIntro title={edTitles.investigacion[lang]} lead={c.leads.investigacion} />
+      <div class="mx-auto mt-10 max-w-page px-gutter">
+        <Pestanas label={edTitles.investigacion[lang]} tabs={[
+          { id: "proyectos", label: c.tabsResearch.proyectos, count: proyectos.length },
+          { id: "publicaciones", label: c.tabsResearch.publicaciones, count: publicaciones.length },
+        ]}>
+          <section id="proyectos" data-panel>
+            <h2 class="tab-panel__title text-h2">{c.tabsResearch.proyectos}</h2>
+            {enSeccion("proyectos").map((p) => (
+              <a href={hrefPagina(p)} class="group mb-10 grid gap-6 rounded-card bg-group-soft p-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-8">
+                <div>
+                  <p class="eyebrow">{c.featured}</p>
+                  <h3 class="mt-2 text-h2 group-hover:text-group"><T value={p.titulo} lang={lang} /></h3>
+                  <p class="mt-3 max-w-prose text-ink-soft" lang="es">{resumenDe(p)}</p>
+                </div>
+                <span class="btn-primary btn-arrow self-start md:self-center">{c.knowMore}<span class="btn-arrow__icon" aria-hidden="true">→</span></span>
+              </a>
+            ))}
+            <ul class="grid gap-x-10 gap-y-12 md:grid-cols-2">
+              {proyectos.map((p) => (
+                <li class="flex flex-col border-t border-line pt-6">
+                  {p.imagen && <img src={imagenUrl(p.imagen, 800, 420)} alt="" loading="lazy" class="mb-5 aspect-[40/21] w-full rounded-card object-cover" />}
+                  <h3 class="text-h3"><T value={p.titulo} lang={lang} /></h3>
+                  {p.resumen && <p class="mt-3 line-clamp-4 text-ink-soft"><T value={p.resumen} lang={lang} /></p>}
+                  {(p.responsables?.length || p.financiador || p.periodo) && (
+                    <dl class="mt-4 grid gap-x-5 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
+                      {p.responsables?.length ? <><dt class="font-semibold">{c.responsible}</dt><dd class="text-ink-soft">{p.responsables.join(", ")}</dd></> : null}
+                      {p.financiador && <><dt class="font-semibold">{c.funding}</dt><dd class="text-ink-soft" lang="es">{p.financiador}</dd></>}
+                      {p.periodo && <><dt class="font-semibold">{c.period}</dt><dd class="font-tabular text-ink-soft"><T value={p.periodo} lang={lang} /></dd></>}
+                    </dl>
+                  )}
+                  {(p.descripcion?.length || (p.resumen?.es.length ?? 0) > 300) && (
+                    <details class="group/d mt-4">
+                      <summary class="cursor-pointer list-none font-semibold text-group [&::-webkit-details-marker]:hidden">
+                        <span aria-hidden="true" class="mr-1 inline-block transition-transform group-open/d:rotate-90">▸</span>{c.projectMore}
+                      </summary>
+                      <div class="mt-3 space-y-3 text-ink-soft">
+                        {(p.resumen?.es.length ?? 0) > 300 && <p><T value={p.resumen!} lang={lang} /></p>}
+                        {p.descripcion?.map((x) => <p><T value={x} lang={lang} /></p>)}
+                      </div>
+                    </details>
+                  )}
+                  {p.enlaces && p.enlaces.length > 0 && (
+                    <p class="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-5">{p.enlaces.map((e) => <a href={rutaInterna(e.url, lang)} class="btn-link">{e.texto} {fuera(e.url) ? "↗" : "→"}</a>)}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="publicaciones" data-panel>
+            <h2 class="tab-panel__title text-h2">{c.tabsResearch.publicaciones}</h2>
+            {anios.map((y, i) => (
+              <section aria-labelledby={`anio-${y}`} class:list={["grid gap-x-10 gap-y-4 pb-10 md:grid-cols-[7rem_1fr]", i > 0 && "border-t border-line pt-8"]}>
+                <h3 id={`anio-${y}`} class="font-tabular text-3xl text-group md:sticky md:top-24 md:self-start">{y}</h3>
+                <ul class="space-y-7">
+                  {publicaciones.filter((p) => p.anio === y).map((p) => {
+                    const href = p.doi ? `https://doi.org/${p.doi}` : p.enlace;
+                    return (
+                      <li class="max-w-prose">
+                        <p class="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-ink-soft uppercase">
+                          <span>{c.pubTypes[p.tipo] ?? p.tipo}</span>
+                          {p.enPrensa && <span class="rounded-full bg-group-soft px-2 py-0.5 text-group normal-case">{c.inPress}</span>}
+                        </p>
+                        {p.cita ? <p class="mt-1 leading-snug">{p.cita}</p> : <p class="mt-1 leading-snug"><span class="font-display text-lg">{p.titulo}</span>. {p.autores}.{p.medio && <> <em>{p.medio}</em>.</>}</p>}
+                        {href && <a href={rutaInterna(href, lang)} class="mt-1 inline-block break-all font-tabular text-sm text-group hover:underline">{p.doi ? `doi.org/${p.doi}` : href.includes("cdn.sanity.io") ? `${c.download} ↓` : href.replace(/^https?:\/\//, "")}</a>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </section>
+        </Pestanas>
+      </div>
+    </>
+  )}
+
+  {/* ───────── Recursos: para docentes | para familias ───────── */}
+  {vista.tipo === "recursos" && (
+    <>
+      <PageIntro title={edTitles.recursos[lang]} lead={c.leads.recursos} />
+      {lang === "en" && <Notice lang="en">{c.untranslated}</Notice>}
+      <div class="mx-auto mt-10 max-w-page px-gutter">
+        <Pestanas label={edTitles.recursos[lang]} tabs={[
+          { id: "docentes", label: c.tabsResources.docentes },
+          { id: "familias", label: c.tabsResources.familias },
+        ]}>
+          <section id="docentes" data-panel>
+            <h2 class="tab-panel__title text-h2">{c.tabsResources.docentes}</h2>
+            {recursosDocentes && <CuerpoSecciones bloques={recursosDocentes.cuerpo} lang={lang} textLang={lang === "en" ? "es" : undefined} vinculos={vinculos} />}
+          </section>
+          <section id="familias" data-panel>
+            <h2 class="tab-panel__title text-h2">{c.tabsResources.familias}</h2>
+            {familias && <CuerpoSecciones bloques={familias.cuerpo} lang={lang} textLang={lang === "en" ? "es" : undefined} vinculos={vinculos} />}
+            <h3 class="mt-12 eyebrow">{c.familiesMore}</h3>
+            <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {enSeccion("familias").filter((p) => !p.principal).map((p) => (
+                <li>
+                  <a href={hrefPagina(p)} class="group flex h-full flex-col rounded-card border border-line bg-paper p-6 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group">
+                    <h4 class="text-h3"><T value={p.titulo} lang={lang} /></h4>
+                    <p class="mt-2 line-clamp-4 text-sm text-ink-soft" lang="es">{resumenDe(p)}</p>
+                    <span class="mt-auto pt-4 text-sm font-medium text-group">{c.more} →</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Pestanas>
+      </div>
+    </>
+  )}
+
+  {/* ───────── Novedades: noticias | blog docente ───────── */}
+  {vista.tipo === "novedades" && (
+    <>
+      <PageIntro title={edTitles.novedades[lang]} lead={c.leads.novedades} />
+      <div class="mx-auto mt-10 max-w-page px-gutter">
+        <Pestanas label={edTitles.novedades[lang]} tabs={[
+          { id: "noticias", label: c.tabsNews.noticias, count: noticias.length },
+          ...(blog.length ? [{ id: "blog", label: c.tabsNews.blog, count: blog.length }] : []),
+        ]}>
+          {[{ id: "noticias", titulo: c.tabsNews.noticias, lista: noticias, lead: "" }, { id: "blog", titulo: c.tabsNews.blog, lista: blog, lead: c.blogLead }].filter((g) => g.lista.length).map((g) => (
+            <section id={g.id} data-panel>
+              <h2 class="tab-panel__title text-h2">{g.titulo}</h2>
+              {g.lead && <p class="mb-8 text-ink-soft">{g.lead}</p>}
+              <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {g.lista.map((n) => (
+                  <li>
+                    <a href={rutaEntrada(n.slug)[lang]} class="group flex h-full flex-col">
+                      {n.portada ? <img src={imagenUrl(n.portada, 720, 450)} alt="" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" /> : <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />}
+                      <time datetime={n.fecha} class="mt-4 font-tabular text-sm text-ink-soft">{formatFecha(n.fecha, lang)}</time>
+                      <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{tituloEntrada(n)}</h3>
+                      {(n.resumen || n.cuerpo.length > 0) && <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{n.resumen || textoPlano(n.cuerpo, 180)}</p>}
+                    </a>
+                  </li>
                 ))}
               </ul>
-            </nav>
-          );
-        })()}
-      </div>
-    </>
-  )}
-
-  {/* Página suelta (historia, dimensiones, preguntas frecuentes, FODI…) */}
-  {pagina && (
-    <>
-      <PageIntro title={tr(pagina.titulo)}>
-        <p class="panel-in mt-4 text-sm"><a href={edRoutes[route][lang]} class="btn-link">← {c.back} {edTitles[route][lang]}</a></p>
-      </PageIntro>
-      {!cuerpoDe(pagina).traducida && <Notice lang="en">{c.untranslated}</Notice>}
-      <div class="mx-auto mt-12 max-w-page px-gutter">
-        {pagina.seccion === "dimension" && pagina.imagen && <span class="mb-8 grid size-20 place-items-center rounded-full bg-group"><img src={imagenUrl(pagina.imagen, 200)} alt="" class="size-12 object-contain" /></span>}
-        <Cuerpo bloques={cuerpoDe(pagina).bloques} lang={lang} textLang={cuerpoDe(pagina).traducida ? undefined : "es"} />
-      </div>
-    </>
-  )}
-
-  {/* Novedad */}
-  {entrada && (
-    <article>
-      <PageIntro title={(lang === "en" && entrada.tituloEn) || entrada.titulo}>
-        <p class="panel-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
-          <span class="rounded-full bg-group-soft px-2 py-0.5 text-xs font-medium text-group">{c.kinds[entrada.tipo]}</span>
-          <time datetime={entrada.fecha} class="font-tabular">{formatFecha(entrada.fecha, lang)}</time>
-          <a href={edRoutes.novedades[lang]} class="btn-link">← {c.back} {edTitles.novedades[lang]}</a>
-        </p>
-      </PageIntro>
-      {lang === "en" && <Notice lang="en">{c.untranslated}</Notice>}
-      <div class="mx-auto mt-12 max-w-page px-gutter">
-        <Cuerpo bloques={entrada.cuerpo} lang={lang} textLang={lang === "en" ? "es" : undefined} />
-      </div>
-    </article>
-  )}
-
-  {vista.tipo === "proyectos" && (
-    <>
-      <PageIntro title={edTitles.proyectos[lang]} lead={c.leads.proyectos} />
-      <div class="mx-auto mt-12 max-w-page px-gutter">
-        <ul class="space-y-16">
-          {proyectos.map((p) => (
-            <li data-reveal class="grid gap-8 border-t border-line pt-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-              <div>
-                <h2 class="text-h2"><T value={p.titulo} lang={lang} /></h2>
-                {p.resumen && <p class="mt-4 max-w-prose text-ink-soft"><T value={p.resumen} lang={lang} /></p>}
-                {p.descripcion?.map((x) => <p class="mt-3 max-w-prose text-ink-soft"><T value={x} lang={lang} /></p>)}
-                {p.enlaces && p.enlaces.length > 0 && (
-                  <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2">{p.enlaces.map((e) => <a href={rutaInterna(e.url, lang)} class="btn-link">{e.texto} →</a>)}</p>
-                )}
-              </div>
-              <aside class="space-y-4 text-sm">
-                {p.imagen && <img src={imagenUrl(p.imagen, 640)} alt="" loading="lazy" class="w-full rounded-card" />}
-                {p.responsables && p.responsables.length > 0 && (
-                  <div><p class="font-medium">{c.responsible}</p><p class="text-ink-soft">{p.responsables.join(", ")}</p></div>
-                )}
-                {p.financiador && <div><p class="font-medium">{c.funding}</p><p class="text-ink-soft" lang="es">{p.financiador}</p></div>}
-                {p.periodo && <div><p class="font-medium">{c.period}</p><p class="text-ink-soft"><T value={p.periodo} lang={lang} /></p></div>}
-              </aside>
-            </li>
+            </section>
           ))}
-        </ul>
-        {enSeccion("proyectos").length > 0 && (
-          <div class="mt-16 rounded-card bg-group-soft p-7">
-            <p class="eyebrow">{c.more}</p>
-            <ul class="mt-3 flex flex-wrap gap-x-8 gap-y-2">
-              {enSeccion("proyectos").map((p) => <li><a href={hrefPagina(p)} class="font-display text-lg hover:text-group"><T value={p.titulo} lang={lang} /> →</a></li>)}
-            </ul>
-          </div>
-        )}
+        </Pestanas>
       </div>
     </>
   )}
 
+  {/* ───────── Equipo, instituciones y contacto ───────── */}
   {vista.tipo === "equipo" && (
     <>
-      <PageIntro title={edTitles.equipo[lang]} lead={c.leads.equipo} />
+      <PageIntro title={edTitles.equipo[lang]} lead={c.leads.equipo}>
+        <p class="panel-in mt-5 flex flex-wrap gap-x-6 gap-y-2" style="--d:200ms">
+          <a href="#instituciones" class="btn-link">{c.institutions} ↓</a>
+          <a href="#contacto" class="btn-link">{c.contact} ↓</a>
+        </p>
+      </PageIntro>
       <div class="mx-auto mt-12 max-w-page px-gutter">
         <p class="max-w-prose text-ink-soft">{c.teamLead}</p>
         {filas.map(({ cat, gente }) => (
@@ -372,10 +496,10 @@ const email = linea.sitioEmail;
             </PersonCarousel>
           </div>
         ))}
-        <div class="mt-16 grid gap-12 md:grid-cols-3">
+        <div class="mt-16 grid gap-10 rounded-card border border-line bg-card p-6 md:grid-cols-3 md:p-10">
           {listas.map(({ cat, gente }) => (
             <section>
-              <h2 class="text-h3">{c.cats[cat]}</h2>
+              <h2 class="text-h3">{c.cats[cat]} <span class="font-tabular text-sm text-ink-soft">{gente.length}</span></h2>
               <ul class="mt-4 space-y-2">
                 {gente.map((p) => (
                   <li>
@@ -387,14 +511,18 @@ const email = linea.sitioEmail;
             </section>
           ))}
         </div>
-        {instituciones.length > 0 && (
-          <section id="instituciones" aria-labelledby="inst" class="mt-section scroll-mt-28">
-            <DotDivider />
-            <h2 id="inst" class="mt-6 text-h2">{c.institutions}</h2>
-            <ul class="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+      </div>
+
+      {instituciones.length > 0 && (
+        <>
+          <SectionDivider />
+          <section id="instituciones" aria-labelledby="inst" class="mx-auto max-w-page scroll-mt-28 px-gutter">
+            <p class="eyebrow">{c.support}</p>
+            <h2 id="inst" class="mt-2 text-h1">{c.institutions}</h2>
+            <ul class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {instituciones.map((x) => (
                 <li>
-                  <a href={x.url} class="flex h-full flex-col items-center gap-3 rounded-card border border-line bg-card p-5 text-center transition-colors hover:border-group">
+                  <a href={x.url} class="flex h-full flex-col items-center justify-center gap-3 rounded-card border border-line bg-card p-5 text-center transition-colors hover:border-group">
                     {x.logo && <img src={imagenUrl(x.logo, 320)} alt="" loading="lazy" class="h-14 w-auto max-w-full object-contain" />}
                     <span class="text-sm">{x.nombre}</span>
                   </a>
@@ -402,84 +530,100 @@ const email = linea.sitioEmail;
               ))}
             </ul>
           </section>
-        )}
-      </div>
+        </>
+      )}
+
+      <SectionDivider />
+      <section id="contacto" aria-labelledby="contacto-t" class="mx-auto max-w-page scroll-mt-28 px-gutter">
+        <div class="grid gap-x-12 gap-y-4 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-end">
+          <div>
+            <p class="eyebrow">{c.contact}</p>
+            <h2 id="contacto-t" class="mt-2 text-h1">{c.contactTitle}</h2>
+          </div>
+          <p class="text-ink-soft">{c.contactLead}</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          {email && (
+            <div class="flex flex-col rounded-card border border-line bg-card p-7">
+              <h3 class="text-h3">{c.write}</h3>
+              <a href={`mailto:${email}`} class="mt-3 font-display text-lg break-all text-group hover:underline">{email}</a>
+            </div>
+          )}
+          {linea.destacados.filter((x) => x.boton?.url && !/contacto/.test(x.boton.url)).map((x) => (
+            <div class="flex flex-col rounded-card bg-group-soft p-7">
+              <h3 class="text-h3">{tr(x.titulo)}</h3>
+              {x.texto && <p class="mt-3 text-ink-soft">{tr(x.texto)}</p>}
+              <div class="mt-auto pt-6"><a href={rutaInterna(x.boton!.url, lang)} class="btn-primary">{x.boton!.texto}</a></div>
+            </div>
+          ))}
+        </div>
+      </section>
     </>
   )}
 
-  {vista.tipo === "publicaciones" && (
+  {/* ───────── Página suelta (historia, dimensiones, DPE, preguntas, FODI, familias…) ───────── */}
+  {pagina && (
     <>
-      <PageIntro title={edTitles.publicaciones[lang]} lead={c.leads.publicaciones}>
-        <nav class="panel-in mt-6 flex flex-wrap gap-2 text-sm" style="--d:200ms">
-          {tiposPub.map((t) => <a href={`#${t}`} class="rounded-full border border-line px-3 py-1 hover:border-group hover:text-group">{c.pubTypes[t] ?? t}</a>)}
-        </nav>
+      <PageIntro title={tr(pagina.titulo)}>
+        <p class="panel-in mt-4 text-sm"><a href={volver!.href} class="btn-link">← {c.back} {volver!.label}</a></p>
       </PageIntro>
-      <div class="mx-auto mt-12 max-w-page space-y-14 px-gutter">
-        {tiposPub.map((t) => (
-          <section id={t} aria-labelledby={`h-${t}`} class="scroll-mt-28">
-            <h2 id={`h-${t}`} class="text-h2">{c.pubTypes[t] ?? t}</h2>
-            <ul class="mt-6 space-y-5">
-              {publicaciones.filter((p) => p.tipo === t).map((p) => {
-                const href = p.doi ? `https://doi.org/${p.doi}` : p.enlace;
-                return (
-                  <li class="max-w-prose border-l-2 border-line pl-4">
-                    {p.enPrensa && <span class="mr-2 rounded-full bg-group-soft px-2 py-0.5 text-xs text-group">{c.inPress}</span>}
-                    {p.cita ? <span class="leading-snug">{p.cita}</span> : <span><span class="font-display">{p.titulo}</span>. {p.autores} ({p.anio}).{p.medio && <> <em>{p.medio}</em>.</>}</span>}
-                    {href && <a href={rutaInterna(href, lang)} class="mt-1 block break-all font-tabular text-sm text-group hover:underline">{p.doi ? `doi.org/${p.doi}` : href.includes("cdn.sanity.io") ? (lang === "es" ? "Descargar" : "Download") : href.replace(/^https?:\/\//, "")}</a>}
-                  </li>
-                );
-              })}
+      {!cuerpoDe(pagina).traducida && <Notice lang="en">{c.untranslated}</Notice>}
+      <div class="mx-auto mt-12 max-w-page px-gutter">
+        {pagina.seccion === "dimension" && pagina.imagen && <span class="mb-8 grid size-20 place-items-center rounded-full bg-group"><img src={imagenUrl(pagina.imagen, 200)} alt="" class="size-12 object-contain" /></span>}
+        <CuerpoSecciones bloques={cuerpoDe(pagina).bloques} lang={lang} textLang={cuerpoDe(pagina).traducida ? undefined : "es"} vinculos={vinculos.filter((v) => !v.href.endsWith(`/${pagina.slug}/`))} />
+      </div>
+      {hermanas.length > 0 && (
+        <>
+          <SectionDivider />
+          <section aria-labelledby="seguir" class="mx-auto max-w-page px-gutter">
+            <h2 id="seguir" class="eyebrow">{c.keepReading}</h2>
+            <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {hermanas.map((p) => (
+                <li>
+                  <a href={hrefPagina(p)} class="group flex h-full flex-col rounded-card border border-line bg-card p-6 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group">
+                    <h3 class="text-h3"><T value={p.titulo} lang={lang} /></h3>
+                    <p class="mt-2 line-clamp-2 text-sm text-ink-soft" lang="es">{resumenDe(p)}</p>
+                    <span class="mt-auto pt-4 text-sm font-medium text-group">{c.more} →</span>
+                  </a>
+                </li>
+              ))}
             </ul>
           </section>
-        ))}
-      </div>
+        </>
+      )}
     </>
   )}
 
-  {vista.tipo === "novedades" && (
-    <>
-      <PageIntro title={edTitles.novedades[lang]} lead={c.leads.novedades}>
-        {blog.length > 0 && <p class="panel-in mt-4"><a href="#blog" class="btn-link">{c.blog} ↓</a></p>}
+  {/* ───────── Novedad: el texto y, al costado, otras novedades ───────── */}
+  {entrada && (
+    <article>
+      <PageIntro title={tituloEntrada(entrada)}>
+        <p class="panel-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
+          <span class="rounded-full bg-group-soft px-2 py-0.5 text-xs font-medium text-group">{c.kinds[entrada.tipo]}</span>
+          <time datetime={entrada.fecha} class="font-tabular">{formatFecha(entrada.fecha, lang)}</time>
+          <a href={`${edRoutes.novedades[lang]}${entrada.tipo === "blog" ? "#blog" : ""}`} class="btn-link">← {c.back} {entrada.tipo === "blog" ? c.tabsNews.blog : edTitles.novedades[lang]}</a>
+        </p>
       </PageIntro>
-      {[{ id: "noticias", titulo: c.allPosts, lista: noticias, lead: "" }, { id: "blog", titulo: c.blog, lista: blog, lead: c.blogLead }].filter((x) => x.lista.length).map((g) => (
-        <section id={g.id} aria-labelledby={`h-${g.id}`} class="mx-auto mt-12 max-w-page scroll-mt-28 px-gutter">
-          <h2 id={`h-${g.id}`} class="text-h2">{g.titulo}</h2>
-          {g.lead && <p class="mt-2 text-ink-soft">{g.lead}</p>}
-          <ul class="mt-8 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {g.lista.map((n, i) => (
-              <li data-reveal style={`--d:${(i % 3) * 90}ms`}>
-                <a href={rutaEntrada(n.slug)[lang]} class="group flex h-full flex-col">
-                  {n.portada ? <img src={imagenUrl(n.portada, 720, 450)} alt="" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" /> : <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />}
-                  <time datetime={n.fecha} class="mt-4 font-tabular text-sm text-ink-soft">{formatFecha(n.fecha, lang)}</time>
-                  <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{(lang === "en" && n.tituloEn) || n.titulo}</h3>
-                  {(n.resumen || n.cuerpo.length > 0) && <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{n.resumen || textoPlano(n.cuerpo, 180)}</p>}
+      {lang === "en" && <Notice lang="en">{c.untranslated}</Notice>}
+      <div class="mx-auto mt-12 grid max-w-page gap-12 px-gutter lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <Cuerpo bloques={entrada.cuerpo} lang={lang} textLang={lang === "en" ? "es" : undefined} />
+        <aside aria-labelledby="mas-novedades" class="lg:sticky lg:top-28 lg:self-start">
+          <h2 id="mas-novedades" class="eyebrow">{c.moreNews}</h2>
+          <ul class="mt-4 space-y-5">
+            {entradas.filter((e) => e.slug !== entrada.slug && e.tipo === entrada.tipo).slice(0, 4).map((e) => (
+              <li>
+                <a href={rutaEntrada(e.slug)[lang]} class="group grid grid-cols-[5rem_1fr] items-start gap-3">
+                  {e.portada ? <img src={imagenUrl(e.portada, 200, 200)} alt="" loading="lazy" class="aspect-square w-full rounded-lg object-cover" /> : <span class="aspect-square w-full rounded-lg bg-group-soft" />}
+                  <span>
+                    <time datetime={e.fecha} class="block font-tabular text-xs text-ink-soft">{formatFecha(e.fecha, lang)}</time>
+                    <span class="mt-1 line-clamp-3 text-sm leading-snug group-hover:text-group" lang="es">{tituloEntrada(e)}</span>
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
-        </section>
-      ))}
-    </>
-  )}
-
-  {vista.tipo === "contacto" && (
-    <>
-      <PageIntro title={edTitles.contacto[lang]} lead={c.contactLead} />
-      <div class="mx-auto mt-12 grid max-w-page gap-6 px-gutter md:grid-cols-3">
-        {email && (
-          <div class="flex flex-col rounded-card border border-line bg-card p-7">
-            <h2 class="text-h3">{c.write}</h2>
-            <a href={`mailto:${email}`} class="mt-3 font-display text-lg break-all text-group hover:underline">{email}</a>
-          </div>
-        )}
-        {linea.destacados.filter((x) => x.boton?.url && !x.boton.url.includes("/contacto")).map((x) => (
-          <div class="flex flex-col rounded-card bg-group-soft p-7">
-            <h2 class="text-h3">{tr(x.titulo)}</h2>
-            {x.texto && <p class="mt-3 text-ink-soft">{tr(x.texto)}</p>}
-            <a href={rutaInterna(x.boton!.url, lang)} class="btn-primary self-start" style="margin-top:1.5rem">{x.boton!.texto}</a>
-          </div>
-        ))}
+        </aside>
       </div>
-    </>
+    </article>
   )}
 </Base>

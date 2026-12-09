@@ -13,7 +13,7 @@ interface Props {
 }
 const { bloques = [], lang, textLang, class: cls } = Astro.props;
 ---
-<div class:list={["rt max-w-prose", cls]} lang={textLang} set:html={aHtml(bloques, lang)} />
+<div class:list={["rt", !cls?.includes("max-w-none") && "max-w-prose", cls]} lang={textLang} set:html={aHtml(bloques, lang)} />
 
 <style>
   .rt :global(> * + *) { margin-top: 1rem; }

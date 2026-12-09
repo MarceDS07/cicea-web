@@ -58,36 +58,57 @@ const ED = { es: withBase("/evaluacion-desarrollo"), en: withBase("/en/developme
 export const edRoutes = {
   inicio: { es: `${ED.es}/`, en: `${ED.en}/` },
   sobre: { es: `${ED.es}/sobre-indi/`, en: `${ED.en}/about-indi/` },
-  proyectos: { es: `${ED.es}/proyectos/`, en: `${ED.en}/projects/` },
-  equipo: { es: `${ED.es}/equipo/`, en: `${ED.en}/team/` },
-  publicaciones: { es: `${ED.es}/publicaciones/`, en: `${ED.en}/publications/` },
-  novedades: { es: `${ED.es}/novedades/`, en: `${ED.en}/news/` },
+  /** Proyectos y publicaciones, en pestañas (como Cognición Numérica) */
+  investigacion: { es: `${ED.es}/investigacion/`, en: `${ED.en}/research/` },
+  /** Para docentes y para familias, en pestañas */
   recursos: { es: `${ED.es}/recursos/`, en: `${ED.en}/resources/` },
-  familias: { es: `${ED.es}/familias/`, en: `${ED.en}/families/` },
-  contacto: { es: `${ED.es}/contacto/`, en: `${ED.en}/contact/` },
+  /** Noticias y Blog docente, en pestañas */
+  novedades: { es: `${ED.es}/novedades/`, en: `${ED.en}/news/` },
+  /** El equipo, las instituciones y el contacto */
+  equipo: { es: `${ED.es}/equipo/`, en: `${ED.en}/team/` },
   /** Páginas sueltas, fuera del menú (p. ej. términos de la app FODI) */
   paginas: { es: `${ED.es}/paginas/`, en: `${ED.en}/pages/` },
 } as const;
 export type EdRouteKey = keyof typeof edRoutes;
 
-export const edNav: EdRouteKey[] = ["sobre", "proyectos", "equipo", "publicaciones", "novedades", "recursos", "familias", "contacto"];
+export const edNav: EdRouteKey[] = ["sobre", "investigacion", "recursos", "novedades", "equipo"];
 
 export const edTitles: Record<EdRouteKey, Record<Lang, string>> = {
   inicio: { es: "Inicio", en: "Home" },
   sobre: { es: "Sobre INDI", en: "About INDI" },
-  proyectos: { es: "Proyectos", en: "Projects" },
-  equipo: { es: "Equipo", en: "Team" },
-  publicaciones: { es: "Publicaciones", en: "Publications" },
-  novedades: { es: "Novedades", en: "News" },
+  investigacion: { es: "Investigación", en: "Research" },
   recursos: { es: "Recursos", en: "Resources" },
-  familias: { es: "Familias", en: "Families" },
-  contacto: { es: "Contacto", en: "Contact" },
+  novedades: { es: "Novedades", en: "News" },
+  equipo: { es: "Equipo", en: "Team" },
   paginas: { es: "Páginas", en: "Pages" },
 };
+
+/**
+ * Direcciones viejas de la línea (de antes de agrupar las secciones) que pueden estar guardadas en Sanity:
+ * se pasan a la sección o pestaña nueva. Se prueban en orden; la primera que coincide gana.
+ */
+const ED_VIEJAS = "/evaluacion-desarrollo/";
+/** [ruta vieja, sección nueva si era la portada de la sección, prefijo nuevo de sus páginas] */
+const ALIAS_ED: [string, string, string?][] = [
+  ["proyectos/", "investigacion/#proyectos", "investigacion/"],
+  ["publicaciones/", "investigacion/#publicaciones"],
+  ["familias/", "recursos/#familias", "recursos/"],
+  ["contacto/", "equipo/#contacto"],
+];
 
 /** Ruta del sitio de una dirección interna guardada en Sanity ("/evaluacion-desarrollo/…"), con la base y en el idioma */
 export function rutaInterna(href: string, lang: Lang) {
   if (!href.startsWith("/")) return href;
+  {
+    const [ruta, hash] = href.split("#");
+    for (const [vieja, portada, paginas] of ALIAS_ED) {
+      const desde = ED_VIEJAS + vieja;
+      if (ruta === desde) href = hash ? ED_VIEJAS + portada.split("#")[0] + `#${hash}` : ED_VIEJAS + portada;
+      else if (paginas && ruta.startsWith(desde)) href = ED_VIEJAS + paginas + ruta.slice(desde.length) + (hash ? `#${hash}` : "");
+      else continue;
+      break;
+    }
+  }
   if (lang === "en" && href.startsWith("/evaluacion-desarrollo/")) {
     const [ruta, hash = ""] = href.split("#");
     for (const k of Object.keys(edRoutes) as EdRouteKey[]) {

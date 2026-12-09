@@ -7,8 +7,7 @@ import { evaluacionDesarrollo, type SeccionPagina } from "~/datos/evaluacion-des
 
 export type Vista =
   | { tipo: "inicio" }
-  | { tipo: "seccion"; clave: "sobre" | "recursos" | "familias" }
-  | { tipo: "proyectos" | "equipo" | "publicaciones" | "novedades" | "contacto" }
+  | { tipo: "sobre" | "investigacion" | "recursos" | "novedades" | "equipo" }
   | { tipo: "pagina"; slug: string }
   | { tipo: "entrada"; slug: string };
 
@@ -16,9 +15,9 @@ export type Vista =
 export const claveDeSeccion: Record<SeccionPagina, EdRouteKey> = {
   sobre: "sobre",
   dimension: "sobre",
-  proyectos: "proyectos",
+  proyectos: "investigacion",
   recursos: "recursos",
-  familias: "familias",
+  familias: "recursos",
   otra: "paginas",
 };
 
@@ -36,19 +35,16 @@ export async function rutasIndi(lang: Lang) {
   const { paginas, entradas } = await evaluacionDesarrollo();
   const fijas: [EdRouteKey, Vista][] = [
     ["inicio", { tipo: "inicio" }],
-    ["sobre", { tipo: "seccion", clave: "sobre" }],
-    ["recursos", { tipo: "seccion", clave: "recursos" }],
-    ["familias", { tipo: "seccion", clave: "familias" }],
-    ["proyectos", { tipo: "proyectos" }],
-    ["equipo", { tipo: "equipo" }],
-    ["publicaciones", { tipo: "publicaciones" }],
+    ["sobre", { tipo: "sobre" }],
+    ["investigacion", { tipo: "investigacion" }],
+    ["recursos", { tipo: "recursos" }],
     ["novedades", { tipo: "novedades" }],
-    ["contacto", { tipo: "contacto" }],
+    ["equipo", { tipo: "equipo" }],
   ];
   return [
     ...fijas.map(([k, vista]) => ({ params: { ruta: relativa(edRoutes[k][lang], lang) }, props: { vista, paths: edRoutes[k], route: k } })),
     ...paginas
-      .filter((p) => !p.principal)
+      .filter((p) => !p.principal || p.seccion === "familias")
       .map((p) => {
         const paths = rutaPagina(p.seccion, p.slug);
         return { params: { ruta: relativa(paths[lang], lang) }, props: { vista: { tipo: "pagina", slug: p.slug } as Vista, paths, route: claveDeSeccion[p.seccion] } };

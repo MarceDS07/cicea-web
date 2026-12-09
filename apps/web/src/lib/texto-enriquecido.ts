@@ -74,3 +74,66 @@ export function aHtml(bloques: Bloque[] = [], lang: Lang): string {
   cerrarHasta(0);
   return out.join("\n");
 }
+
+/* ───────────── Para armar las páginas en bloques (CuerpoSecciones) ───────────── */
+
+/** Texto plano de un bloque */
+export const textoDe = (b: Bloque) => (b.children ?? []).map((c) => c.text).join("").trim();
+
+/** Imagen o video: va al costado del texto */
+export const esMedio = (b: Bloque) => b._type === "imagenConTexto" || b._type === "video";
+
+export interface Parte {
+  titulo?: string;
+  bloques: Bloque[];
+}
+
+/** Corta un cuerpo en partes por un estilo de título ("h2", "h3"…); lo de antes del primero va sin título */
+export function partir(bloques: Bloque[], estilo: string): Parte[] {
+  const partes: Parte[] = [{ bloques: [] }];
+  for (const b of bloques) {
+    if (b._type === "block" && b.style === estilo && !b.listItem) partes.push({ titulo: textoDe(b), bloques: [] });
+    else partes[partes.length - 1].bloques.push(b);
+  }
+  return partes.filter((p) => p.bloques.length > 0);
+}
+
+/** Título más alto que tiene el cuerpo (para cortarlo en secciones) */
+export const nivelMayor = (bloques: Bloque[]) =>
+  ["h2", "h3", "h4"].find((h) => bloques.some((b) => b._type === "block" && b.style === h && !b.listItem));
+
+export interface Enlace {
+  texto: string;
+  href: string;
+  tipo: "pdf" | "video" | "documento" | "web";
+}
+
+const tipoDe = (href: string): Enlace["tipo"] =>
+  /youtu\.?be|vimeo/.test(href) ? "video"
+  : /\.pdf($|\?)/i.test(href) ? "pdf"
+  : /\.(docx?|pptx?|xlsx?)($|\?)/i.test(href) || /cdn\.sanity\.io\/files/.test(href) ? "documento"
+  : "web";
+
+/** Ítem de lista que es solo un enlace (una descarga, un video…) */
+function enlaceDeItem(b: Bloque): Enlace | undefined {
+  if (b._type !== "block" || !b.listItem) return undefined;
+  const hrefs = (b.markDefs ?? []).filter((d) => d.href && (b.children ?? []).some((c) => c.marks?.includes(d._key)));
+  if (hrefs.length !== 1) return undefined;
+  const enlazado = (b.children ?? []).filter((c) => c.marks?.includes(hrefs[0]._key)).map((c) => c.text).join("");
+  const todo = textoDe(b);
+  // El enlace tiene que ser casi todo el ítem (no una cita con un DOI al final)
+  if (enlazado.trim().length < todo.length * 0.6) return undefined;
+  return { texto: todo, href: hrefs[0].href!, tipo: tipoDe(hrefs[0].href!) };
+}
+
+/** Separa una lista de enlaces (3 o más ítems que son solo un enlace) del resto del texto */
+export function separarEnlaces(bloques: Bloque[]): { resto: Bloque[]; enlaces: Enlace[] } {
+  const items = bloques.filter((b) => b._type === "block" && b.listItem);
+  const enlaces = items.map(enlaceDeItem);
+  if (items.length < 3 || enlaces.some((e) => !e)) return { resto: bloques, enlaces: [] };
+  return { resto: bloques.filter((b) => !(b._type === "block" && b.listItem)), enlaces: enlaces as Enlace[] };
+}
+
+/** Clave para comparar títulos ("Desarrollo Cognitivo" ≈ "Desarrollo cognitivo (Dimensión C)") */
+export const normal = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();

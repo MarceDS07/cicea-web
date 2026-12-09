@@ -1,0 +1,204 @@
+---
+/**
+ * Texto enriquecido de Sanity armado en bloques, con la línea de diseño del sitio (no una columna larga):
+ *   - la introducción (lo de antes del primer título) va con su imagen o video al costado;
+ *   - cada sección: título a la izquierda (fijo al hacer scroll) y contenido a la derecha;
+ *   - subtítulos cortos → tarjetas (si una coincide con una página, la tarjeta lleva a ella);
+ *   - subtítulos que son preguntas → desplegables;
+ *   - listas de enlaces (descargas, videos) → grilla de tarjetas con el tipo de archivo;
+ *   - imágenes y videos de una sección → al costado del texto.
+ */
+import Cuerpo from "./Cuerpo.astro";
+import type { Bloque } from "~/datos/evaluacion-desarrollo";
+import { imagenUrl } from "~/datos/cicea";
+import { rutaInterna, type Lang } from "~/i18n/ui";
+import { esMedio, nivelMayor, normal, partir, separarEnlaces, textoDe, type Enlace, type Parte } from "~/lib/texto-enriquecido";
+
+interface Vinculo {
+  titulo: string;
+  href: string;
+  imagen?: string;
+}
+interface Props {
+  bloques?: Bloque[];
+  lang: Lang;
+  /** Idioma del texto, si no es el de la página */
+  textLang?: Lang;
+  /** Páginas a las que llevan las tarjetas cuyo título coincide */
+  vinculos?: Vinculo[];
+}
+const { bloques = [], lang, textLang, vinculos = [] } = Astro.props;
+
+const esPregunta = (t?: string) => !!t?.includes("?");
+const menor = (h?: string) => (h === "h2" ? "h3" : h === "h3" ? "h4" : undefined);
+let nivel = nivelMayor(bloques);
+let sub = menor(nivel);
+let partes: Parte[] = nivel ? partir(bloques, nivel) : [{ bloques }];
+// Una página que es solo preguntas (títulos con "?"): no son secciones, son los desplegables de una sola
+const tituladas = partes.filter((p) => p.titulo);
+if (nivel && tituladas.length >= 2 && tituladas.filter((p) => esPregunta(p.titulo)).length >= tituladas.length / 2) {
+  sub = nivel;
+  nivel = undefined;
+  partes = [{ bloques }];
+}
+
+type Armado = {
+  texto: Bloque[];
+  medios: Bloque[];
+  enlaces: Enlace[];
+  subs: Parte[];
+  forma: "tarjetas" | "linea" | "preguntas" | "apilado";
+};
+function armar(bs: Bloque[]): Armado {
+  const medios = bs.filter(esMedio);
+  const sinMedios = bs.filter((b) => !esMedio(b));
+  let subs: Parte[] = sub && nivelMayor(sinMedios) === sub ? partir(sinMedios, sub) : [];
+  let previo = sinMedios;
+  if (subs.length) {
+    previo = subs[0].titulo ? [] : subs[0].bloques;
+    subs = subs.filter((s) => s.titulo);
+  }
+  const { resto, enlaces } = separarEnlaces(previo);
+  const preguntas = subs.length >= 2 && subs.filter((s) => esPregunta(s.titulo)).length >= subs.length / 2;
+  // Años (2015-2016, 2017…): línea de tiempo
+  const linea = !preguntas && subs.length >= 2 && subs.every((s) => /^\d{4}/.test(s.titulo!.trim()) && !s.bloques.some(esMedio));
+  const tarjetas =
+    !preguntas &&
+    subs.length >= 2 &&
+    subs.every((s) => s.bloques.length <= 2 && !s.bloques.some((b) => b.listItem || esMedio(b)) && s.bloques.map(textoDe).join(" ").length < 700);
+  return { texto: resto, medios, enlaces, subs, forma: preguntas ? "preguntas" : linea ? "linea" : tarjetas ? "tarjetas" : "apilado" };
+}
+
+const vinculo = (titulo: string) => {
+  const t = normal(titulo);
+  return vinculos.find((v) => {
+    const n = normal(v.titulo);
+    return n === t || n.startsWith(t) || t.startsWith(n);
+  });
+};
+const etiqueta = {
+  es: { pdf: "PDF", video: "Video", documento: "Documento", web: "Enlace", more: "Ver más" },
+  en: { pdf: "PDF", video: "Video", documento: "Document", web: "Link", more: "Read more" },
+}[lang];
+const esAnio = (t: string) => /^\d{4}/.test(t.trim());
+const columnas = (n: number) => (n === 4 ? "sm:grid-cols-2 xl:grid-cols-4" : n % 3 === 0 || n > 4 ? "sm:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2");
+const armadas = partes.map((p) => ({ ...p, a: armar(p.bloques) }));
+---
+<div class="cs space-y-14" lang={textLang}>
+  {armadas.map(({ titulo, a }, i) => {
+    const tieneTexto = a.texto.length > 0;
+    const contenido = (
+      <>
+        {(tieneTexto || a.medios.length > 0) && (
+          <div class:list={["grid gap-8", tieneTexto && a.medios.length > 0 && (titulo ? "xl:grid-cols-[minmax(0,1fr)_19rem]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center")]}>
+            {tieneTexto && <Cuerpo bloques={a.texto} lang={lang} class:list={[!titulo && i === 0 && "cs-intro"]} />}
+            {a.medios.length > 0 && (
+              <div class:list={["cs-medios space-y-5", !tieneTexto && "max-w-3xl"]}>
+                <Cuerpo bloques={a.medios} lang={lang} class="max-w-none" />
+              </div>
+            )}
+          </div>
+        )}
+
+        {a.enlaces.length > 0 && (
+          <ul class:list={["grid gap-3", (tieneTexto || a.medios.length) && "mt-8", titulo ? "sm:grid-cols-2 2xl:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-3"]}>
+            {a.enlaces.map((e) => (
+              <li>
+                <a href={rutaInterna(e.href, lang)} class="group flex h-full items-start gap-3 rounded-card border border-line bg-card p-4 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-0.5 hover:border-group">
+                  <span class="mt-0.5 shrink-0 rounded-full bg-group-soft px-2 py-0.5 text-[0.7rem] font-semibold tracking-wide text-group uppercase">{etiqueta[e.tipo]}</span>
+                  <span class="leading-snug group-hover:text-group">{e.texto}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {a.subs.length > 0 && a.forma === "tarjetas" && (
+          <ul class:list={["grid gap-4", (tieneTexto || a.medios.length || a.enlaces.length) && "mt-8", columnas(a.subs.length)]}>
+            {a.subs.map((s) => {
+              const v = vinculo(s.titulo!);
+              const Tag = v ? "a" : "div";
+              return (
+                <li>
+                  <Tag href={v ? rutaInterna(v.href, lang) : undefined} class:list={["flex h-full flex-col rounded-card border border-line bg-card p-6", v && "group transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group"]}>
+                    {v?.imagen && <span class="mb-4 grid size-14 place-items-center rounded-full bg-group"><img src={imagenUrl(v.imagen, 120)} alt="" loading="lazy" class="size-9 object-contain" /></span>}
+                    <h3 class:list={[esAnio(s.titulo!) ? "font-tabular text-3xl text-group" : "text-h3"]}>{s.titulo}</h3>
+                    <p class="mt-2 text-sm text-ink-soft">{s.bloques.map(textoDe).join(" ")}</p>
+                    {v && <span class="mt-auto pt-4 text-sm font-medium text-group">{etiqueta.more} →</span>}
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        {a.subs.length > 0 && a.forma === "linea" && (
+          <ol class:list={["grid gap-4 sm:grid-cols-2 xl:grid-cols-3", (tieneTexto || a.medios.length) && "mt-8"]}>
+            {a.subs.map((s) => (
+              <li class="relative rounded-card border border-line bg-card p-6 pt-5">
+                <span aria-hidden="true" class="absolute top-0 left-6 h-1 w-10 rounded-b-full bg-group"></span>
+                <h3 class="font-tabular text-3xl text-group">{s.titulo}</h3>
+                <Cuerpo bloques={s.bloques} lang={lang} class="cs-chico mt-3" />
+              </li>
+            ))}
+          </ol>
+        )}
+
+        {a.subs.length > 0 && a.forma === "preguntas" && (
+          <div class:list={["divide-y divide-line border-y border-line", (tieneTexto || a.medios.length) && "mt-8"]}>
+            {a.subs.map((s) => (
+              <details class="group/q py-1">
+                <summary class="flex cursor-pointer list-none items-start justify-between gap-6 py-4 font-display text-lg leading-snug hover:text-group [&::-webkit-details-marker]:hidden">
+                  <span>{s.titulo}</span>
+                  <span aria-hidden="true" class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-group-soft text-group transition-transform group-open/q:rotate-45">+</span>
+                </summary>
+                <div class="pb-5"><Cuerpo bloques={s.bloques} lang={lang} /></div>
+              </details>
+            ))}
+          </div>
+        )}
+
+        {a.subs.length > 0 && a.forma === "apilado" && (
+          <div class:list={["space-y-10", (tieneTexto || a.medios.length || a.enlaces.length) && "mt-10"]}>
+            {a.subs.map((s) => {
+              const sa = separarEnlaces(s.bloques.filter((b) => !esMedio(b)));
+              const sm = s.bloques.filter(esMedio);
+              return (
+                <div>
+                  <h3 class="text-h3">{s.titulo}</h3>
+                  <div class:list={["mt-3 grid gap-6", sa.resto.length > 0 && sm.length > 0 && "xl:grid-cols-[minmax(0,1fr)_17rem]"]}>
+                    {sa.resto.length > 0 && <Cuerpo bloques={sa.resto} lang={lang} />}
+                    {sm.length > 0 && <Cuerpo bloques={sm} lang={lang} class="max-w-none" />}
+                  </div>
+                  {sa.enlaces.length > 0 && (
+                    <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                      {sa.enlaces.map((e) => (
+                        <li><a href={rutaInterna(e.href, lang)} class="flex h-full items-start gap-3 rounded-card border border-line bg-card p-4 hover:border-group"><span class="shrink-0 rounded-full bg-group-soft px-2 py-0.5 text-[0.7rem] font-semibold text-group uppercase">{etiqueta[e.tipo]}</span><span class="leading-snug">{e.texto}</span></a></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </>
+    );
+    return titulo ? (
+      <section data-reveal class="grid gap-x-12 gap-y-5 border-t border-line pt-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <h2 class="font-display text-h3 lg:sticky lg:top-28 lg:self-start">{titulo}</h2>
+        <div class="min-w-0">{contenido}</div>
+      </section>
+    ) : (
+      <div>{contenido}</div>
+    );
+  })}
+</div>
+
+<style>
+  .cs :global(.cs-intro > p:first-child) { font-size: var(--text-lead, 1.2rem); line-height: 1.5; color: var(--color-ink); }
+  .cs :global(.cs-medios .rt-img) { margin: 0; }
+  .cs :global(.cs-medios .rt-img img) { width: 100%; max-height: none; }
+  .cs :global(.cs-medios .rt-video) { margin: 0; }
+  .cs :global(.cs-chico) { font-size: 0.925rem; }
+</style>

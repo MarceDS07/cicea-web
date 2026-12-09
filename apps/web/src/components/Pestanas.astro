@@ -1,0 +1,96 @@
+---
+/**
+ * Ventana con pestañas, como la de Investigación de Cognición Numérica: barra arriba y un panel por pestaña.
+ * Cada panel va en el slot como <section id="…" data-panel> (el id es el hash de la URL: #publicaciones);
+ * su primer hijo puede ser un título con la clase `tab-panel__title` (queda solo para lectores de pantalla).
+ * Sin JavaScript no hay barra: se ven todos los paneles, uno debajo del otro.
+ */
+interface Props {
+  label: string;
+  tabs: { id: string; label: string; count?: number }[];
+}
+const { label, tabs } = Astro.props;
+---
+<div data-pestanas class="overflow-hidden rounded-card border border-line bg-card">
+  <div class="tabs-bar overflow-x-auto border-b border-line bg-paper-deep px-3 py-3 md:px-5">
+    <div role="tablist" aria-label={label} class="inline-flex gap-1 rounded-full bg-paper p-1">
+      {tabs.map((tab, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${tab.id}`}
+          aria-controls={tab.id}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          data-tab={tab.id}
+          class="rounded-full px-4 py-2 font-medium whitespace-nowrap text-ink-soft transition-colors hover:text-ink aria-selected:bg-group aria-selected:text-white md:px-5"
+        >
+          {tab.label}{tab.count !== undefined && <span class="ml-1 font-tabular text-sm opacity-75">{tab.count}</span>}
+        </button>
+      ))}
+    </div>
+  </div>
+  <slot />
+</div>
+
+<style>
+  :global(html:not(.js)) [data-pestanas] .tabs-bar { display: none; }
+  :global(html.js) [data-pestanas] :global(.tab-panel__title) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  [data-pestanas] :global([data-panel]) { scroll-margin-top: 7rem; padding: 1.5rem; }
+  @media (min-width: 48rem) { [data-pestanas] :global([data-panel]) { padding: 2.5rem; } }
+  [data-pestanas] :global([data-panel]:focus) { outline: none; }
+</style>
+
+<script>
+  /** Patrón WAI-ARIA "tabs": clic, flechas, Inicio y Fin; la pestaña abierta queda en la URL (#id) */
+  function iniciar(root: HTMLElement) {
+    if (root.dataset.listo) return;
+    root.dataset.listo = "1";
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = tabs.map((t) => root.querySelector<HTMLElement>(`#${t.dataset.tab}`)!);
+    panels.forEach((p, i) => {
+      p.setAttribute("role", "tabpanel");
+      p.setAttribute("aria-labelledby", tabs[i].id);
+      p.tabIndex = 0;
+    });
+    function elegir(i: number, foco = false, url = true) {
+      tabs.forEach((t, j) => {
+        const on = i === j;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        panels[j].hidden = !on;
+        if (on) {
+          panels[j].classList.remove("panel-in");
+          void panels[j].offsetWidth;
+          panels[j].classList.add("panel-in");
+        }
+      });
+      if (foco) tabs[i].focus();
+      if (url) history.replaceState(history.state, "", `#${tabs[i].dataset.tab}`);
+    }
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => elegir(i));
+      tab.addEventListener("keydown", (e) => {
+        const n = tabs.length;
+        const sig = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+        if (sig >= 0) {
+          e.preventDefault();
+          elegir(sig, true);
+        }
+      });
+    });
+    const desdeHash = () => tabs.findIndex((t) => `#${t.dataset.tab}` === location.hash);
+    elegir(Math.max(0, desdeHash()), false, false);
+    // Enlaces a otra pestaña de la misma página (#publicaciones)
+    window.addEventListener("hashchange", () => {
+      const i = desdeHash();
+      if (i >= 0) {
+        elegir(i, false, false);
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+  document.addEventListener("astro:page-load", () => document.querySelectorAll<HTMLElement>("[data-pestanas]").forEach(iniciar));
+</script>

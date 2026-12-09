@@ -34,9 +34,9 @@ type Seccion = "sobre" | "dimension" | "proyectos" | "recursos" | "familias" | "
 const RUTA_SECCION: Record<Seccion, string> = {
   sobre: `${BASE}/sobre-indi`,
   dimension: `${BASE}/sobre-indi`,
-  proyectos: `${BASE}/proyectos`,
+  proyectos: `${BASE}/investigacion`,
   recursos: `${BASE}/recursos`,
-  familias: `${BASE}/familias`,
+  familias: `${BASE}/recursos`,
   otra: `${BASE}/paginas`,
 };
 
@@ -78,17 +78,17 @@ const PAGINAS: PaginaIndi[] = [
 /** Páginas del INDI que se reemplazan por secciones del sitio nuevo (para reescribir sus enlaces) */
 const RUTAS_FIJAS: Record<string, string> = {
   "/": `${BASE}/`,
-  "/proyectos/": `${BASE}/proyectos/`,
+  "/proyectos/": `${BASE}/investigacion/#proyectos`,
   "/equipo/": `${BASE}/equipo/`,
   "/colaboradores/": `${BASE}/equipo/#instituciones`,
-  "/publicaciones/": `${BASE}/publicaciones/`,
-  "/publicaciones2/": `${BASE}/publicaciones/`,
+  "/publicaciones/": `${BASE}/investigacion/#publicaciones`,
+  "/publicaciones2/": `${BASE}/investigacion/#publicaciones`,
   "/noticias/": `${BASE}/novedades/`,
   "/blog-docente/": `${BASE}/novedades/#blog`,
-  "/contacto/": `${BASE}/contacto/`,
-  "/contacto-familias/": `${BASE}/contacto/`,
+  "/contacto/": `${BASE}/equipo/#contacto`,
+  "/contacto-familias/": `${BASE}/equipo/#contacto`,
   "/soy-docente/": `${BASE}/recursos/`,
-  "/soy-investigador/": `${BASE}/publicaciones/`,
+  "/soy-investigador/": `${BASE}/investigacion/#publicaciones`,
   "/en/": `/en/developmental-assessment/about-indi/`,
 };
 
@@ -868,7 +868,7 @@ export async function migrarIndi(ctx: Contexto) {
       sitioDestacados: [
         llamado("Descargá nuestro libro", "El Inventario de Desarrollo Infantil y la evaluación sistemática del desarrollo en contextos educativos. Teoría, creación e implementación.", { texto: "Descargar", url: await boton("Descargar") }),
         llamado("Participá", "Si estás interesado en formar parte de nuestro proyecto, completá el siguiente formulario.", { texto: "Formulario", url: await boton("Formulario") }),
-        llamado("Contactanos", "Si tenés dudas sobre el uso del INDI aplicado a una institución, ponete en contacto con nosotros.", { texto: "Contacto", url: `${BASE}/contacto/` }),
+        llamado("Contactanos", "Si tenés dudas sobre el uso del INDI aplicado a una institución, ponete en contacto con nosotros.", { texto: "Contacto", url: `${BASE}/equipo/#contacto` }),
       ].filter(Boolean),
       // El sitio de la línea ahora es parte del de CICEA: sin enlace al sitio viejo
       sitioWeb: undefined,
