@@ -144,11 +144,11 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
   .cicea-nav { height: var(--nav-h); }
   /* Los grupos se apoyan sobre el borde inferior del header, cerca del panel */
   .group-row { align-self: end; padding-bottom: 0.4rem; }
-  /* En celular solo se ve el grupo actual (el resto está en el menú). Por CSS y no por clase,
-     para que siga valiendo cuando el header persiste y cambia el grupo actual. */
+  /* En celular los grupos van solo en el menú: el nombre del grupo actual ya está en la barra del grupo */
   @media (max-width: 63.99rem) {
-    .group-row li:not(:has([aria-current="page"])) { display: none; }
-    .group-row:not(:has([aria-current="page"])) { display: none; }
+    .group-row { display: none; }
+    .cicea-logo,
+    .cicea-menu { flex-shrink: 0; }
   }
 
   .group-link {
@@ -243,6 +243,9 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
   [data-cicea-top][data-instant] .goo-tail { transition: none; }
 
   .cicea-menu > div { inset-inline: var(--spacing-gutter); }
+  /* La parte superior forma su propia capa (view-transition-name) y queda debajo del panel del grupo
+     y de la barra: con el menú abierto se pone por encima, para que el desplegable se vea entero */
+  [data-cicea-top]:has(.cicea-menu[open]) { position: relative; z-index: 50; }
 
   @media (prefers-reduced-motion: reduce) {
     .goo-bubble, .goo-tail { transition: none; }
@@ -267,7 +270,13 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
 
     function place(el?: HTMLElement | null, instant = false) {
       el ??= active();
-      if (!el) return;
+      // Sin destino visible (en celular, en la página de un grupo): la burbuja se achica hasta desaparecer
+      if (!el) {
+        top.style.setProperty("--bw", "0px");
+        top.style.setProperty("--bh", "0px");
+        targets.forEach((t) => t.removeAttribute("data-under"));
+        return;
+      }
       const r = el.getBoundingClientRect();
       const p = top.getBoundingClientRect();
       if (instant) top.setAttribute("data-instant", "");
@@ -303,6 +312,20 @@ const currentName = current === "cicea" ? "CICEA" : groups.find((g) => g.id === 
     const flooding = document.documentElement.dataset.nav === "group";
     top._place?.(null, reduce() || flooding);
   }
+
+  /* Menú móvil: se cierra al tocar afuera o con Escape (una sola vez: el header persiste entre páginas) */
+  const closeMenus = (except?: EventTarget | null) =>
+    document.querySelectorAll<HTMLDetailsElement>(".cicea-menu[open]").forEach((d) => {
+      if (!(except instanceof Node && d.contains(except))) d.open = false;
+    });
+  document.addEventListener("click", (e) => closeMenus(e.target));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const open = document.querySelector<HTMLDetailsElement>(".cicea-menu[open]");
+    if (!open) return;
+    open.open = false;
+    open.querySelector("summary")?.focus();
+  });
 
   document.addEventListener("astro:page-load", () => {
     document.querySelectorAll<Top>("[data-cicea-top]").forEach((top) => {
