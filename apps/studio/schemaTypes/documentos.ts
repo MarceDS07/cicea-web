@@ -80,14 +80,42 @@ export const linea = defineType({
   name: "linea",
   title: "Línea de investigación",
   type: "document",
+  groups: [
+    { name: "general", title: "General", default: true },
+    { name: "sitio", title: "Sitio propio" },
+  ],
   fields: [
-    campoGrupo({ requerido: true }),
-    defineField({ name: "resumen", title: "Resumen (portada)", type: "textoLargo" }),
-    defineField({ name: "investigacion", title: "Texto de la página Investigación", type: "textoLargo" }),
-    defineField({ name: "descripcion", title: "Presentación de la línea", type: "array", of: [{ type: "textoLargo" }] }),
-    defineField({ name: "proyectosEnCurso", title: "Proyectos en curso (texto)", type: "textoLargo" }),
-    defineField({ name: "imagen", title: "Imagen", type: "imagenConTexto" }),
-    defineField({ name: "sitioWeb", title: "Sitio web propio", type: "url" }),
+    { ...campoGrupo({ requerido: true }), group: "general" },
+    defineField({ name: "resumen", title: "Resumen (portada)", type: "textoLargo", group: "general" }),
+    defineField({ name: "investigacion", title: "Texto de la página Investigación", type: "textoLargo", group: "general" }),
+    defineField({ name: "descripcion", title: "Presentación de la línea", type: "array", of: [{ type: "textoLargo" }], group: "general" }),
+    defineField({ name: "proyectosEnCurso", title: "Proyectos en curso (texto)", type: "textoLargo", group: "general" }),
+    defineField({ name: "imagen", title: "Imagen", type: "imagenConTexto", group: "general" }),
+    defineField({ name: "sitioWeb", title: "Sitio web propio", type: "url", group: "general" }),
+    // Sitio de la línea dentro de este sitio (por ahora, Evaluación del desarrollo con el INDI)
+    defineField({ name: "sitioNombre", title: "Nombre del sitio de la línea", description: "Ej.: INDI", type: "string", group: "sitio" }),
+    defineField({ name: "sitioTitulo", title: "Título de la portada", type: "texto", group: "sitio" }),
+    defineField({ name: "sitioBajada", title: "Bajada de la portada", type: "textoLargo", group: "sitio" }),
+    defineField({ name: "sitioEmail", title: "Correo de contacto", type: "string", group: "sitio" }),
+    defineField({
+      name: "sitioDestacados",
+      title: "Llamados de la portada",
+      description: "Ej.: Descargá nuestro libro, Participá, Contactanos.",
+      type: "array",
+      group: "sitio",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "llamado",
+          fields: [
+            defineField({ name: "titulo", title: "Título", type: "texto" }),
+            defineField({ name: "texto", title: "Texto", type: "textoLargo" }),
+            defineField({ name: "boton", title: "Botón", type: "enlace" }),
+          ],
+          preview: { select: { title: "titulo.es", subtitle: "boton.url" } },
+        }),
+      ],
+    }),
   ],
   preview: {
     select: { grupo: "grupo", media: "imagen" },
@@ -101,6 +129,7 @@ export const categoriasEquipo = [
   { title: "Coordinación / dirección", value: "coordinacion" },
   { title: "Equipo de investigación", value: "investigacion" },
   { title: "Colaborador/a externo/a", value: "externo" },
+  { title: "Estudiante", value: "estudiante" },
   { title: "Alumni", value: "alumni" },
 ];
 
@@ -208,6 +237,8 @@ export const tiposPublicacion = [
   { title: "Ponencia", value: "ponencia" },
   { title: "Libro", value: "libro" },
   { title: "Divulgación", value: "divulgacion" },
+  { title: "Informe", value: "informe" },
+  { title: "Tesis", value: "tesis" },
   { title: "Registro o patente", value: "registro" },
 ];
 
@@ -247,6 +278,7 @@ export const publicacion = defineType({
 /* ───────────── Entradas: blog, actividades y cursos ───────────── */
 
 export const tiposEntrada = [
+  { title: "Noticia", value: "noticia" },
   { title: "Artículo del blog", value: "blog" },
   { title: "Actividad", value: "actividad" },
   { title: "Curso / formación", value: "formacion" },
@@ -344,4 +376,52 @@ export const institucion = defineType({
   preview: { select: { title: "nombre", subtitle: "rol.es", media: "logo" } },
 });
 
-export const documentos = [configuracion, linea, persona, proyecto, publicacion, entrada, difusion, recurso, institucion];
+/* ───────────── Páginas de contenido (sitio de una línea) ───────────── */
+
+export const seccionesPagina = [
+  { title: "Sobre el instrumento", value: "sobre" },
+  { title: "Dimensión evaluada", value: "dimension" },
+  { title: "Proyectos", value: "proyectos" },
+  { title: "Recursos", value: "recursos" },
+  { title: "Familias", value: "familias" },
+  { title: "Otra (sin menú)", value: "otra" },
+];
+
+export const pagina = defineType({
+  name: "pagina",
+  title: "Página",
+  type: "document",
+  fields: [
+    defineField({ name: "titulo", title: "Título", type: "texto", validation: (r) => r.required() }),
+    slug(),
+    campoGrupo({ requerido: true }),
+    defineField({
+      name: "seccion",
+      title: "Sección",
+      description: "Dónde se lista la página en el sitio de la línea.",
+      type: "string",
+      options: { list: seccionesPagina },
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: "principal",
+      title: "Página principal de la sección",
+      description: "Su texto abre la sección (p. ej. Sobre INDI, Recursos, Familias). Una por sección.",
+      type: "boolean",
+      initialValue: false,
+    }),
+    campoOrden(),
+    defineField({ name: "resumen", title: "Resumen", description: "Para las tarjetas que llevan a la página.", type: "textoLargo" }),
+    defineField({ name: "imagen", title: "Imagen", type: "imagenConTexto" }),
+    defineField({ name: "cuerpo", title: "Cuerpo (español)", type: "cuerpo" }),
+    defineField({ name: "cuerpoEn", title: "Cuerpo (inglés)", description: "Vacío = se muestra el español marcado como sin traducir.", type: "cuerpo" }),
+    defineField({ name: "fuente", title: "Dirección en el sitio anterior", type: "url", readOnly: true }),
+  ],
+  orderings: [{ title: "Orden", name: "orden", by: [{ field: "seccion", direction: "asc" }, { field: "orden", direction: "asc" }] }],
+  preview: {
+    select: { title: "titulo.es", seccion: "seccion", media: "imagen" },
+    prepare: ({ title, seccion, media }) => ({ title, subtitle: seccionesPagina.find((s) => s.value === seccion)?.title, media }),
+  },
+});
+
+export const documentos = [configuracion, linea, persona, proyecto, publicacion, entrada, difusion, recurso, institucion, pagina];

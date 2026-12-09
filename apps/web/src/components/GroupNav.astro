@@ -5,21 +5,21 @@
  * arriba y abajo.
  * Va fuera del panel para que `sticky` funcione en toda la página.
  * Sirve para el centro (`group="cicea"`, con sus secciones: Nosotros, Investigación…) y para cada grupo.
- * Las secciones solo aparecen donde ya existen (el centro y Cognición Numérica).
+ * Las secciones solo aparecen donde ya existen (el centro, Cognición Numérica y Evaluación del desarrollo).
  */
 import DotMark from "@cicea/ui/DotMark.astro";
 import CiceaMark from "@cicea/ui/CiceaMark.astro";
 import { groupById, type GroupId } from "@cicea/design-tokens/groups";
 import {
-  ciceaNav, ciceaRoutes, ciceaTitles, nav, otherLang, pageTitle, routes, useT, withBase,
-  type CiceaRouteKey, type Lang, type RouteKey,
+  ciceaNav, ciceaRoutes, ciceaTitles, edNav, edRoutes, edTitles, nav, otherLang, pageTitle, routes, useT, withBase,
+  type CiceaRouteKey, type EdRouteKey, type Lang, type RouteKey,
 } from "~/i18n/ui";
 
 interface Props {
   lang: Lang;
   group: GroupId | "cicea";
   paths: { es: string; en: string };
-  route?: RouteKey | CiceaRouteKey;
+  route?: RouteKey | CiceaRouteKey | EdRouteKey;
   /** Hero colapsado: la barra va pegada al header, sin línea divisoria arriba */
   collapsed?: boolean;
   /** Hay header de CICEA encima (la barra colapsada puede redondearse arriba) */
@@ -38,8 +38,14 @@ const sections: { key: string; href: string; label: string }[] = isCicea
   ? ciceaNav.map((k) => ({ key: k, href: ciceaRoutes[k][lang], label: ciceaTitles[k][lang] }))
   : group === "cognicion-numerica"
     ? nav.map((k) => ({ key: k, href: routes[k][lang], label: pageTitle(k, lang) }))
-    : [];
-const navLabel = isCicea ? (lang === "es" ? "Secciones de CICEA" : "CICEA sections") : t("nav.label");
+    : group === "evaluacion-desarrollo"
+      ? edNav.map((k) => ({ key: k, href: edRoutes[k][lang], label: edTitles[k][lang] }))
+      : [];
+const navLabel = isCicea
+  ? lang === "es" ? "Secciones de CICEA" : "CICEA sections"
+  : group === "cognicion-numerica"
+    ? t("nav.label")
+    : lang === "es" ? `Secciones de ${name}` : `${name} sections`;
 ---
 <div data-group-bar class:list={["group-bar on-group sticky top-0 z-30", collapsed && "is-collapsed", withHeader && "with-header", onTop && "is-top"]} style="view-transition-name: group-bar">
   <div class:list={["group-bar__row mx-auto flex max-w-page items-center gap-x-3 px-4 sm:gap-x-6 sm:px-6 md:px-10", !collapsed && !onTop && "border-t border-line"]}>

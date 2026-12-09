@@ -1,0 +1,39 @@
+---
+/** Texto enriquecido de Sanity con la tipografía del sitio (ver ~/lib/texto-enriquecido). */
+import type { Bloque } from "~/datos/evaluacion-desarrollo";
+import { aHtml } from "~/lib/texto-enriquecido";
+import type { Lang } from "~/i18n/ui";
+
+interface Props {
+  bloques?: Bloque[];
+  lang: Lang;
+  /** Idioma del texto, si no es el de la página (contenido sin traducir) */
+  textLang?: Lang;
+  class?: string;
+}
+const { bloques = [], lang, textLang, class: cls } = Astro.props;
+---
+<div class:list={["rt max-w-prose", cls]} lang={textLang} set:html={aHtml(bloques, lang)} />
+
+<style>
+  .rt :global(> * + *) { margin-top: 1rem; }
+  .rt :global(h2) { margin-top: 2.75rem; font-family: var(--font-display); font-size: var(--text-h2); line-height: var(--text-h2--line-height); }
+  .rt :global(h3) { margin-top: 2rem; font-family: var(--font-display); font-size: var(--text-h3); line-height: var(--text-h3--line-height); }
+  .rt :global(h4) { margin-top: 1.5rem; font-weight: 600; }
+  .rt :global(h2 + *), .rt :global(h3 + *), .rt :global(h4 + *) { margin-top: 0.75rem; }
+  .rt :global(> :first-child) { margin-top: 0; }
+  .rt :global(p), .rt :global(li) { color: var(--color-ink-soft); }
+  .rt :global(strong) { color: var(--color-ink); font-weight: 600; }
+  .rt :global(a) { color: var(--color-group); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+  .rt :global(a:hover) { color: var(--color-ink); }
+  .rt :global(ul) { list-style: disc; padding-left: 1.25rem; }
+  .rt :global(ol) { list-style: decimal; padding-left: 1.5rem; }
+  .rt :global(li + li) { margin-top: 0.4rem; }
+  .rt :global(li > ul), .rt :global(li > ol) { margin-top: 0.4rem; }
+  .rt :global(li::marker) { color: var(--color-group); }
+  .rt :global(blockquote) { border-left: 3px solid var(--color-group); padding-left: 1rem; font-family: var(--font-display); font-size: 1.15rem; }
+  .rt :global(figure) { margin-top: 1.75rem; margin-bottom: 1.75rem; }
+  .rt :global(.rt-img img) { width: auto; max-width: 100%; max-height: 32rem; border-radius: var(--radius-card, 1rem); }
+  .rt :global(figcaption) { margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-ink-soft); }
+  .rt :global(.rt-video iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-card, 1rem); }
+</style>

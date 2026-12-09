@@ -12,7 +12,7 @@ import PersonCarousel from "~/components/PersonCarousel.astro";
 import DotDivider from "@cicea/ui/DotDivider.astro";
 import EventCard from "@cicea/ui/EventCard.astro";
 import { groupById } from "@cicea/design-tokens/groups";
-import { ciceaRoutes, ciceaTitles, withBase, type CiceaRouteKey, type Lang } from "~/i18n/ui";
+import { ciceaRoutes, ciceaTitles, rutaInterna, withBase, type CiceaRouteKey, type Lang } from "~/i18n/ui";
 import { cicea, formatFecha, imagenUrl, type PublicacionCentro } from "~/datos/cicea";
 
 interface Props {
@@ -303,7 +303,7 @@ const telefonoHref = config.telefono && `tel:${config.telefono.replace(/[^\d+]/g
             <ul class="mt-6 grid gap-5 md:grid-cols-3">
               {config.enlaces.map((e, i) => (
                 <li data-reveal style={`--d:${i * 90}ms`}>
-                  <a href={e.url} class="group flex h-full flex-col gap-5 rounded-card border border-line bg-card p-7 transition-colors hover:border-group">
+                  <a href={rutaInterna(e.url, lang)} class="group flex h-full flex-col gap-5 rounded-card border border-line bg-card p-7 transition-colors hover:border-group">
                     {e.logo && (
                       <span class="grid h-24 place-items-center rounded-lg bg-white px-4">
                         <img src={imagenUrl(e.logo, 600)} alt="" loading="lazy" class="max-h-20 max-w-full w-auto" />

@@ -21,6 +21,7 @@ const porGrupo = [
   { tipo: "difusion", titulo: "Difusión", campo: "grupos" },
   { tipo: "recurso", titulo: "Recursos", campo: "grupo" },
   { tipo: "institucion", titulo: "Instituciones", campo: "grupo" },
+  { tipo: "pagina", titulo: "Páginas", campo: "grupo" },
 ] as const;
 
 const filtro = {
@@ -63,7 +64,7 @@ const seccionCicea = (S: StructureBuilder) =>
           S.divider(),
           ...tiposEntrada.map((t) =>
             S.listItem()
-              .title(t.title === "Artículo del blog" ? "Blog" : t.title === "Actividad" ? "Actividades" : "Cursos")
+              .title(({ noticia: "Noticias", blog: "Blog", actividad: "Actividades", formacion: "Cursos" } as Record<string, string>)[t.value] ?? t.title)
               .id(`cicea-${t.value}`)
               .child(lista(S, "entrada", t.title, "tipo == $t && count(coalesce(grupos, [])) == 0", { t: t.value })),
           ),

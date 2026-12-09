@@ -60,7 +60,7 @@ export const enlace = defineType({
   type: "object",
   fields: [
     defineField({ name: "texto", title: "Texto", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "url", title: "Dirección", type: "url", validation: (r) => r.required().uri({ scheme: ["http", "https", "mailto", "tel"] }) }),
+    defineField({ name: "url", title: "Dirección", type: "url", validation: (r) => r.required().uri({ scheme: ["http", "https", "mailto", "tel"], allowRelative: true }) }),
   ],
   preview: { select: { title: "texto", subtitle: "url" } },
 });
@@ -76,7 +76,19 @@ export const imagenConTexto = defineType({
   ],
 });
 
-/** Cuerpo de artículos y actividades */
+/** Video de YouTube o Vimeo dentro de un texto */
+export const video = defineType({
+  name: "video",
+  title: "Video",
+  type: "object",
+  fields: [
+    defineField({ name: "url", title: "Dirección del video", description: "Enlace de YouTube o Vimeo", type: "url", validation: (r) => r.required() }),
+    defineField({ name: "titulo", title: "Título", type: "string" }),
+  ],
+  preview: { select: { title: "titulo", subtitle: "url" }, prepare: ({ title, subtitle }) => ({ title: title || "Video", subtitle }) },
+});
+
+/** Cuerpo de artículos, actividades y páginas */
 export const cuerpo = defineType({
   name: "cuerpo",
   title: "Cuerpo",
@@ -105,13 +117,22 @@ export const cuerpo = defineType({
             name: "link",
             title: "Enlace",
             type: "object",
-            fields: [defineField({ name: "href", title: "Dirección", type: "url", validation: (r) => r.uri({ scheme: ["http", "https", "mailto", "tel"] }) })],
+            fields: [
+              defineField({
+                name: "href",
+                title: "Dirección",
+                description: "Una dirección completa (https://…) o una del propio sitio (/evaluacion-desarrollo/…)",
+                type: "url",
+                validation: (r) => r.uri({ scheme: ["http", "https", "mailto", "tel"], allowRelative: true }),
+              }),
+            ],
           },
         ],
       },
     }),
     defineArrayMember({ type: "imagenConTexto" }),
+    defineArrayMember({ type: "video" }),
   ],
 });
 
-export const comunes = [texto, textoLargo, enlace, imagenConTexto, cuerpo];
+export const comunes = [texto, textoLargo, enlace, imagenConTexto, video, cuerpo];

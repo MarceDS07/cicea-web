@@ -1,0 +1,9 @@
+---
+/** Sitio de Evaluación del desarrollo (INDI): todas sus páginas, desde Sanity (ver ~/lib/indi-rutas). */
+import Indi from "~/views/Indi.astro";
+import { rutasIndi } from "~/lib/indi-rutas";
+
+export const getStaticPaths = () => rutasIndi("es");
+const { vista, paths, route } = Astro.props;
+---
+<Indi lang="es" vista={vista} paths={paths} route={route} />

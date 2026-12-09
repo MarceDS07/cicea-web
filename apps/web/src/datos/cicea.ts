@@ -81,7 +81,7 @@ export interface ProyectoLinea {
   imagen?: string;
 }
 
-export type CategoriaEquipo = "coordinacion" | "investigacion" | "externo" | "alumni";
+export type CategoriaEquipo = "coordinacion" | "investigacion" | "estudiante" | "externo" | "alumni";
 
 const L_ = "{es, en}";
 const IMG = (campo: string) => `${campo}.asset->url`;
@@ -175,7 +175,7 @@ type RespuestaLinea = {
   equipo: (Integrante & { p?: { categoria?: CategoriaEquipo; orden?: number } })[];
 };
 
-const ORDEN_CATEGORIA: CategoriaEquipo[] = ["coordinacion", "investigacion", "externo", "alumni"];
+const ORDEN_CATEGORIA: CategoriaEquipo[] = ["coordinacion", "investigacion", "estudiante", "externo", "alumni"];
 
 async function cargarLinea(g: GroupId) {
   const r = await consultar<RespuestaLinea>(QUERY_LINEA, { g });

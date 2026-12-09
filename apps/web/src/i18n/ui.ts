@@ -50,6 +50,56 @@ export const ciceaTitles: Record<CiceaRouteKey, Record<Lang, string>> = {
   contacto: { es: "Contacto", en: "Contact" },
 };
 
+/**
+ * Secciones de EVALUACIÓN DEL DESARROLLO (el sitio del INDI), bajo la ruta de la línea. Mismo patrón:
+ * la clave es estable, la ruta es la URL pública en cada idioma.
+ */
+const ED = { es: withBase("/evaluacion-desarrollo"), en: withBase("/en/developmental-assessment") } as const;
+export const edRoutes = {
+  inicio: { es: `${ED.es}/`, en: `${ED.en}/` },
+  sobre: { es: `${ED.es}/sobre-indi/`, en: `${ED.en}/about-indi/` },
+  proyectos: { es: `${ED.es}/proyectos/`, en: `${ED.en}/projects/` },
+  equipo: { es: `${ED.es}/equipo/`, en: `${ED.en}/team/` },
+  publicaciones: { es: `${ED.es}/publicaciones/`, en: `${ED.en}/publications/` },
+  novedades: { es: `${ED.es}/novedades/`, en: `${ED.en}/news/` },
+  recursos: { es: `${ED.es}/recursos/`, en: `${ED.en}/resources/` },
+  familias: { es: `${ED.es}/familias/`, en: `${ED.en}/families/` },
+  contacto: { es: `${ED.es}/contacto/`, en: `${ED.en}/contact/` },
+  /** Páginas sueltas, fuera del menú (p. ej. términos de la app FODI) */
+  paginas: { es: `${ED.es}/paginas/`, en: `${ED.en}/pages/` },
+} as const;
+export type EdRouteKey = keyof typeof edRoutes;
+
+export const edNav: EdRouteKey[] = ["sobre", "proyectos", "equipo", "publicaciones", "novedades", "recursos", "familias", "contacto"];
+
+export const edTitles: Record<EdRouteKey, Record<Lang, string>> = {
+  inicio: { es: "Inicio", en: "Home" },
+  sobre: { es: "Sobre INDI", en: "About INDI" },
+  proyectos: { es: "Proyectos", en: "Projects" },
+  equipo: { es: "Equipo", en: "Team" },
+  publicaciones: { es: "Publicaciones", en: "Publications" },
+  novedades: { es: "Novedades", en: "News" },
+  recursos: { es: "Recursos", en: "Resources" },
+  familias: { es: "Familias", en: "Families" },
+  contacto: { es: "Contacto", en: "Contact" },
+  paginas: { es: "Páginas", en: "Pages" },
+};
+
+/** Ruta del sitio de una dirección interna guardada en Sanity ("/evaluacion-desarrollo/…"), con la base y en el idioma */
+export function rutaInterna(href: string, lang: Lang) {
+  if (!href.startsWith("/")) return href;
+  if (lang === "en" && href.startsWith("/evaluacion-desarrollo/")) {
+    const [ruta, hash = ""] = href.split("#");
+    for (const k of Object.keys(edRoutes) as EdRouteKey[]) {
+      const es = edRoutes[k].es.replace(BASE, "");
+      if (ruta.startsWith(es) && (ruta === es || k !== "inicio")) {
+        return edRoutes[k].en + ruta.slice(es.length) + (hash ? `#${hash}` : "");
+      }
+    }
+  }
+  return withBase(href);
+}
+
 export const ui = {
   es: {
     "site.name": "Cognición Numérica",
