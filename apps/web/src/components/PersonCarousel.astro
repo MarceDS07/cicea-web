@@ -1,0 +1,82 @@
+---
+/**
+ * Fila horizontal de tarjetas de persona (PersonCard) que se desliza en lugar de bajar a otra línea.
+ * Se mueve con las flechas, arrastrando en pantallas táctiles o con la rueda/trackpad. Las flechas
+ * solo aparecen si las tarjetas no entran en el ancho disponible.
+ * El título de la fila (opcional) va en el slot "title", a la izquierda de las flechas.
+ */
+import PersonCard from "~/components/PersonCard.astro";
+import type { Integrante } from "~/datos/cicea";
+import type { Lang } from "~/i18n/ui";
+
+interface Props {
+  personas: (Integrante & { grupo?: string })[];
+  lang: Lang;
+  conCargo?: boolean;
+  /** Nombre accesible de la fila */
+  label: string;
+}
+const { personas, lang, conCargo = false, label } = Astro.props;
+const c = { es: { prev: "Anteriores", next: "Siguientes" }, en: { prev: "Previous", next: "Next" } }[lang];
+---
+<div data-carousel class="person-carousel">
+  <div class="flex items-end justify-between gap-4">
+    <div class="min-w-0"><slot name="title" /></div>
+    <div data-controls hidden class="flex shrink-0 gap-2">
+      <button type="button" data-prev aria-label={c.prev} class="carousel-btn">←</button>
+      <button type="button" data-next aria-label={c.next} class="carousel-btn">→</button>
+    </div>
+  </div>
+  <ul data-track aria-label={label} class="person-carousel__track -mx-1 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pt-1 pb-3 sm:gap-5">
+    {personas.map((p, i) => (
+      <li data-reveal data-group={p.grupo} style={`--d:${Math.min(i, 5) * 60}ms`} class="w-[12.5rem] shrink-0 snap-start sm:w-[14rem] lg:w-[15.5rem]">
+        <PersonCard persona={p} lang={lang} conCargo={conCargo} />
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .person-carousel__track { scrollbar-width: none; }
+  .person-carousel__track::-webkit-scrollbar { display: none; }
+  .carousel-btn {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    color: var(--color-group);
+    background: var(--color-card, #fff);
+    transition: background 0.2s, opacity 0.2s, transform 0.2s;
+  }
+  .carousel-btn:hover:not(:disabled) { background: var(--color-group-soft); transform: translateY(-1px); }
+  .carousel-btn:disabled { opacity: 0.35; cursor: default; }
+  .carousel-btn:focus-visible { outline: 2px solid var(--color-group); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .person-carousel__track { scroll-behavior: auto; } }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-carousel]").forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = "1";
+      const track = root.querySelector<HTMLElement>("[data-track]")!;
+      const controls = root.querySelector<HTMLElement>("[data-controls]")!;
+      const prev = root.querySelector<HTMLButtonElement>("[data-prev]")!;
+      const next = root.querySelector<HTMLButtonElement>("[data-next]")!;
+      const update = () => {
+        const max = track.scrollWidth - track.clientWidth;
+        controls.hidden = max <= 2;
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= max - 2;
+      };
+      const step = () => Math.max(track.clientWidth * 0.8, 200);
+      prev.addEventListener("click", () => track.scrollBy({ left: -step() }));
+      next.addEventListener("click", () => track.scrollBy({ left: step() }));
+      track.addEventListener("scroll", update, { passive: true });
+      new ResizeObserver(update).observe(track);
+      update();
+    });
+  });
+</script>

@@ -112,7 +112,27 @@ export const persona = defineType({
     defineField({ name: "nombre", title: "Nombre", type: "string", validation: (r) => r.required() }),
     slug("nombre"),
     defineField({ name: "foto", title: "Foto", type: "image", options: { hotspot: true } }),
-    defineField({ name: "formacion", title: "Formación", description: "Ej.: Doctora en Psicología", type: "string" }),
+    defineField({ name: "formacion", title: "Formación", description: "Título corto, debajo del nombre. Ej.: Doctora en Psicología", type: "string" }),
+    defineField({
+      name: "cargo",
+      title: "Cargo en CICEA",
+      description: "Ej.: Co-Director del Centro e investigador principal de la línea Evaluación del desarrollo.",
+      type: "texto",
+    }),
+    defineField({
+      name: "descripcion",
+      title: "Descripción",
+      description: "Se lee al dar vuelta la tarjeta de la persona.",
+      type: "textoLargo",
+    }),
+    defineField({ name: "cvuy", title: "Enlace al CVUy", description: "Al hacer clic en la tarjeta se abre este enlace.", type: "url" }),
+    defineField({
+      name: "destacada",
+      title: "Mostrar en la portada del centro",
+      description: "Para la dirección y las y los investigadores principales. El resto aparece en la página de su línea.",
+      type: "boolean",
+      initialValue: false,
+    }),
     defineField({
       name: "participaciones",
       title: "Grupos en los que participa",

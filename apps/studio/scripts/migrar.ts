@@ -2,6 +2,7 @@
  * Migra a Sanity el contenido provisorio de apps/web/src/content, por módulo:
  *   cognicion-numerica   el grupo Cognición Numérica (scripts/migracion/cognicion-numerica.ts)
  *   cicea                el centro en general y las otras tres líneas (scripts/migracion/cicea.ts)
+ *   integrantes          fotos, descripciones y CVUy del listado actual (scripts/migracion/integrantes.ts)
  *
  * Uso (desde la raíz, con sesión iniciada: `npx.cmd sanity login` en apps/studio):
  *   npm run migrar -w @cicea/studio                          los dos módulos
@@ -16,11 +17,14 @@ import type { Contexto } from "./migracion/comun";
 import { enviar } from "./migracion/comun";
 import { migrarCognicionNumerica } from "./migracion/cognicion-numerica";
 import { migrarCicea } from "./migracion/cicea";
+import { migrarIntegrantes } from "./migracion/integrantes";
 
-// Cognición Numérica primero: CICEA consulta su equipo y sus publicaciones para no repetir
+// Cognición Numérica primero: CICEA consulta su equipo y sus publicaciones para no repetir.
+// Integrantes al final: completa las fichas que crean los otros dos con el listado actual del centro.
 const MODULOS: Record<string, (ctx: Contexto) => Promise<void>> = {
   "cognicion-numerica": migrarCognicionNumerica,
   cicea: migrarCicea,
+  integrantes: migrarIntegrantes,
 };
 
 async function main() {

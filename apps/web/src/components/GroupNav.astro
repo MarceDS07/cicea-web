@@ -4,17 +4,22 @@
  * En la portada es recta, parte del hero a todo el ancho. Con el hero colapsado (secciones) se redondea
  * arriba y abajo.
  * Va fuera del panel para que `sticky` funcione en toda la página.
- * Las secciones solo aparecen en los grupos que ya las tienen (por ahora, Cognición Numérica).
+ * Sirve para el centro (`group="cicea"`, con sus secciones: Nosotros, Investigación…) y para cada grupo.
+ * Las secciones solo aparecen donde ya existen (el centro y Cognición Numérica).
  */
 import DotMark from "@cicea/ui/DotMark.astro";
+import CiceaMark from "@cicea/ui/CiceaMark.astro";
 import { groupById, type GroupId } from "@cicea/design-tokens/groups";
-import { nav, otherLang, pageTitle, routes, useT, withBase, type Lang, type RouteKey } from "~/i18n/ui";
+import {
+  ciceaNav, ciceaRoutes, ciceaTitles, nav, otherLang, pageTitle, routes, useT, withBase,
+  type CiceaRouteKey, type Lang, type RouteKey,
+} from "~/i18n/ui";
 
 interface Props {
   lang: Lang;
-  group: GroupId;
+  group: GroupId | "cicea";
   paths: { es: string; en: string };
-  route?: RouteKey;
+  route?: RouteKey | CiceaRouteKey;
   /** Hero colapsado: la barra va pegada al header, sin línea divisoria arriba */
   collapsed?: boolean;
   /** Hay header de CICEA encima (la barra colapsada puede redondearse arriba) */
@@ -26,26 +31,37 @@ const { lang, group, paths, route, collapsed = false, withHeader = false, positi
 const onTop = position === "top";
 const t = useT(lang);
 const alt = otherLang(lang);
-const g = groupById(group);
-const sections = group === "cognicion-numerica" ? nav : [];
+const isCicea = group === "cicea";
+const name = isCicea ? "CICEA" : groupById(group)[lang];
+const homeHref = isCicea ? ciceaRoutes.inicio[lang] : withBase(groupById(group).path[lang]);
+const sections: { key: string; href: string; label: string }[] = isCicea
+  ? ciceaNav.map((k) => ({ key: k, href: ciceaRoutes[k][lang], label: ciceaTitles[k][lang] }))
+  : group === "cognicion-numerica"
+    ? nav.map((k) => ({ key: k, href: routes[k][lang], label: pageTitle(k, lang) }))
+    : [];
+const navLabel = isCicea ? (lang === "es" ? "Secciones de CICEA" : "CICEA sections") : t("nav.label");
 ---
 <div data-group-bar class:list={["group-bar on-group sticky top-0 z-30", collapsed && "is-collapsed", withHeader && "with-header", onTop && "is-top"]} style="view-transition-name: group-bar">
   <div class:list={["group-bar__row mx-auto flex max-w-page items-center gap-x-3 px-4 sm:gap-x-6 sm:px-6 md:px-10", !collapsed && !onTop && "border-t border-line"]}>
-    <a href={withBase(g.path[lang])} aria-current={route === "inicio" ? "page" : undefined} class="group flex shrink-0 items-center gap-2 sm:gap-2.5">
-      <DotMark variant="cicea" size={24} class="transition-transform duration-500 ease-out-soft group-hover:rotate-12" />
-      <span class="font-logo text-[0.9rem] leading-tight font-bold sm:text-[1.2rem] sm:tracking-wide">{g[lang]}</span>
+    <a href={homeHref} aria-current={route === "inicio" ? "page" : undefined} class="group flex shrink-0 items-center gap-2 sm:gap-2.5">
+      {isCicea ? (
+        <CiceaMark tone="mono" size={24} class="transition-transform duration-500 ease-out-soft group-hover:rotate-12" />
+      ) : (
+        <DotMark variant="cicea" size={24} class="transition-transform duration-500 ease-out-soft group-hover:rotate-12" />
+      )}
+      <span class="font-logo text-[0.9rem] leading-tight font-bold sm:text-[1.2rem] sm:tracking-wide">{name}</span>
     </a>
 
     {sections.length > 0 && (
-      <nav aria-label={`${t("nav.label")}`} class="ml-auto hidden lg:block">
+      <nav aria-label={navLabel} class="ml-auto hidden lg:block">
         <ul class="flex items-center gap-1">
-          {sections.map((key) => (
+          {sections.map((s) => (
             <li>
               <a
-                href={routes[key][lang]}
-                aria-current={route === key ? "page" : undefined}
+                href={s.href}
+                aria-current={route === s.key ? "page" : undefined}
                 class="block rounded-full px-3 py-1.5 font-medium text-ink-soft transition-colors hover:bg-group-soft hover:text-ink aria-[current=page]:bg-group-soft aria-[current=page]:text-ink"
-              >{pageTitle(key, lang)}</a>
+              >{s.label}</a>
             </li>
           ))}
         </ul>
@@ -68,10 +84,10 @@ const sections = group === "cognicion-numerica" ? nav : [];
         </summary>
         <div class="on-paper panel-in absolute inset-x-4 top-full z-40 mt-2 rounded-card border border-line bg-card p-4 shadow-[0_24px_50px_-24px_rgb(31_26_23/0.45)]">
           <ul class="grid gap-1">
-            {sections.map((key) => (
+            {sections.map((s) => (
               <li>
-                <a href={routes[key][lang]} aria-current={route === key ? "page" : undefined} class="block rounded-lg px-2 py-2 font-display text-lg hover:bg-paper-deep aria-[current=page]:text-group">
-                  {pageTitle(key, lang)}
+                <a href={s.href} aria-current={route === s.key ? "page" : undefined} class="block rounded-lg px-2 py-2 font-display text-lg hover:bg-paper-deep aria-[current=page]:text-group">
+                  {s.label}
                 </a>
               </li>
             ))}

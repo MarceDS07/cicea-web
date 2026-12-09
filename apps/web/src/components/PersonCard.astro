@@ -1,0 +1,120 @@
+---
+/**
+ * Tarjeta de persona que se da vuelta.
+ *   Frente: la foto de fondo, con el nombre y el título (formación) abajo.
+ *   Dorso:  la descripción (y el cargo, si se pide); se ve al pasar el mouse o al enfocar con el teclado.
+ * Toda la tarjeta lleva al CVUy de la persona. En pantallas táctiles el primer toque la da vuelta y el segundo
+ * abre el CVUy. Sin foto, el frente muestra las iniciales. Con movimiento reducido, el cambio de cara es un fundido.
+ */
+import T from "~/components/T.astro";
+import KindIcon from "@cicea/ui/KindIcon.astro";
+import type { Integrante } from "~/datos/cicea";
+import { imagenUrl } from "~/datos/cicea";
+import type { Lang } from "~/i18n/ui";
+
+interface Props {
+  persona: Integrante;
+  lang: Lang;
+  /** Mostrar el cargo en el CICEA (p. ej. "Co-Director del Centro…"), para la portada */
+  conCargo?: boolean;
+}
+const { persona: p, lang, conCargo = false } = Astro.props;
+const iniciales = p.nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const tieneDorso = Boolean(p.descripcion || p.cvuy || p.distinciones?.length || (conCargo && p.cargo));
+const Tag = p.cvuy ? "a" : "div";
+const c = {
+  es: { cv: "Ver CVUy", external: "abre en otro sitio" },
+  en: { cv: "View CVUy", external: "opens another site" },
+}[lang];
+---
+<Tag
+  data-person-card={tieneDorso ? "" : undefined}
+  href={p.cvuy}
+  target={p.cvuy ? "_blank" : undefined}
+  rel={p.cvuy ? "noopener" : undefined}
+  tabindex={!p.cvuy && tieneDorso ? 0 : undefined}
+  class="person-card group block aspect-[3/4] rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-group"
+>
+  <div class="person-card__inner relative h-full w-full">
+    {/* Frente */}
+    <div class="person-card__face absolute inset-0 overflow-hidden rounded-card bg-group-soft">
+      {p.foto ? (
+        <img src={imagenUrl(p.foto, 600)} alt="" loading="lazy" class="h-full w-full object-cover object-[50%_25%]" />
+      ) : (
+        <span aria-hidden="true" class="grid h-full w-full place-items-center pb-16 font-display text-[3rem] text-group">{iniciales}</span>
+      )}
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgb(31_26_23/0.85)] via-[rgb(31_26_23/0.55)] to-transparent px-4 pt-14 pb-4 text-white">
+        <p class="font-display text-lg leading-tight">{p.nombre}</p>
+        {p.formacion && <p lang="es" class="mt-1 text-sm leading-snug text-white/80">{p.formacion}</p>}
+      </div>
+    </div>
+
+    {/* Dorso */}
+    {tieneDorso && (
+      <div class="person-card__face person-card__back on-dark absolute inset-0 flex flex-col overflow-hidden rounded-card p-4">
+        <p class="font-display text-lg leading-tight">{p.nombre}</p>
+        {conCargo && p.cargo && <p class="mt-1.5 text-xs leading-snug font-medium text-group"><T value={p.cargo} lang={lang} /></p>}
+        {p.descripcion && (
+          <p class="person-card__text mt-2.5 min-h-0 flex-1 overflow-y-auto pr-1 text-sm leading-relaxed text-ink-soft"><T value={p.descripcion} lang={lang} /></p>
+        )}
+        {p.distinciones && p.distinciones.length > 0 && (
+          <ul class:list={["space-y-1 text-xs", p.descripcion ? "mt-3" : "mt-3 flex-1"]}>
+            {p.distinciones.map((d) => (
+              <li class="flex gap-2"><KindIcon kind="award" class="mt-0.5 size-3.5 shrink-0 text-group" /><span><T value={d} lang={lang} /></span></li>
+            ))}
+          </ul>
+        )}
+        {p.cvuy && (
+          <span class="mt-3 inline-flex items-center gap-2 self-start rounded-full bg-group px-3 py-1.5 text-xs font-semibold text-[var(--btn-on)]">
+            {c.cv} <span aria-hidden="true">↗</span><span class="sr-only"> ({c.external})</span>
+          </span>
+        )}
+      </div>
+    )}
+  </div>
+</Tag>
+
+<style>
+  .person-card { perspective: 1400px; }
+  .person-card__inner {
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .person-card__face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .person-card__back { transform: rotateY(180deg); }
+
+  /* Se da vuelta al pasar el mouse (solo con mouse), al enfocar con el teclado o tras el primer toque */
+  @media (hover: hover) {
+    [data-person-card]:hover .person-card__inner { transform: rotateY(180deg); }
+  }
+  [data-person-card]:focus-visible .person-card__inner,
+  [data-person-card].is-flipped .person-card__inner { transform: rotateY(180deg); }
+
+  .person-card__text { scrollbar-width: thin; }
+
+  /* Movimiento reducido: sin giro; el dorso aparece con un fundido */
+  @media (prefers-reduced-motion: reduce) {
+    .person-card__inner { transition: none; transform: none !important; }
+    .person-card__back { transform: none; opacity: 0; transition: opacity 0.2s; }
+    @media (hover: hover) { [data-person-card]:hover .person-card__back { opacity: 1; } }
+    [data-person-card]:focus-visible .person-card__back,
+    [data-person-card].is-flipped .person-card__back { opacity: 1; }
+  }
+</style>
+
+<script>
+  /** Pantallas táctiles: el primer toque da vuelta la tarjeta; el segundo sigue el enlace al CVUy */
+  document.addEventListener("astro:page-load", () => {
+    const touch = window.matchMedia("(hover: none)");
+    document.querySelectorAll<HTMLElement>("[data-person-card]").forEach((card) => {
+      if (card.dataset.ready) return;
+      card.dataset.ready = "1";
+      card.addEventListener("click", (e) => {
+        if (!touch.matches || card.classList.contains("is-flipped")) return;
+        e.preventDefault();
+        document.querySelectorAll(".is-flipped[data-person-card]").forEach((x) => x.classList.remove("is-flipped"));
+        card.classList.add("is-flipped");
+      });
+    });
+  });
+</script>

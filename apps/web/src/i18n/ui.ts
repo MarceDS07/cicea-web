@@ -23,6 +23,33 @@ export type RouteKey = keyof typeof routes;
 
 export const nav: RouteKey[] = ["proyectos", "recursos", "equipo", "difusion", "contacto"];
 
+/**
+ * Secciones del CENTRO (CICEA en general), en la raíz del sitio. Mismo patrón que las de Cognición Numérica:
+ * la clave es estable, la ruta es la URL pública en cada idioma.
+ */
+export const ciceaRoutes = {
+  inicio: { es: withBase("/"), en: withBase("/en/") },
+  nosotros: { es: withBase("/nosotros/"), en: withBase("/en/about/") },
+  investigacion: { es: withBase("/investigacion/"), en: withBase("/en/research/") },
+  docencia: { es: withBase("/docencia/"), en: withBase("/en/teaching/") },
+  novedades: { es: withBase("/novedades/"), en: withBase("/en/news/") },
+  publicaciones: { es: withBase("/publicaciones/"), en: withBase("/en/publications/") },
+  contacto: { es: withBase("/contacto/"), en: withBase("/en/contact/") },
+} as const;
+export type CiceaRouteKey = keyof typeof ciceaRoutes;
+
+export const ciceaNav: CiceaRouteKey[] = ["nosotros", "investigacion", "docencia", "novedades", "publicaciones", "contacto"];
+
+export const ciceaTitles: Record<CiceaRouteKey, Record<Lang, string>> = {
+  inicio: { es: "Inicio", en: "Home" },
+  nosotros: { es: "Nosotros", en: "About us" },
+  investigacion: { es: "Investigación", en: "Research" },
+  docencia: { es: "Docencia", en: "Teaching" },
+  novedades: { es: "Novedades", en: "News" },
+  publicaciones: { es: "Publicaciones", en: "Publications" },
+  contacto: { es: "Contacto", en: "Contact" },
+};
+
 export const ui = {
   es: {
     "site.name": "Cognición Numérica",

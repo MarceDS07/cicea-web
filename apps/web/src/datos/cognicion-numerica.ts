@@ -5,6 +5,7 @@
  *   const { proyectos, equipo, … } = await cognicionNumerica();
  */
 import { consultar, enCache } from "~/lib/sanity";
+import { PERSONA } from "~/datos/cicea";
 import type { L } from "~/content/comun";
 export { formatFecha, type L } from "~/content/comun";
 
@@ -38,6 +39,10 @@ export type CategoriaEquipo = "coordinacion" | "investigacion" | "externo" | "al
 export interface Persona {
   nombre: string;
   formacion?: string;
+  foto?: string;
+  cargo?: L;
+  descripcion?: L;
+  cvuy?: string;
   distinciones?: L[];
   categoria: CategoriaEquipo;
 }
@@ -93,7 +98,7 @@ const QUERY = /* groq */ `{
     marco${L_}, estado${L_}, pregunta${L_}, poblacion${L_}, "etapas": etapas[]${L_}, equipo
   },
   "equipo": *[_type == "persona" && $g in participaciones[].grupo] {
-    nombre, formacion, "distinciones": distinciones[]${L_},
+    ${PERSONA}, "distinciones": distinciones[]${L_},
     "p": participaciones[grupo == $g][0]{categoria, orden}
   },
   "publicaciones": *[_type == "publicacion" && $g in grupos && tipo != "registro"] | order(anio desc, orden asc) {${PUB}},
