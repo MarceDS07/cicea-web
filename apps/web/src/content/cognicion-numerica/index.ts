@@ -88,7 +88,7 @@ const listaProyectos: Proyecto[] = [
   },
   {
     // Fuente: correo de Nadir Díaz, "Proyecto Cogn Matemática | Charlas Numéricas" (4 dic. 2026).
-    // El correo no trae año de inicio, período, financiador ni resto del equipo: inicio 2026 es provisorio, a confirmar.
+    // El correo no trae año de inicio, período ni financiador: inicio 2026 es provisorio, a confirmar.
     slug: "charlas-numericas",
     inicio: 2026,
     titulo: { es: "Charlas Numéricas" },
@@ -96,7 +96,7 @@ const listaProyectos: Proyecto[] = [
       es: "Las Charlas Numéricas son una práctica educativa cuyo objetivo es desarrollar un repertorio variado de estrategias para resolver problemas aritméticos. A través de un estudio de intervención, evaluamos el impacto de tres meses de Charlas Matemáticas en el desarrollo de competencias matemáticas en niños y niñas de 3.º, 4.º y 5.º grado de Educación Primaria.",
     },
     poblacion: { es: "Niñas y niños de 3.º, 4.º y 5.º grado de Educación Primaria" },
-    equipo: ["Nadir Díaz"],
+    equipo: ["Nadir Díaz", "Pablo Araújo", "Alejandro Maiche", "Daniel Ansari"],
   },
   {
     slug: "aprendiendo-matematica-pares-maquinas",
