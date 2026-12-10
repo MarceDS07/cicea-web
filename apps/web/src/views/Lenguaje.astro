@@ -1,0 +1,579 @@
+---
+/**
+ * Sitio de DESARROLLO DEL LENGUAJE, con el armado de Evaluación del desarrollo (Indi.astro):
+ * portada, La línea, Investigación (proyectos | publicaciones), Recursos, Novedades y Equipo.
+ * Todo sale de Sanity (sitioLinea); las secciones sin contenido no se generan (ver ~/lib/lenguaje-rutas).
+ */
+import Base from "~/layouts/Base.astro";
+import PageIntro from "~/components/PageIntro.astro";
+import Cuerpo from "~/components/Cuerpo.astro";
+import CuerpoSecciones from "~/components/CuerpoSecciones.astro";
+import Pestanas from "~/components/Pestanas.astro";
+import Notice from "~/components/Notice.astro";
+import T from "~/components/T.astro";
+import EquipoSecciones from "~/components/EquipoSecciones.astro";
+import PersonCarousel from "~/components/PersonCarousel.astro";
+import SectionDivider from "@cicea/ui/SectionDivider.astro";
+import { groupById } from "@cicea/design-tokens/groups";
+import { dlRoutes, dlTitles, rutaInterna, type DlRouteKey, type Lang } from "~/i18n/ui";
+import { formatFecha, imagenUrl } from "~/datos/cicea";
+import { sitioLinea, textoPlano, type EntradaIndi, type Pagina, type ProyectoIndi } from "~/datos/evaluacion-desarrollo";
+import { dlNav, GRUPO_DL, rutaEntradaDl, rutaPaginaDl, seccionDl, type VistaDl } from "~/lib/lenguaje-rutas";
+
+interface Props {
+  lang: Lang;
+  vista: VistaDl;
+  paths: { es: string; en: string };
+  route: DlRouteKey;
+}
+const { lang, vista, paths, route } = Astro.props;
+const { linea, paginas, entradas, proyectos, publicaciones, equipo, instituciones, recursos } = await sitioLinea(GRUPO_DL);
+const secciones = await dlNav();
+const g = groupById(GRUPO_DL);
+
+const c = {
+  es: {
+    eyebrow: "Línea de investigación de CICEA",
+    research: "Nuestra investigación",
+    seeTeam: "Conocé al equipo",
+    about: "La línea",
+    numbers: "La línea en números",
+    nProjects: "proyectos",
+    nPeople: "integrantes",
+    nPubs: "publicaciones",
+    projects: "Proyectos",
+    projectsTitle: "En qué trabajamos",
+    allProjects: "Ver la investigación",
+    team: "Equipo",
+    teamTitle: "Quiénes integran la línea",
+    allTeam: "Ver todo el equipo",
+    teamLead: "Tocá o pasá el cursor sobre cada tarjeta para conocer a la persona; con un clic vas a su CVUy.",
+    news: "Novedades",
+    newsTitle: "Lo último",
+    allNews: "Ver todas las novedades",
+    support: "Con el apoyo de",
+    institutions: "Instituciones",
+    tabs: { proyectos: "Proyectos", publicaciones: "Publicaciones", noticias: "Noticias", blog: "Blog" },
+    responsible: "Responsables",
+    funding: "Financia",
+    period: "Período",
+    projectMore: "Más sobre el proyecto",
+    more: "Ver más",
+    inPress: "En prensa",
+    download: "Descargar",
+    back: "Volver a",
+    keepReading: "Seguí leyendo",
+    moreNews: "Más novedades",
+    resource: "Recurso",
+    open: "Abrir",
+    pubTypes: { libro: "Libro", capitulo: "Capítulo", articulo: "Artículo", informe: "Informe técnico", tesis: "Tesis", ponencia: "Ponencia", divulgacion: "Divulgación" } as Record<string, string>,
+    publico: { docentes: "Docentes", familias: "Familias", investigadores: "Investigadores", ninos: "Niños y niñas" } as Record<string, string>,
+    cats: { coordinacion: "Coordinación", investigacion: "Equipo de investigación", estudiante: "Estudiantes", externo: "Colaboradores", alumni: "Integrantes anteriores" },
+    kinds: { noticia: "Noticia", blog: "Blog", actividad: "Actividad", formacion: "Curso" } as Record<string, string>,
+    untranslated: "",
+    leads: {
+      investigacion: "Los proyectos de la línea y lo que se publicó a partir de ellos.",
+      recursos: "Materiales y herramientas de la línea para el aula, las familias y la investigación.",
+      novedades: "Noticias y actividades de la línea.",
+      equipo: "Quiénes integran la línea y con quiénes colaboramos.",
+    } as Record<string, string>,
+  },
+  en: {
+    eyebrow: "CICEA research line",
+    research: "Our research",
+    seeTeam: "Meet the team",
+    about: "The line",
+    numbers: "The line in numbers",
+    nProjects: "projects",
+    nPeople: "members",
+    nPubs: "publications",
+    projects: "Projects",
+    projectsTitle: "What we work on",
+    allProjects: "See our research",
+    team: "Team",
+    teamTitle: "Who is part of the line",
+    allTeam: "See the whole team",
+    teamLead: "Tap or hover over each card to meet the person; click to open their CVUy.",
+    news: "News",
+    newsTitle: "Latest",
+    allNews: "See all news",
+    support: "Supported by",
+    institutions: "Institutions",
+    tabs: { proyectos: "Projects", publicaciones: "Publications", noticias: "News", blog: "Blog" },
+    responsible: "Principal investigators",
+    funding: "Funded by",
+    period: "Period",
+    projectMore: "More about the project",
+    more: "Read more",
+    inPress: "In press",
+    download: "Download",
+    back: "Back to",
+    keepReading: "Keep reading",
+    moreNews: "More news",
+    resource: "Resource",
+    open: "Open",
+    pubTypes: { libro: "Book", capitulo: "Chapter", articulo: "Article", informe: "Technical report", tesis: "Thesis", ponencia: "Conference paper", divulgacion: "Outreach" } as Record<string, string>,
+    publico: { docentes: "Teachers", familias: "Families", investigadores: "Researchers", ninos: "Children" } as Record<string, string>,
+    cats: { coordinacion: "Coordination", investigacion: "Research team", estudiante: "Students", externo: "Collaborators", alumni: "Former members" },
+    kinds: { noticia: "News", blog: "Blog", actividad: "Activity", formacion: "Course" } as Record<string, string>,
+    untranslated: "This page has not been translated yet: it is shown in Spanish.",
+    leads: {
+      investigacion: "The line's projects and what has been published from them.",
+      recursos: "Materials and tools from the line for classrooms, families and research.",
+      novedades: "News and activities of the line.",
+      equipo: "Who is part of the line and who we collaborate with.",
+    } as Record<string, string>,
+  },
+}[lang];
+
+const tr = (v?: { es: string; en?: string }) => (v ? (lang === "en" && v.en ? v.en : v.es) : "");
+const hay = (k: DlRouteKey) => secciones.includes(k);
+const hrefPagina = (p: Pagina) => rutaPaginaDl(p.seccion, p.slug)[lang];
+const enSeccion = (k: DlRouteKey) => paginas.filter((p) => seccionDl[p.seccion] === k);
+const principal = (k: DlRouteKey) => enSeccion(k).find((p) => p.principal);
+const cuerpoDe = (p: Pagina) => (lang === "en" && p.cuerpoEn?.length ? { bloques: p.cuerpoEn, traducida: true } : { bloques: p.cuerpo, traducida: lang === "es" });
+const vinculos = paginas.map((p) => ({ titulo: p.titulo.es, href: rutaPaginaDl(p.seccion, p.slug).es.replace(/^.*?(?=\/desarrollo-lenguaje\/)/, ""), imagen: p.imagen }));
+const resumenDe = (p: Pagina) => tr(p.resumen) || textoPlano(p.cuerpo, 180);
+const tituloEntrada = (e: EntradaIndi) => (lang === "en" && e.tituloEn) || e.titulo;
+const fuera = (u: string) => u.startsWith("http");
+
+const pagina = vista.tipo === "pagina" ? paginas.find((p) => p.slug === vista.slug)! : undefined;
+const entrada = vista.tipo === "entrada" ? entradas.find((e) => e.slug === vista.slug)! : undefined;
+const sobre = principal("sobre");
+const recursosPagina = principal("recursos");
+
+const title = vista.tipo === "inicio" ? undefined : pagina ? tr(pagina.titulo) : entrada ? tituloEntrada(entrada) : dlTitles[route][lang];
+const description =
+  vista.tipo === "inicio" ? tr(linea.sitioBajada) || tr(linea.resumen)
+  : pagina ? resumenDe(pagina)
+  : entrada ? entrada.resumen || textoPlano(entrada.cuerpo)
+  : c.leads[vista.tipo] || tr(linea.resumen);
+
+const activos = equipo.filter((p) => p.categoria === "coordinacion" || p.categoria === "investigacion");
+const noticias = entradas.filter((e) => e.tipo !== "blog");
+const blog = entradas.filter((e) => e.tipo === "blog");
+const anios = [...new Set(publicaciones.map((p) => p.anio))].sort((a, b) => b - a);
+const numeros = [
+  { n: proyectos.length, label: c.nProjects },
+  { n: activos.length, label: c.nPeople },
+  { n: publicaciones.length, label: c.nPubs },
+].filter((x) => x.n > 0);
+const enlaceProyecto = (p: ProyectoIndi) => p.enlaces?.find((e) => e.url);
+
+const volver = pagina ? (route === "paginas" ? { href: dlRoutes.inicio[lang], label: dlTitles.inicio[lang] } : { href: dlRoutes[route][lang], label: dlTitles[route][lang] }) : undefined;
+const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug && !p.principal).slice(0, 6) : [];
+---
+<Base lang={lang} group={GRUPO_DL} route={route} paths={paths} title={title} description={description} image={entrada?.portada}>
+
+  {vista.tipo === "inicio" && (
+    <div slot="panel" class="grid items-center gap-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:grid-cols-[1.3fr_1fr]">
+      <div>
+        <p class="eyebrow">{linea.sitioNombre ? `${linea.sitioNombre} · ` : ""}{c.eyebrow}</p>
+        <h1 class="panel-in mt-3 max-w-3xl text-display">{tr(linea.sitioTitulo) || g[lang]}</h1>
+        {(linea.sitioBajada || linea.resumen) && <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={(linea.sitioBajada ?? linea.resumen)!} lang={lang} /></p>}
+        <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
+          {hay("investigacion") && <a href={dlRoutes.investigacion[lang]} class="btn-primary btn-arrow">{c.research}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>}
+          {hay("equipo") && <a href={dlRoutes.equipo[lang]} class="btn-link">{c.seeTeam} →</a>}
+        </div>
+      </div>
+      {linea.imagen && (
+        <div class="panel-in photo-fade hidden overflow-hidden rounded-card lg:block" style="--d:200ms; aspect-ratio:4 / 3">
+          <img src={imagenUrl(linea.imagen, 900, 675)} alt="" class="h-full w-full object-cover" />
+        </div>
+      )}
+    </div>
+  )}
+
+  {/* ───────── Portada ───────── */}
+  {vista.tipo === "inicio" && (
+    <>
+      {(linea.descripcion?.length || numeros.length > 0) && (
+        <section aria-labelledby="la-linea" class="mx-auto mt-section grid max-w-page gap-12 px-gutter lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+          <div>
+            <p id="la-linea" class="eyebrow">{c.about}</p>
+            {linea.descripcion?.map((p, i) => (
+              <p data-reveal style={`--d:${i * 90}ms`} class:list={[i === 0 ? "mt-4 font-display text-h3 font-normal" : "mt-4 text-ink-soft"]}><T value={p} lang={lang} /></p>
+            ))}
+            {sobre && <a href={dlRoutes.sobre[lang]} class="btn-link mt-6 inline-block">{c.more} →</a>}
+          </div>
+          {numeros.length > 0 && (
+            <dl aria-label={c.numbers} class="grid grid-cols-3 gap-4 lg:grid-cols-1">
+              {numeros.map((x, i) => (
+                <div data-reveal style={`--d:${i * 90}ms`} class="flex flex-col gap-1 rounded-card border border-line bg-card p-5 lg:flex-row lg:items-baseline lg:gap-4">
+                  <dd class="font-tabular text-4xl text-group">{x.n}</dd>
+                  <dt class="text-sm text-ink-soft">{x.label}</dt>
+                </div>
+              ))}
+            </dl>
+          )}
+        </section>
+      )}
+
+      {proyectos.length > 0 && (
+        <>
+          <SectionDivider />
+          <section aria-labelledby="proyectos" class="mx-auto max-w-page px-gutter">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p class="eyebrow">{c.projects}</p>
+                <h2 id="proyectos" class="mt-2 text-h1">{c.projectsTitle}</h2>
+              </div>
+              <a href={dlRoutes.investigacion[lang]} class="btn-link">{c.allProjects} →</a>
+            </div>
+            <ul class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {proyectos.map((p, i) => (
+                <li data-reveal style={`--d:${(i % 3) * 90}ms`}>
+                  <article class="flex h-full flex-col rounded-card border border-line bg-card p-6">
+                    <div class="flex items-start justify-between gap-4">
+                      {p.sigla ? <p class="font-tabular text-sm font-medium tracking-wide text-group uppercase">{p.sigla}</p> : <span />}
+                      {p.logo && <img src={imagenUrl(p.logo, 200)} alt="" loading="lazy" class="h-10 w-auto shrink-0" />}
+                    </div>
+                    <h3 class="mt-3 text-h3"><T value={p.titulo} lang={lang} /></h3>
+                    {p.resumen && <p class="mt-2 line-clamp-4 text-sm text-ink-soft"><T value={p.resumen} lang={lang} /></p>}
+                    <p class="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5 text-sm">
+                      <a href={`${dlRoutes.investigacion[lang]}#proyectos`} class="btn-link">{c.more} →</a>
+                      {enlaceProyecto(p) && <a href={rutaInterna(enlaceProyecto(p)!.url, lang)} class="btn-link">{enlaceProyecto(p)!.texto} {fuera(enlaceProyecto(p)!.url) ? "↗" : "→"}</a>}
+                    </p>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {activos.length > 0 && (
+        <>
+          <SectionDivider />
+          <section aria-labelledby="equipo" class="mx-auto max-w-page px-gutter">
+            <div class="grid gap-x-12 gap-y-4 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-end">
+              <div>
+                <p class="eyebrow">{c.team}</p>
+                <h2 id="equipo" class="mt-2 text-h1">{c.teamTitle}</h2>
+              </div>
+              <p class="text-ink-soft">{c.teamLead}</p>
+            </div>
+            <div class="mt-10">
+              <PersonCarousel personas={activos} lang={lang} label={c.team}>
+                <a slot="title" href={dlRoutes.equipo[lang]} class="btn-link">{c.allTeam} →</a>
+              </PersonCarousel>
+            </div>
+          </section>
+        </>
+      )}
+
+      {noticias.length > 0 && (
+        <>
+          <SectionDivider />
+          <section aria-labelledby="novedades" class="mx-auto max-w-page px-gutter">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p class="eyebrow">{c.news}</p>
+                <h2 id="novedades" class="mt-2 text-h1">{c.newsTitle}</h2>
+              </div>
+              <a href={dlRoutes.novedades[lang]} class="btn-link">{c.allNews} →</a>
+            </div>
+            <ul class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+              {noticias.slice(0, 3).map((n) => (
+                <li>
+                  <a href={rutaEntradaDl(n.slug)[lang]} class="group flex h-full flex-col">
+                    {n.portada ? <img src={imagenUrl(n.portada, 720, 450)} alt="" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" /> : <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />}
+                    <time datetime={n.fecha} class="mt-4 font-tabular text-sm text-ink-soft">{formatFecha(n.fecha, lang)}</time>
+                    <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{tituloEntrada(n)}</h3>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+
+      {instituciones.length > 0 && (
+        <>
+          <SectionDivider />
+          <section aria-labelledby="apoyo" class="mx-auto max-w-page px-gutter">
+            <p id="apoyo" class="eyebrow">{c.support}</p>
+            <ul class="mt-6 flex flex-wrap items-center gap-x-10 gap-y-8">
+              {instituciones.map((x) => (
+                <li>
+                  <a href={x.url} title={x.nombre} class="block opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0">
+                    {x.logo ? <img src={imagenUrl(x.logo, 320)} alt={x.nombre} loading="lazy" class="h-12 w-auto max-w-[10rem] object-contain" /> : <span class="font-display">{x.nombre}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+    </>
+  )}
+
+  {/* ───────── La línea (páginas "Sobre" de Sanity) ───────── */}
+  {vista.tipo === "sobre" && (
+    <>
+      <PageIntro title={sobre ? tr(sobre.titulo) : dlTitles.sobre[lang]} />
+      {sobre && !cuerpoDe(sobre).traducida && <Notice lang="en">{c.untranslated}</Notice>}
+      <div class="mx-auto mt-12 max-w-page px-gutter">
+        {sobre ? (
+          <CuerpoSecciones bloques={cuerpoDe(sobre).bloques} lang={lang} textLang={cuerpoDe(sobre).traducida ? undefined : "es"} vinculos={vinculos} />
+        ) : (
+          linea.descripcion?.map((p) => <p class="mt-4 max-w-prose text-ink-soft"><T value={p} lang={lang} /></p>)
+        )}
+        {enSeccion("sobre").filter((p) => !p.principal).length > 0 && (
+          <ul class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {enSeccion("sobre").filter((p) => !p.principal).map((p) => (
+              <li>
+                <a href={hrefPagina(p)} class="group flex h-full flex-col rounded-card border border-line bg-card p-6 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group">
+                  <h2 class="text-h3"><T value={p.titulo} lang={lang} /></h2>
+                  <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{resumenDe(p)}</p>
+                  <span class="mt-auto pt-4 text-sm font-medium text-group">{c.more} →</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  )}
+
+  {/* ───────── Investigación: proyectos | publicaciones ───────── */}
+  {vista.tipo === "investigacion" && (
+    <>
+      <PageIntro title={dlTitles.investigacion[lang]} lead={c.leads.investigacion} />
+      <div class="mx-auto mt-10 max-w-page px-gutter">
+        <Pestanas label={dlTitles.investigacion[lang]} tabs={[
+          { id: "proyectos", label: c.tabs.proyectos, count: proyectos.length },
+          ...(publicaciones.length ? [{ id: "publicaciones", label: c.tabs.publicaciones, count: publicaciones.length }] : []),
+        ]}>
+          <section id="proyectos" data-panel>
+            <h2 class="tab-panel__title text-h2">{c.tabs.proyectos}</h2>
+            <ol class="space-y-10">
+              {proyectos.map((p, i) => (
+                <li class:list={["grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]", i > 0 && "border-t border-line pt-10"]}>
+                  <div class="max-w-prose">
+                    {p.sigla && <p class="font-tabular text-sm font-medium tracking-wide text-group uppercase">{p.sigla}</p>}
+                    <h3 class="mt-1 text-h2"><T value={p.titulo} lang={lang} /></h3>
+                    {p.resumen && <p class="mt-3 text-ink-soft"><T value={p.resumen} lang={lang} /></p>}
+                    {(p.responsables?.length || p.financiador || p.periodo) && (
+                      <dl class="mt-4 grid gap-x-5 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
+                        {p.responsables?.length ? <><dt class="font-semibold">{c.responsible}</dt><dd class="text-ink-soft">{p.responsables.join(", ")}</dd></> : null}
+                        {p.financiador && <><dt class="font-semibold">{c.funding}</dt><dd class="text-ink-soft" lang="es">{p.financiador}</dd></>}
+                        {p.periodo && <><dt class="font-semibold">{c.period}</dt><dd class="font-tabular text-ink-soft"><T value={p.periodo} lang={lang} /></dd></>}
+                      </dl>
+                    )}
+                    {p.descripcion && p.descripcion.length > 0 && (
+                      <details class="group/d mt-4">
+                        <summary class="cursor-pointer list-none font-semibold text-group [&::-webkit-details-marker]:hidden">
+                          <span aria-hidden="true" class="mr-1 inline-block transition-transform group-open/d:rotate-90">▸</span>{c.projectMore}
+                        </summary>
+                        <div class="mt-3 space-y-3 text-ink-soft">{p.descripcion.map((x) => <p><T value={x} lang={lang} /></p>)}</div>
+                      </details>
+                    )}
+                  </div>
+                  <aside class="flex flex-col gap-4">
+                    {p.imagen ? <img src={imagenUrl(p.imagen, 560, 380)} alt="" loading="lazy" class="aspect-[3/2] w-full rounded-card object-cover" />
+                      : p.logo ? <span class="grid aspect-[3/2] place-items-center rounded-card bg-paper-deep p-6"><img src={imagenUrl(p.logo, 400)} alt="" loading="lazy" class="max-h-20 w-auto" /></span>
+                      : <span aria-hidden="true" class="grid aspect-[3/2] place-items-center rounded-card bg-group-soft font-display text-3xl text-group">{p.sigla ?? String(i + 1).padStart(2, "0")}</span>}
+                    {p.enlaces?.map((e) => <a href={rutaInterna(e.url, lang)} class="btn-primary self-start">{e.texto} {fuera(e.url) ? "↗" : "→"}</a>)}
+                  </aside>
+                </li>
+              ))}
+            </ol>
+            {enSeccion("investigacion").length > 0 && (
+              <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {enSeccion("investigacion").map((p) => (
+                  <li><a href={hrefPagina(p)} class="flex h-full flex-col rounded-card bg-group-soft p-6 hover:text-group"><h3 class="text-h3"><T value={p.titulo} lang={lang} /></h3><p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{resumenDe(p)}</p></a></li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {publicaciones.length > 0 && (
+            <section id="publicaciones" data-panel>
+              <h2 class="tab-panel__title text-h2">{c.tabs.publicaciones}</h2>
+              {anios.map((y, i) => (
+                <section aria-labelledby={`anio-${y}`} class:list={["grid gap-x-10 gap-y-4 pb-10 md:grid-cols-[7rem_1fr]", i > 0 && "border-t border-line pt-8"]}>
+                  <h3 id={`anio-${y}`} class="font-tabular text-3xl text-group md:sticky md:top-24 md:self-start">{y}</h3>
+                  <ul class="space-y-7">
+                    {publicaciones.filter((p) => p.anio === y).map((p) => {
+                      const href = p.doi ? `https://doi.org/${p.doi}` : p.enlace;
+                      return (
+                        <li class="max-w-prose">
+                          <p class="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide text-ink-soft uppercase">
+                            <span>{c.pubTypes[p.tipo] ?? p.tipo}</span>
+                            {p.enPrensa && <span class="rounded-full bg-group-soft px-2 py-0.5 text-group normal-case">{c.inPress}</span>}
+                          </p>
+                          {p.cita ? <p class="mt-1 leading-snug">{p.cita}</p> : <p class="mt-1 leading-snug"><span class="font-display text-lg">{p.titulo}</span>. {p.autores}.{p.medio && <> <em>{p.medio}</em>.</>}</p>}
+                          {href && <a href={rutaInterna(href, lang)} class="mt-1 inline-block break-all font-tabular text-sm text-group hover:underline">{p.doi ? `doi.org/${p.doi}` : href.includes("cdn.sanity.io") ? `${c.download} ↓` : href.replace(/^https?:\/\//, "")}</a>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </section>
+          )}
+        </Pestanas>
+      </div>
+    </>
+  )}
+
+  {/* ───────── Recursos ───────── */}
+  {vista.tipo === "recursos" && (
+    <>
+      <PageIntro title={dlTitles.recursos[lang]} lead={c.leads.recursos} />
+      <div class="mx-auto mt-12 max-w-page px-gutter">
+        {recursosPagina && <CuerpoSecciones bloques={cuerpoDe(recursosPagina).bloques} lang={lang} textLang={cuerpoDe(recursosPagina).traducida ? undefined : "es"} vinculos={vinculos} />}
+        {recursos.length > 0 && (
+          <ul class:list={["grid gap-6 sm:grid-cols-2 lg:grid-cols-3", recursosPagina && "mt-14"]}>
+            {recursos.map((r) => {
+              const Tag = r.enlace ? "a" : "div";
+              return (
+                <li>
+                  <Tag href={r.enlace ? rutaInterna(r.enlace, lang) : undefined} class:list={["flex h-full flex-col rounded-card border border-line bg-card p-6", r.enlace && "group transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group"]}>
+                    <p class="font-tabular text-sm tracking-wide text-group uppercase">{r.tipo ?? c.resource}</p>
+                    <h2 class="mt-2 text-h3"><T value={r.titulo} lang={lang} /></h2>
+                    {r.descripcion && <p class="mt-2 text-sm text-ink-soft"><T value={r.descripcion} lang={lang} /></p>}
+                    {r.publico && r.publico.length > 0 && (
+                      <ul class="mt-4 flex flex-wrap gap-2">{r.publico.map((x) => <li class="rounded-full bg-group-soft px-3 py-0.5 text-sm">{c.publico[x] ?? x}</li>)}</ul>
+                    )}
+                    {r.enlace && <span class="mt-auto pt-4 text-sm font-medium text-group">{c.open} {fuera(r.enlace) ? "↗" : "→"}</span>}
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {enSeccion("recursos").filter((p) => !p.principal).length > 0 && (
+          <ul class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {enSeccion("recursos").filter((p) => !p.principal).map((p) => (
+              <li><a href={hrefPagina(p)} class="group flex h-full flex-col rounded-card bg-group-soft p-6"><h2 class="text-h3 group-hover:text-group"><T value={p.titulo} lang={lang} /></h2><p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{resumenDe(p)}</p><span class="mt-auto pt-4 text-sm font-medium text-group">{c.more} →</span></a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  )}
+
+  {/* ───────── Novedades ───────── */}
+  {vista.tipo === "novedades" && (
+    <>
+      <PageIntro title={dlTitles.novedades[lang]} lead={c.leads.novedades} />
+      <div class="mx-auto mt-10 max-w-page px-gutter">
+        <Pestanas label={dlTitles.novedades[lang]} tabs={[
+          ...(noticias.length ? [{ id: "noticias", label: c.tabs.noticias, count: noticias.length }] : []),
+          ...(blog.length ? [{ id: "blog", label: c.tabs.blog, count: blog.length }] : []),
+        ]}>
+          {[{ id: "noticias", titulo: c.tabs.noticias, lista: noticias }, { id: "blog", titulo: c.tabs.blog, lista: blog }].filter((x) => x.lista.length).map((x) => (
+            <section id={x.id} data-panel>
+              <h2 class="tab-panel__title text-h2">{x.titulo}</h2>
+              <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {x.lista.map((n) => (
+                  <li>
+                    <a href={rutaEntradaDl(n.slug)[lang]} class="group flex h-full flex-col">
+                      {n.portada ? <img src={imagenUrl(n.portada, 720, 450)} alt="" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" /> : <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />}
+                      <time datetime={n.fecha} class="mt-4 font-tabular text-sm text-ink-soft">{formatFecha(n.fecha, lang)}</time>
+                      <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{tituloEntrada(n)}</h3>
+                      {(n.resumen || n.cuerpo.length > 0) && <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{n.resumen || textoPlano(n.cuerpo, 180)}</p>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </Pestanas>
+      </div>
+    </>
+  )}
+
+  {/* ───────── Equipo ───────── */}
+  {vista.tipo === "equipo" && (
+    <>
+      <PageIntro title={dlTitles.equipo[lang]} lead={c.leads.equipo} />
+      <div class="mx-auto mt-12 max-w-page px-gutter">
+        <p class="max-w-prose text-ink-soft">{c.teamLead}</p>
+        <div class="mt-10"><EquipoSecciones equipo={equipo} lang={lang} /></div>
+        {instituciones.length > 0 && (
+          <section id="instituciones" aria-labelledby="inst" class="mt-section scroll-mt-28">
+            <h2 id="inst" class="text-h2">{c.institutions}</h2>
+            <ul class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              {instituciones.map((x) => (
+                <li>
+                  <a href={x.url} class="flex h-full flex-col items-center justify-center gap-3 rounded-card border border-line bg-card p-5 text-center transition-colors hover:border-group">
+                    {x.logo && <img src={imagenUrl(x.logo, 320)} alt="" loading="lazy" class="h-14 w-auto max-w-full object-contain" />}
+                    <span class="text-sm">{x.nombre}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </>
+  )}
+
+  {/* ───────── Página suelta ───────── */}
+  {pagina && (
+    <>
+      <PageIntro title={tr(pagina.titulo)}>
+        <p class="panel-in mt-4 text-sm"><a href={volver!.href} class="btn-link">← {c.back} {volver!.label}</a></p>
+      </PageIntro>
+      {!cuerpoDe(pagina).traducida && <Notice lang="en">{c.untranslated}</Notice>}
+      <div class="mx-auto mt-12 max-w-page px-gutter">
+        <CuerpoSecciones bloques={cuerpoDe(pagina).bloques} lang={lang} textLang={cuerpoDe(pagina).traducida ? undefined : "es"} vinculos={vinculos.filter((v) => !v.href.endsWith(`/${pagina.slug}/`))} />
+      </div>
+      {hermanas.length > 0 && (
+        <>
+          <SectionDivider />
+          <section aria-labelledby="seguir" class="mx-auto max-w-page px-gutter">
+            <h2 id="seguir" class="eyebrow">{c.keepReading}</h2>
+            <ul class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {hermanas.map((p) => (
+                <li>
+                  <a href={hrefPagina(p)} class="group flex h-full flex-col rounded-card border border-line bg-card p-6 transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group">
+                    <h3 class="text-h3"><T value={p.titulo} lang={lang} /></h3>
+                    <p class="mt-2 line-clamp-2 text-sm text-ink-soft" lang="es">{resumenDe(p)}</p>
+                    <span class="mt-auto pt-4 text-sm font-medium text-group">{c.more} →</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </>
+      )}
+    </>
+  )}
+
+  {/* ───────── Novedad ───────── */}
+  {entrada && (
+    <article>
+      <PageIntro title={tituloEntrada(entrada)}>
+        <p class="panel-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
+          <span class="rounded-full bg-group-soft px-2 py-0.5 text-xs font-medium text-group">{c.kinds[entrada.tipo]}</span>
+          <time datetime={entrada.fecha} class="font-tabular">{formatFecha(entrada.fecha, lang)}</time>
+          <a href={dlRoutes.novedades[lang]} class="btn-link">← {c.back} {dlTitles.novedades[lang]}</a>
+        </p>
+      </PageIntro>
+      {lang === "en" && <Notice lang="en">{c.untranslated}</Notice>}
+      <div class="mx-auto mt-12 grid max-w-page gap-12 px-gutter lg:grid-cols-[minmax(0,1fr)_19rem]">
+        <Cuerpo bloques={entrada.cuerpo} lang={lang} textLang={lang === "en" ? "es" : undefined} />
+        <aside aria-labelledby="mas-novedades" class="lg:sticky lg:top-28 lg:self-start">
+          <h2 id="mas-novedades" class="eyebrow">{c.moreNews}</h2>
+          <ul class="mt-4 space-y-5">
+            {entradas.filter((e) => e.slug !== entrada.slug).slice(0, 4).map((e) => (
+              <li>
+                <a href={rutaEntradaDl(e.slug)[lang]} class="group grid grid-cols-[5rem_1fr] items-start gap-3">
+                  {e.portada ? <img src={imagenUrl(e.portada, 200, 200)} alt="" loading="lazy" class="aspect-square w-full rounded-lg object-cover" /> : <span class="aspect-square w-full rounded-lg bg-group-soft" />}
+                  <span>
+                    <time datetime={e.fecha} class="block font-tabular text-xs text-ink-soft">{formatFecha(e.fecha, lang)}</time>
+                    <span class="mt-1 line-clamp-3 text-sm leading-snug group-hover:text-group" lang="es">{tituloEntrada(e)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </article>
+  )}
+</Base>

@@ -5,21 +5,23 @@
  * arriba y abajo.
  * Va fuera del panel para que `sticky` funcione en toda la página.
  * Sirve para el centro (`group="cicea"`, con sus secciones: Nosotros, Investigación…) y para cada grupo.
- * Las secciones solo aparecen donde ya existen (el centro, Cognición Numérica y Evaluación del desarrollo).
+ * Las secciones solo aparecen donde ya existen (el centro, Cognición Numérica, Evaluación del desarrollo y
+ * Desarrollo del lenguaje).
  */
 import DotMark from "@cicea/ui/DotMark.astro";
 import CiceaMark from "@cicea/ui/CiceaMark.astro";
 import { groupById, type GroupId } from "@cicea/design-tokens/groups";
 import {
-  ciceaNav, ciceaRoutes, ciceaTitles, edNav, edRoutes, edTitles, nav, otherLang, pageTitle, routes, useT, withBase,
-  type CiceaRouteKey, type EdRouteKey, type Lang, type RouteKey,
+  ciceaNav, ciceaRoutes, ciceaTitles, dlRoutes, dlTitles, edNav, edRoutes, edTitles, nav, otherLang, pageTitle, routes, useT, withBase,
+  type CiceaRouteKey, type DlRouteKey, type EdRouteKey, type Lang, type RouteKey,
 } from "~/i18n/ui";
+import { dlNav } from "~/lib/lenguaje-rutas";
 
 interface Props {
   lang: Lang;
   group: GroupId | "cicea";
   paths: { es: string; en: string };
-  route?: RouteKey | CiceaRouteKey | EdRouteKey;
+  route?: RouteKey | CiceaRouteKey | EdRouteKey | DlRouteKey;
   /** Hero colapsado: la barra va pegada al header, sin línea divisoria arriba */
   collapsed?: boolean;
   /** Hay header de CICEA encima (la barra colapsada puede redondearse arriba) */
@@ -40,7 +42,9 @@ const sections: { key: string; href: string; label: string }[] = isCicea
     ? nav.map((k) => ({ key: k, href: routes[k][lang], label: pageTitle(k, lang) }))
     : group === "evaluacion-desarrollo"
       ? edNav.map((k) => ({ key: k, href: edRoutes[k][lang], label: edTitles[k][lang] }))
-      : [];
+      : group === "desarrollo-lenguaje"
+        ? (await dlNav()).map((k) => ({ key: k, href: dlRoutes[k][lang], label: dlTitles[k][lang] }))
+        : [];
 const navLabel = isCicea
   ? lang === "es" ? "Secciones de CICEA" : "CICEA sections"
   : group === "cognicion-numerica"
@@ -49,7 +53,7 @@ const navLabel = isCicea
 ---
 <div data-group-bar class:list={["group-bar on-group sticky top-0 z-30", collapsed && "is-collapsed", withHeader && "with-header", onTop && "is-top"]} style="view-transition-name: group-bar">
   <div class:list={["group-bar__row mx-auto flex max-w-page items-center gap-x-3 px-4 sm:gap-x-6 sm:px-6 md:px-10", !collapsed && !onTop && "border-t border-line"]}>
-    <a href={homeHref} aria-current={route === "inicio" ? "page" : undefined} class="group flex shrink-0 items-center gap-2 sm:gap-2.5">
+    <a href={homeHref} aria-current={route === "inicio" ? "page" : undefined} class="group flex min-w-0 items-center gap-2 sm:shrink-0 sm:gap-2.5">
       {isCicea ? (
         <CiceaMark tone="mono" size={24} class="transition-transform duration-500 ease-out-soft group-hover:rotate-12" />
       ) : (
@@ -66,7 +70,7 @@ const navLabel = isCicea
               <a
                 href={s.href}
                 aria-current={route === s.key ? "page" : undefined}
-                class="block rounded-full px-3 py-1.5 font-medium text-ink-soft transition-colors hover:bg-group-soft hover:text-ink aria-[current=page]:bg-group-soft aria-[current=page]:text-ink"
+                class="block rounded-full px-2 py-1.5 font-medium whitespace-nowrap text-ink-soft xl:px-3 transition-colors hover:bg-group-soft hover:text-ink aria-[current=page]:bg-group-soft aria-[current=page]:text-ink"
               >{s.label}</a>
             </li>
           ))}
@@ -79,11 +83,11 @@ const navLabel = isCicea
       hreflang={alt}
       lang={alt}
       aria-label={t("lang.switchLabel")}
-      class:list={["ml-auto rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-group-soft", sections.length > 0 && "lg:ml-0"]}
+      class:list={["ml-auto shrink-0 rounded-full border border-line px-3 py-1 text-sm font-medium hover:bg-group-soft", sections.length > 0 && "lg:ml-0"]}
     ><span class="sm:hidden">{alt.toUpperCase()}</span><span class="max-sm:hidden">{t("lang.switch")}</span></a>
 
     {sections.length > 0 && (
-      <details class="lg:hidden">
+      <details class="shrink-0 lg:hidden">
         <summary class="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-sm font-medium sm:gap-2 sm:px-3 [&::-webkit-details-marker]:hidden">
           {t("nav.menu")}
           <span aria-hidden="true" class="text-xs">▾</span>

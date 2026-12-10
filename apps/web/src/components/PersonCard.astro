@@ -17,8 +17,12 @@ interface Props {
   lang: Lang;
   /** Mostrar el cargo en el CICEA (p. ej. "Co-Director del Centro…"), para la portada */
   conCargo?: boolean;
+  /** Marca de la categoría (Coordinación, Estudiante…), arriba a la izquierda del frente */
+  etiqueta?: string;
+  /** Versión más chica (colaboradores externos, alumni): letra y márgenes menores */
+  chica?: boolean;
 }
-const { persona: p, lang, conCargo = false } = Astro.props;
+const { persona: p, lang, conCargo = false, etiqueta, chica = false } = Astro.props;
 const iniciales = p.nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 const tieneDorso = Boolean(p.descripcion || p.cvuy || p.distinciones?.length || (conCargo && p.cargo));
 const Tag = p.cvuy ? "a" : "div";
@@ -39,23 +43,24 @@ const c = {
     {/* Frente */}
     <div class="person-card__face absolute inset-0 overflow-hidden rounded-card bg-group-soft">
       {p.foto ? (
-        <img src={imagenUrl(p.foto, 600)} alt="" loading="lazy" class="h-full w-full object-cover object-[50%_25%]" />
+        <img src={imagenUrl(p.foto, 400)} alt="" loading="lazy" class="h-full w-full object-cover object-[50%_25%]" />
       ) : (
-        <span aria-hidden="true" class="grid h-full w-full place-items-center pb-16 font-display text-[3rem] text-group">{iniciales}</span>
+        <span aria-hidden="true" class="grid h-full w-full place-items-center pb-16 font-display text-[2.25rem] text-group">{iniciales}</span>
       )}
-      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgb(31_26_23/0.85)] via-[rgb(31_26_23/0.55)] to-transparent px-4 pt-14 pb-4 text-white">
-        <p class="font-display text-lg leading-tight">{p.nombre}</p>
-        {p.formacion && <p lang="es" class="mt-1 text-sm leading-snug text-white/80">{p.formacion}</p>}
+      {etiqueta && <span class="absolute top-2 left-2 rounded-full bg-paper/90 px-2 py-0.5 text-[0.6875rem] font-semibold text-group shadow-sm backdrop-blur-sm">{etiqueta}</span>}
+      <div class:list={["absolute inset-x-0 bottom-0 bg-gradient-to-t from-[rgb(31_26_23/0.85)] via-[rgb(31_26_23/0.55)] to-transparent text-white", chica ? "px-2.5 pt-8 pb-2.5" : "px-3 pt-10 pb-3"]}>
+        <p class:list={["font-display leading-tight", chica ? "text-sm" : "text-base"]}>{p.nombre}</p>
+        {p.formacion && <p lang="es" class:list={["mt-0.5 leading-snug text-white/80", chica ? "text-[0.6875rem]" : "text-xs"]}>{p.formacion}</p>}
       </div>
     </div>
 
     {/* Dorso */}
     {tieneDorso && (
-      <div class="person-card__face person-card__back on-dark absolute inset-0 flex flex-col overflow-hidden rounded-card p-4">
-        <p class="font-display text-lg leading-tight">{p.nombre}</p>
+      <div class:list={["person-card__face person-card__back on-dark absolute inset-0 flex flex-col overflow-hidden rounded-card", chica ? "p-2.5" : "p-3"]}>
+        <p class:list={["font-display leading-tight", chica ? "text-sm" : "text-base"]}>{p.nombre}</p>
         {conCargo && p.cargo && <p class="mt-1.5 text-xs leading-snug font-medium text-group"><T value={p.cargo} lang={lang} /></p>}
         {p.descripcion && (
-          <p class="person-card__text mt-2.5 min-h-0 flex-1 overflow-y-auto pr-1 text-sm leading-relaxed text-ink-soft"><T value={p.descripcion} lang={lang} /></p>
+          <p class="person-card__text mt-2 min-h-0 flex-1 overflow-y-auto pr-1 text-xs leading-relaxed text-ink-soft"><T value={p.descripcion} lang={lang} /></p>
         )}
         {p.distinciones && p.distinciones.length > 0 && (
           <ul class:list={["space-y-1 text-xs", p.descripcion ? "mt-3" : "mt-3 flex-1"]}>

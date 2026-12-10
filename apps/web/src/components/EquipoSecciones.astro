@@ -1,0 +1,43 @@
+---
+/**
+ * Página de equipo de una línea, con el mismo armado en todas:
+ *   Equipo de investigación  coordinación (con su marca) e investigadores, en filas de cinco
+ *   Estudiantes, Colaboradores externos, Alumni  cada grupo en su fila, con tarjetas más chicas y su marca
+ * Los grupos vacíos no se muestran. El orden dentro de cada grupo es el de Sanity.
+ */
+import PersonGrid from "~/components/PersonGrid.astro";
+import type { Integrante } from "~/datos/cicea";
+import type { Lang } from "~/i18n/ui";
+import { etiquetaCategoria } from "~/lib/categorias";
+
+interface Props {
+  equipo: (Integrante & { categoria?: string })[];
+  lang: Lang;
+  /** Títulos propios de una línea (p. ej. "Alumni" en Cognición Numérica) */
+  titulos?: Partial<Record<"investigacion" | "estudiante" | "externo" | "alumni", string>>;
+}
+const { equipo, lang, titulos = {} } = Astro.props;
+const t = {
+  es: { investigacion: "Equipo de investigación", estudiante: "Estudiantes", externo: "Colaboradores externos", alumni: "Integrantes anteriores" },
+  en: { investigacion: "Research team", estudiante: "Students", externo: "External collaborators", alumni: "Former members" },
+}[lang];
+const titulo = (k: keyof typeof t) => titulos[k] ?? t[k];
+const de = (...cats: string[]) => equipo.filter((p) => cats.includes(p.categoria ?? ""));
+const marca = <P extends { categoria?: string }>(p: P) => ({ ...p, etiqueta: etiquetaCategoria(p.categoria, lang) });
+
+// Solo coordinación lleva marca dentro del equipo de investigación
+const investigacion = [...de("coordinacion").map(marca), ...de("investigacion")];
+const filas = (["estudiante", "externo", "alumni"] as const).map((k) => ({ k, gente: de(k).map(marca) })).filter((f) => f.gente.length > 0);
+---
+{investigacion.length > 0 && (
+  <section aria-labelledby="equipo-investigacion">
+    <h2 id="equipo-investigacion" class="text-h3">{titulo("investigacion")}</h2>
+    <div class="mt-5"><PersonGrid personas={investigacion} lang={lang} label={titulo("investigacion")} columnas={5} /></div>
+  </section>
+)}
+{filas.map(({ k, gente }) => (
+  <section aria-labelledby={`equipo-${k}`} class="mt-14">
+    <h2 id={`equipo-${k}`} class="text-h3">{titulo(k)}</h2>
+    <div class="mt-5"><PersonGrid personas={gente} lang={lang} label={titulo(k)} tamano="chica" columnas={8} /></div>
+  </section>
+))}

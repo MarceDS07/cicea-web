@@ -27,9 +27,9 @@ const c = { es: { prev: "Anteriores", next: "Siguientes" }, en: { prev: "Previou
       <button type="button" data-next aria-label={c.next} class="carousel-btn">→</button>
     </div>
   </div>
-  <ul data-track aria-label={label} class="person-carousel__track -mx-1 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pt-1 pb-3 sm:gap-5">
+  <ul data-track aria-label={label} class="person-carousel__track -mx-1 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pt-1 pb-3 sm:gap-4">
     {personas.map((p, i) => (
-      <li data-reveal data-group={p.grupo} style={`--d:${Math.min(i, 5) * 60}ms`} class="w-[12.5rem] shrink-0 snap-start sm:w-[14rem] lg:w-[15.5rem]">
+      <li data-reveal data-group={p.grupo} style={`--d:${Math.min(i, 5) * 60}ms`} class="w-[9.5rem] shrink-0 snap-start sm:w-[10.5rem] lg:w-[11.5rem]">
         <PersonCard persona={p} lang={lang} conCargo={conCargo} />
       </li>
     ))}

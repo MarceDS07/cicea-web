@@ -1,0 +1,9 @@
+---
+/** Sitio de Desarrollo del lenguaje: todas sus páginas, desde Sanity (ver ~/lib/lenguaje-rutas). */
+import Lenguaje from "~/views/Lenguaje.astro";
+import { rutasLenguaje } from "~/lib/lenguaje-rutas";
+
+export const getStaticPaths = () => rutasLenguaje("en");
+const { vista, paths, route } = Astro.props;
+---
+<Lenguaje lang="en" vista={vista} paths={paths} route={route} />

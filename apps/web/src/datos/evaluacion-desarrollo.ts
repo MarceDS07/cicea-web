@@ -4,7 +4,10 @@
  * instituciones) y en la ficha de la línea → pestaña "Sitio propio" (portada).
  *
  *   const d = await evaluacionDesarrollo();
+ *
+ * La misma consulta sirve para cualquier línea con sitio propio (Desarrollo del lenguaje): sitioLinea(g).
  */
+import type { GroupId } from "@cicea/design-tokens/groups";
 import { consultar, enCache } from "~/lib/sanity";
 import { PERSONA, type Integrante } from "~/datos/cicea";
 import type { L } from "~/content/comun";
@@ -55,6 +58,8 @@ export interface EntradaIndi {
 
 export interface ProyectoIndi {
   titulo: L;
+  sigla?: string;
+  logo?: string;
   resumen?: L;
   descripcion?: L[];
   responsables?: string[];
@@ -85,7 +90,7 @@ const CUERPO = (campo: string) => `${campo}[]{..., _type == "imagenConTexto" => 
 
 const QUERY = /* groq */ `{
   "linea": *[_type == "linea" && grupo == $g][0] {
-    resumen${L_}, sitioNombre, sitioTitulo${L_}, sitioBajada${L_}, sitioEmail, "imagen": ${IMG("imagen")},
+    resumen${L_}, "descripcion": descripcion[]${L_}, sitioNombre, sitioTitulo${L_}, sitioBajada${L_}, sitioEmail, "imagen": ${IMG("imagen")},
     "destacados": sitioDestacados[]{titulo${L_}, texto${L_}, "boton": boton{texto, url}}
   },
   "paginas": *[_type == "pagina" && grupo == $g] | order(orden asc) {
@@ -97,8 +102,8 @@ const QUERY = /* groq */ `{
     "cuerpo": ${CUERPO("cuerpo")}
   },
   "proyectos": *[_type == "proyecto" && grupo == $g] | order(orden asc) {
-    titulo${L_}, resumen${L_}, "descripcion": descripcion[]${L_}, responsables, financiador, periodo${L_},
-    "imagen": ${IMG("imagen")}, "enlaces": enlaces[]{texto, url}
+    titulo${L_}, sigla, resumen${L_}, "descripcion": descripcion[]${L_}, responsables, financiador, periodo${L_},
+    "imagen": ${IMG("imagen")}, "logo": ${IMG("logo")}, "enlaces": enlaces[]{texto, url}
   },
   "publicaciones": *[_type == "publicacion" && $g in grupos && tipo != "registro"] | order(anio desc, orden asc) {
     tipo, anio, cita, autores, titulo, medio, doi, enlace, enPrensa
@@ -108,12 +113,16 @@ const QUERY = /* groq */ `{
   },
   "instituciones": *[_type == "institucion" && grupo == $g] | order(orden asc) {
     nombre, url, "logo": ${IMG("logo")}
+  },
+  "recursos": *[_type == "recurso" && grupo == $g] | order(orden asc) {
+    titulo${L_}, tipo, publico, descripcion${L_}, enlace
   }
 }`;
 
 type Respuesta = {
   linea?: {
     resumen?: L;
+    descripcion?: L[];
     sitioNombre?: string;
     sitioTitulo?: L;
     sitioBajada?: L;
@@ -127,12 +136,21 @@ type Respuesta = {
   publicaciones: PublicacionIndi[];
   equipo: (Integrante & { p?: { categoria?: CategoriaIndi; orden?: number } })[];
   instituciones: { nombre: string; url?: string; logo?: string }[];
+  recursos: RecursoLinea[];
 };
+
+export interface RecursoLinea {
+  titulo: L;
+  tipo?: string;
+  publico?: string[];
+  descripcion?: L;
+  enlace?: string;
+}
 
 const ORDEN: CategoriaIndi[] = ["coordinacion", "investigacion", "estudiante", "externo", "alumni"];
 
-export const evaluacionDesarrollo = enCache(async () => {
-  const r = await consultar<Respuesta>(QUERY, { g: GRUPO });
+async function cargar(g: GroupId) {
+  const r = await consultar<Respuesta>(QUERY, { g });
   const equipo = r.equipo
     .map(({ p, ...persona }) => ({ ...persona, categoria: p?.categoria ?? "investigacion", orden: p?.orden ?? 999 }))
     .sort((a, b) => ORDEN.indexOf(a.categoria) - ORDEN.indexOf(b.categoria) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, "es"));
@@ -143,7 +161,15 @@ export const evaluacionDesarrollo = enCache(async () => {
     entradas: r.entradas.filter((e) => e.slug).map((e) => ({ ...e, cuerpo: e.cuerpo ?? [] })) as EntradaIndi[],
     equipo,
   };
-});
+}
+
+const cache = new Map<GroupId, () => ReturnType<typeof cargar>>();
+/** Todo el contenido de una línea con sitio propio (una consulta por línea y por build) */
+export function sitioLinea(g: GroupId) {
+  if (!cache.has(g)) cache.set(g, enCache(() => cargar(g)));
+  return cache.get(g)!();
+}
+export const evaluacionDesarrollo = () => sitioLinea(GRUPO);
 
 /** Primeras ~`largo` letras de un cuerpo, para resúmenes */
 export function textoPlano(bloques: Bloque[] = [], largo = 220) {

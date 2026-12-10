@@ -1,0 +1,62 @@
+---
+/**
+ * Fondo del hero de Evaluación del desarrollo: los cuadrados redondeados del logo del INDI como bloques
+ * apilados que suben hacia la derecha. Casi todos van en un tono apenas más claro que el fondo; unos pocos
+ * llevan los cuatro colores del logo. Es decorativo. En pantallas muy anchas sigue más allá del contenedor
+ * (que tiene ancho máximo) hasta el borde de la pantalla; lo que sobra lo recorta el panel del hero.
+ * Los de color quedan fuera del texto: en pantallas chicas solo se ven los de la fila de abajo.
+ */
+const PASO = 80;
+const LADO = 72;
+/** Alto de cada columna, en bloques, de derecha a izquierda */
+const ALTOS = [8, 7, 7, 6, 5, 6, 4, 4, 3, 3, 2, 3, 2, 1, 2, 1, 1, 0, 1];
+const NARANJA = "#ee701e", AMARILLO = "#f9ab1b", VERDE = "#8fc043", CELESTE = "#2aa9e1";
+/** Columnas que siguen a la derecha del contenedor, para pantallas más anchas que la página */
+const EXTRA = [8, 9, 8, 9, 9, 8, 9, 9, 8, 9, 9, 9];
+/** "columna-fila" (desde la derecha y desde abajo) → color del logo */
+const COLOR: Record<string, string> = {
+  "3-0": NARANJA, "2-0": AMARILLO, "1-0": VERDE, "0-0": CELESTE,
+  "0-3": NARANJA, "0-5": CELESTE, "1-6": AMARILLO,
+};
+const columnas = [...EXTRA.map((n, i) => ({ n, col: i - EXTRA.length })), ...ALTOS.map((n, col) => ({ n, col }))];
+const ancho = columnas.length * PASO;
+const alto = Math.max(...ALTOS, ...EXTRA) * PASO;
+const bloques = columnas.flatMap(({ n, col }) =>
+  Array.from({ length: n }, (_, fila) => ({
+    x: ancho - (col + EXTRA.length + 1) * PASO + (PASO - LADO) / 2,
+    y: alto - (fila + 1) * PASO + (PASO - LADO) / 2,
+    color: COLOR[`${col}-${fila}`],
+    // Variación fija (no al azar) para que los tonos no queden parejos
+    tono: 0.04 + (((col + EXTRA.length) * 7 + fila * 5) % 4) * 0.018,
+    fila,
+    demora: (ALTOS.length - col) * 25 + fila * 45,
+  })),
+);
+---
+<div aria-hidden="true" class="pointer-events-none absolute inset-0">
+  <svg viewBox={`0 0 ${ancho} ${alto}`} class="bloques absolute bottom-0 max-w-none">
+    {bloques.map((b) => (
+      <rect
+        x={b.x} y={b.y} width={LADO} height={LADO} rx="10"
+        fill={b.color ?? "#fff"} fill-opacity={b.color ? 1 : b.tono}
+        class:list={["bloque panel-in", b.color && b.fila > 0 && "bloque--alto"]}
+        style={`--d:${b.demora}ms`}
+      />
+    ))}
+  </svg>
+</div>
+
+<style define:vars={{ columnas: columnas.length, extra: EXTRA.length, filas: alto / PASO }}>
+  .bloques {
+    --paso: 2.75rem;
+    width: calc(var(--paso) * var(--columnas));
+    height: calc(var(--paso) * var(--filas));
+    right: calc(var(--paso) * var(--extra) * -1);
+  }
+  .bloque { transform-box: fill-box; transform-origin: center; }
+  .bloque--alto { display: none; }
+  @media (min-width: 64rem) {
+    .bloques { --paso: 5rem; }
+    .bloque--alto { display: inline; }
+  }
+</style>

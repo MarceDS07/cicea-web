@@ -11,7 +11,7 @@ import { pageTitle, routes, useT, type Lang, type RouteKey } from "~/i18n/ui";
 import EventCard from "@cicea/ui/EventCard.astro";
 import { categoriasEquipo, cognicionNumerica, formatFecha } from "~/datos/cognicion-numerica";
 import PublicationItem from "~/components/PublicationItem.astro";
-import PersonCarousel from "~/components/PersonCarousel.astro";
+import EquipoSecciones from "~/components/EquipoSecciones.astro";
 
 interface Props {
   lang: Lang;
@@ -21,6 +21,7 @@ const { lang, route } = Astro.props;
 const { difusion, equipo, proyectos, publicaciones, recursos, registros } = await cognicionNumerica();
 const t = useT(lang);
 const title = pageTitle(route, lang);
+const tituloCategoria = (id: string) => categoriasEquipo.find((cat) => cat.id === id)!.titulo as { es: string; en: string };
 
 const leads: Record<typeof route, { es: string; en: string }> = {
   proyectos: {
@@ -175,32 +176,7 @@ const kindIcon = { prensa: "note", charla: "talk", video: "video", distincion: "
 
     {route === "equipo" && (
       <>
-        {/* Grupos en el orden de categoriasEquipo; los vacíos no se muestran. Coordinación y equipo
-            de investigación van como fichas; colaboradores externos y alumni, como lista de nombres. */}
-        {categoriasEquipo.map((cat) => ({ cat, gente: equipo.filter((p) => p.categoria === cat.id) }))
-          .filter(({ gente }) => gente.length > 0)
-          .map(({ cat, gente }, g) => (
-            <section aria-labelledby={`equipo-${cat.id}`} class={g > 0 ? "mt-14" : ""}>
-              {cat.id === "coordinacion" || cat.id === "investigacion" ? (
-                // Carrusel de tarjetas que se dan vuelta: foto al frente, descripción al dorso, clic al CVUy
-                <PersonCarousel personas={gente} lang={lang} label={cat.titulo[lang] ?? cat.titulo.es}>
-                  <h2 slot="title" id={`equipo-${cat.id}`} class="text-h3"><T value={cat.titulo} lang={lang} /></h2>
-                </PersonCarousel>
-              ) : (
-                <>
-                <h2 id={`equipo-${cat.id}`} class="text-h3"><T value={cat.titulo} lang={lang} /></h2>
-                <ul class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-                  {gente.map((p) => (
-                    <li>
-                      <span class="font-display text-lg">{p.nombre}</span>
-                      {p.formacion && <span lang="es" class="block text-sm text-ink-soft">{p.formacion}</span>}
-                    </li>
-                  ))}
-                </ul>
-                </>
-              )}
-            </section>
-          ))}
+        <EquipoSecciones equipo={equipo} lang={lang} titulos={{ investigacion: tituloCategoria("investigacion")[lang], externo: tituloCategoria("externo")[lang], alumni: tituloCategoria("alumni")[lang] }} />
       </>
     )}
 

@@ -7,6 +7,7 @@
  */
 import Base from "~/layouts/Base.astro";
 import T from "~/components/T.astro";
+import EquipoSecciones from "~/components/EquipoSecciones.astro";
 import PersonCarousel from "~/components/PersonCarousel.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import { groupById, type GroupId } from "@cicea/design-tokens/groups";
@@ -20,10 +21,6 @@ interface Props {
 const { lang, group } = Astro.props;
 const g = groupById(group);
 const { linea, proyectos, equipo } = await lineaDe(group);
-const filas = (["coordinacion", "investigacion"] as const)
-  .map((cat) => ({ cat, gente: equipo.filter((p) => p.categoria === cat) }))
-  .filter((f) => f.gente.length > 0);
-const otros = equipo.filter((p) => p.categoria === "externo" || p.categoria === "alumni" || p.categoria === "estudiante");
 
 const c = {
   es: {
@@ -36,7 +33,6 @@ const c = {
     about: "La línea",
     projects: "Proyectos",
     projectsTitle: "En qué trabajamos",
-    former: "Colaboraron con la línea",
     cats: { coordinacion: "Coordinación", investigacion: "Equipo de investigación" },
   },
   en: {
@@ -49,7 +45,6 @@ const c = {
     about: "The line",
     projects: "Projects",
     projectsTitle: "What we work on",
-    former: "Former collaborators",
     cats: { coordinacion: "Coordination", investigacion: "Research team" },
   },
 }[lang];
@@ -129,26 +124,7 @@ const resumen = linea?.resumen;
         </div>
         <p class="text-ink-soft">{c.teamLead}</p>
       </div>
-      {filas.map(({ cat, gente }) => (
-        <div class="mt-10">
-          <PersonCarousel personas={gente} lang={lang} label={c.cats[cat]}>
-            <h3 slot="title" class="text-h3">{c.cats[cat]}</h3>
-          </PersonCarousel>
-        </div>
-      ))}
+      <div class="mt-10"><EquipoSecciones equipo={equipo} lang={lang} /></div>
     </div>
-    {otros.length > 0 && (
-      <div class="mt-14">
-        <h3 class="text-h3">{c.former}</h3>
-        <ul class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
-          {otros.map((p) => (
-            <li>
-              <span class="font-display text-lg">{p.nombre}</span>
-              {p.formacion && <span lang="es" class="block text-sm text-ink-soft">{p.formacion}</span>}
-            </li>
-          ))}
-        </ul>
-      </div>
-    )}
   </section>
 </Base>

@@ -7,12 +7,14 @@
  * Una vista por tipo de página (`vista`); las rutas salen de ~/lib/indi-rutas.
  */
 import Base from "~/layouts/Base.astro";
+import BloquesIndi from "~/components/hero/BloquesIndi.astro";
 import PageIntro from "~/components/PageIntro.astro";
 import Cuerpo from "~/components/Cuerpo.astro";
 import CuerpoSecciones from "~/components/CuerpoSecciones.astro";
 import Pestanas from "~/components/Pestanas.astro";
 import Notice from "~/components/Notice.astro";
 import T from "~/components/T.astro";
+import EquipoSecciones from "~/components/EquipoSecciones.astro";
 import PersonCarousel from "~/components/PersonCarousel.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import { edRoutes, edTitles, rutaInterna, type EdRouteKey, type Lang } from "~/i18n/ui";
@@ -167,13 +169,11 @@ const dimensiones = enSeccion("dimension");
 const noticias = entradas.filter((e) => e.tipo !== "blog");
 const blog = entradas.filter((e) => e.tipo === "blog");
 const anios = [...new Set(publicaciones.map((p) => p.anio))].sort((a, b) => b - a);
-const filas = (["coordinacion", "investigacion"] as const).map((cat) => ({ cat, gente: equipo.filter((p) => p.categoria === cat) })).filter((f) => f.gente.length);
-const listas = (["estudiante", "externo", "alumni"] as const).map((cat) => ({ cat, gente: equipo.filter((p) => p.categoria === cat) })).filter((f) => f.gente.length);
 const email = linea.sitioEmail;
 const fuera = (u: string) => u.startsWith("http");
 
 /* Página suelta: a qué sección vuelve y qué otras páginas sugiere */
-const volver = pagina ? (pagina.seccion === "familias" ? { href: `${edRoutes.recursos[lang]}#familias`, label: c.tabsResources.familias } : { href: edRoutes[route][lang], label: edTitles[route][lang] }) : undefined;
+const volver = pagina ? (pagina.seccion === "familias" ? { href: `${edRoutes.recursos[lang]}#familias`, label: c.tabsResources.familias } : route === "paginas" ? { href: edRoutes.inicio[lang], label: edTitles.inicio[lang] } : { href: edRoutes[route][lang], label: edTitles[route][lang] }) : undefined;
 const hermanas = pagina
   ? enSeccion(...(pagina.seccion === "dimension" || pagina.seccion === "sobre" ? (["dimension", "sobre"] as const) : [pagina.seccion])).filter((p) => p.slug !== pagina.slug && !(p.principal && p.seccion !== "familias")).slice(0, 6)
   : [];
@@ -181,7 +181,9 @@ const hermanas = pagina
 <Base lang={lang} group="evaluacion-desarrollo" route={route} paths={paths} title={title} description={description} image={entrada?.portada}>
 
   {vista.tipo === "inicio" && (
-    <div slot="panel" class="grid items-center gap-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:grid-cols-[1.3fr_1fr]">
+    <div slot="panel">
+    <BloquesIndi />
+    <div class="relative grid items-center gap-10 px-6 pt-10 pb-24 md:px-10 md:pt-16 lg:grid-cols-[1.3fr_1fr] lg:pb-28">
       <div>
         <p class="eyebrow">{linea.sitioNombre ?? "INDI"} · {c.eyebrow}</p>
         <h1 class="panel-in mt-3 max-w-3xl text-display">{tr(linea.sitioTitulo) || edTitles.inicio[lang]}</h1>
@@ -198,6 +200,7 @@ const hermanas = pagina
           <img src={imagenUrl(linea.imagen, 900, 675)} alt="" class="h-full w-full object-cover" />
         </div>
       )}
+    </div>
     </div>
   )}
 
@@ -489,28 +492,7 @@ const hermanas = pagina
       </PageIntro>
       <div class="mx-auto mt-12 max-w-page px-gutter">
         <p class="max-w-prose text-ink-soft">{c.teamLead}</p>
-        {filas.map(({ cat, gente }) => (
-          <div class="mt-10">
-            <PersonCarousel personas={gente} lang={lang} label={c.cats[cat]}>
-              <h2 slot="title" class="text-h3">{c.cats[cat]}</h2>
-            </PersonCarousel>
-          </div>
-        ))}
-        <div class="mt-16 grid gap-10 rounded-card border border-line bg-card p-6 md:grid-cols-3 md:p-10">
-          {listas.map(({ cat, gente }) => (
-            <section>
-              <h2 class="text-h3">{c.cats[cat]} <span class="font-tabular text-sm text-ink-soft">{gente.length}</span></h2>
-              <ul class="mt-4 space-y-2">
-                {gente.map((p) => (
-                  <li>
-                    {p.cvuy ? <a href={p.cvuy} class="hover:text-group">{p.nombre}</a> : p.nombre}
-                    {p.formacion && <span class="block text-sm text-ink-soft" lang="es">{p.formacion}</span>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <div class="mt-10"><EquipoSecciones equipo={equipo} lang={lang} /></div>
       </div>
 
       {instituciones.length > 0 && (
