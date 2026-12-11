@@ -338,7 +338,7 @@ body[data-cicea-header] { --bar-h: calc(3.9rem + 4rem); }
 body[data-group="cicea"][data-cicea-header] { --bar-h: 4.25rem; }
 @media (min-width: 64rem) { body[data-group="cicea"][data-cicea-header] { --bar-h: 4.8rem; } }
 .hero-fit { min-height: calc(100svh - var(--hero-top, var(--bar-h))); }
-.hero-stage { width: 100%; max-width: max(14rem, calc((100svh - 33.5rem) * 1.5)); margin-inline: auto; }
+.hero-stage { width: 100%; max-width: max(14rem, calc((100svh - 28.5rem) * 1.5)); margin-inline: auto; }
 /* Pantallas horizontales desde 48rem (notebooks, tablets apaisadas): dos columnas y alto exacto */
 @media (min-width: 48rem) and (orientation: landscape) {
   .hero-fit { height: calc(100svh - var(--hero-top, var(--bar-h))); min-height: 26rem; }
@@ -397,12 +397,12 @@ body[data-group="cicea"][data-cicea-header] { --bar-h: 4.25rem; }
 @media (max-height: 41rem) { .hero-cicea .hero-texto { --lineas: 3; } }
 @media (min-width: 64rem) and (max-height: 38rem) { .hero-cicea h1 { font-size: 5.4svh; } }
 @media (max-width: 47.99rem) {
-  @media (max-height: 48rem) { .hero-texto { --lineas: 8; } .hero-cicea .hero-texto { --lineas: 4; } }
+  @media (max-height: 48rem) { .hero-texto { --lineas: 8; } }
   @media (max-height: 45.5rem) { .hero-texto { --lineas: 6; } }
-  @media (max-height: 45rem) { .hero-cicea .hero-texto { --lineas: 3; } }
+  @media (max-height: 42rem) { .hero-cicea .hero-texto { --lineas: 5; } }
   @media (max-height: 42rem) { .hero-texto { --lineas: 4; } }
   @media (max-height: 40.5rem) { .hero-texto { --lineas: 3; } }
-  @media (max-height: 36rem) { .hero-cicea .hero-texto { --lineas: 2; } .hero-stage { max-width: 9.5rem; } .hero-fit #hero-title { font-size: 2.2rem; } }
+  @media (max-height: 36rem) { .hero-cicea .hero-texto { --lineas: 3; } .hero-stage { max-width: 13rem; } .hero-fit #hero-title { font-size: 2.2rem; } }
 }
 
 /* ── Difuminado violeta en fotografías (Manual, p. 12) ──

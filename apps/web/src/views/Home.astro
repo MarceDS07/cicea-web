@@ -129,19 +129,17 @@ const c = {
 const [lead, ...rest] = posts;
 ---
 <Base lang={lang} route="inicio" paths={routes.inicio} flushBottom>
-  <!-- Hero: fondo de puntos + juego + números del grupo. Ocupa el alto de la pantalla junto con la barra del grupo -->
+  <!-- Hero: fondo de puntos + juego + números del grupo (en celular no van: las etiquetas no se leían). Ocupa el alto de la pantalla junto con la barra del grupo -->
   <div slot="panel" class="hero-fit relative grid grid-rows-[1fr_auto] overflow-hidden">
     <DotField />
     <EstimationHero client:load lang={lang} researchHref={`${routes.proyectos[lang]}#investigacion`} />
-    <section aria-label={c.statsLabel} class="relative border-t border-line">
+    <section aria-label={c.statsLabel} class="relative hidden border-t border-line md:block">
       <dl class="grid grid-cols-3 gap-x-3 px-4 py-[clamp(0.5rem,2svh,1.25rem)] sm:gap-x-8 sm:px-6 md:px-10">
         {c.stats.map((st, i) => (
           <div class="panel-in flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3" style={`--d:${300 + i * 120}ms`}>
-            {/* En pantallas de menos de 656 px de alto la etiqueta visible se oculta para que el hero entre;
-                la etiqueta para lectores de pantalla (dt) queda siempre */}
             <dt class="sr-only">{st.label}</dt>
             <dd class="font-tabular text-[1.5rem] leading-none font-medium sm:text-[2.1rem] lg:text-[clamp(2rem,5svh,2.6rem)]">{st.n}</dd>
-            <dd class="max-w-[14rem] text-[0.72rem] leading-snug text-ink-soft sm:text-sm [@media(max-height:41rem)]:hidden" aria-hidden="true">{st.label}</dd>
+            <dd class="max-w-[14rem] text-[0.72rem] leading-snug text-ink-soft sm:text-sm" aria-hidden="true">{st.label}</dd>
           </div>
         ))}
       </dl>

@@ -85,7 +85,7 @@ const [lead, ...rest] = novedades;
 ---
 <Base lang={lang} group="cicea" route="inicio" paths={r.inicio} description={config.bienvenida[lang] ?? config.bienvenida.es} flushBottom>
   {/* Fondo violeta también acá: el contenedor se transforma (parallax) y el video se funde contra este fondo */}
-  {/* hero-fit: ocupa la primera pantalla; arriba el texto centrado, abajo las cifras (como Cognición Numérica) */}
+  {/* hero-fit: ocupa la primera pantalla; arriba el texto centrado, abajo las cifras, salvo en celular (como Cognición Numérica) */}
   <div slot="panel" class="hero-fit hero-cicea relative grid grid-rows-[1fr_auto]" style="background: var(--group-base)">
     {/* Video del aula (semitransparente, del lado derecho) y encima los semicírculos del manual (p. 11) */}
     <HeroVideo name="cicea-aula" />
@@ -105,13 +105,13 @@ const [lead, ...rest] = novedades;
         </div>
       </div>
     </div>
-    <section aria-label={c.statsLabel} class="relative border-t border-line lg:max-w-[58%]">
+    <section aria-label={c.statsLabel} class="relative hidden border-t border-line md:block lg:max-w-[58%]">
       <dl class="grid grid-cols-3 gap-x-3 md:flex md:justify-between px-4 pt-[clamp(0.5rem,2svh,1.25rem)] pb-[clamp(0.5rem,2svh,1.25rem)] lg:pt-[clamp(0.4rem,1.4svh,0.9rem)] lg:pb-[clamp(0.75rem,2.6svh,1.6rem)] sm:gap-x-8 sm:px-6 md:px-10">
         {c.stats.map((st, i) => (
           <div class="panel-in flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3" style={`--d:${300 + i * 120}ms`}>
             <dt class="sr-only">{st.label}</dt>
             <dd class="font-tabular text-[1.5rem] leading-none font-medium sm:text-[2.1rem] lg:text-[clamp(2rem,5svh,2.6rem)]">{st.n}</dd>
-            <dd class="max-w-[14rem] md:max-w-none md:whitespace-nowrap text-[0.72rem] leading-snug text-ink-soft sm:text-sm [@media(max-height:41rem)]:hidden" aria-hidden="true">{st.label}</dd>
+            <dd class="max-w-[14rem] md:max-w-none md:whitespace-nowrap text-[0.72rem] leading-snug text-ink-soft sm:text-sm" aria-hidden="true">{st.label}</dd>
           </div>
         ))}
       </dl>
