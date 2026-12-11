@@ -181,14 +181,14 @@ const hermanas = pagina
 <Base lang={lang} group="evaluacion-desarrollo" route={route} paths={paths} title={title} description={description} image={entrada?.portada}>
 
   {vista.tipo === "inicio" && (
-    <div slot="panel">
+    <div slot="panel" class="hero-linea">
     <BloquesIndi />
-    <div class="relative grid items-center gap-10 px-6 pt-10 pb-24 md:px-10 md:pt-16 lg:grid-cols-[1.3fr_1fr] lg:pb-28">
+    <div class="hero-linea__cuerpo">
       <div>
         <p class="eyebrow">{linea.sitioNombre ?? "INDI"} · {c.eyebrow}</p>
-        <h1 class="panel-in mt-3 max-w-3xl text-display">{tr(linea.sitioTitulo) || edTitles.inicio[lang]}</h1>
-        {linea.sitioBajada && <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={linea.sitioBajada} lang={lang} /></p>}
-        <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
+        <h1 class="panel-in max-w-3xl text-display">{tr(linea.sitioTitulo) || edTitles.inicio[lang]}</h1>
+        {linea.sitioBajada && <p class="hero-linea__texto hero-texto panel-in" style="--d:120ms"><T value={linea.sitioBajada} lang={lang} /></p>}
+        <div class="hero-linea__botones panel-in" style="--d:220ms">
           <a href={edRoutes.sobre[lang]} class="btn-primary btn-arrow">{c.about}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>
           {linea.destacados.filter((x) => x.boton?.url).slice(0, 2).map((x) => (
             <a href={rutaInterna(x.boton!.url, lang)} class="btn-link">{tr(x.titulo)} {fuera(x.boton!.url) ? "↗" : "→"}</a>
@@ -196,7 +196,7 @@ const hermanas = pagina
         </div>
       </div>
       {linea.imagen && (
-        <div class="panel-in photo-fade hidden overflow-hidden rounded-card lg:block" style="--d:200ms; aspect-ratio:4 / 3">
+        <div class="hero-linea__foto panel-in photo-fade overflow-hidden rounded-card" style="--d:200ms">
           <img src={imagenUrl(linea.imagen, 900, 675)} alt="" class="h-full w-full object-cover" />
         </div>
       )}

@@ -338,11 +338,71 @@ body[data-cicea-header] { --bar-h: calc(3.9rem + 4rem); }
 body[data-group="cicea"][data-cicea-header] { --bar-h: 4.25rem; }
 @media (min-width: 64rem) { body[data-group="cicea"][data-cicea-header] { --bar-h: 4.8rem; } }
 .hero-fit { min-height: calc(100svh - var(--hero-top, var(--bar-h))); }
-.hero-stage { width: 100%; max-width: max(14rem, calc((100svh - 32.5rem) * 1.5)); margin-inline: auto; }
+.hero-stage { width: 100%; max-width: max(14rem, calc((100svh - 33.5rem) * 1.5)); margin-inline: auto; }
 /* Pantallas horizontales desde 48rem (notebooks, tablets apaisadas): dos columnas y alto exacto */
 @media (min-width: 48rem) and (orientation: landscape) {
-  .hero-fit { height: calc(100svh - var(--hero-top, var(--bar-h))); min-height: 30rem; }
+  .hero-fit { height: calc(100svh - var(--hero-top, var(--bar-h))); min-height: 26rem; }
   .hero-stage { max-width: calc((100svh - var(--hero-top, var(--bar-h)) - 13.6rem) * 1.5); margin-inline: auto 0; }
+}
+
+/* ── Hero de las líneas (texto, foto y fondo dibujado) ──
+ * También entra entero en la primera pantalla: título, texto, espacios y foto se achican con el alto.
+ * .hero-linea va en el panel y .hero-linea__cuerpo en la grilla de texto y foto. --franja es el espacio
+ * libre de abajo, donde va el color del fondo. Es un mínimo: si algo no entra, crece en vez de cortarse.
+ */
+.hero-linea {
+  --franja: clamp(3.5rem, 10.5svh, 6rem);
+  position: relative;
+  display: grid;
+  min-height: calc(100svh - var(--hero-top, var(--bar-h)));
+}
+.hero-linea__cuerpo {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 2.5rem;
+  padding: clamp(1rem, 4svh, 2.5rem) 1.5rem var(--franja);
+}
+.hero-linea h1 { margin-top: clamp(0.35rem, 1.4svh, 0.75rem); font-size: min(var(--text-display), 6.4svh); }
+.hero-linea__texto {
+  margin-top: clamp(0.5rem, 2.2svh, 1.25rem);
+  max-width: var(--container-prose, 65ch);
+  color: var(--color-ink-soft);
+  font-size: clamp(1rem, 2.35svh, var(--text-lead));
+  line-height: 1.5;
+}
+.hero-linea__botones { margin-top: clamp(0.75rem, 3.2svh, 2rem); display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
+.hero-linea__foto { display: none; aspect-ratio: 4 / 3; width: 100%; max-height: calc(100svh - var(--hero-top, var(--bar-h)) - var(--franja) - 2rem); }
+@media (min-width: 48rem) { .hero-linea__cuerpo { padding-inline: 2.5rem; } }
+@media (min-width: 64rem) {
+  .hero-linea { --franja: clamp(4rem, 12.4svh, 7rem); }
+  .hero-linea__cuerpo { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); padding-top: clamp(1rem, 5svh, 4rem); }
+  .hero-linea h1 { font-size: min(var(--text-display), 8.5svh); }
+  .hero-linea__foto { display: block; }
+}
+@media (max-width: 47.99rem) {
+  .hero-linea h1 { font-size: min(var(--text-display), 5.6svh); }
+  .hero-linea__texto { font-size: clamp(1rem, 2.1svh, var(--text-lead)); line-height: 1.45; }
+  .hero-linea__botones { row-gap: 0.5rem; }
+  .hero-cicea h1 { font-size: min(var(--text-h1), 4svh); }
+}
+/* Celulares bajos: el texto (.hero-texto) se corta con puntos suspensivos para que los botones queden a la vista */
+.hero-texto { --lineas: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lineas); line-clamp: var(--lineas); overflow: hidden; }
+/* Portada de CICEA en pantallas horizontales: el nombre es largo, así que también se achica con el alto */
+@media (min-width: 64rem) {
+  .hero-cicea h1 { font-size: min(clamp(2.4rem, 1.4rem + 2.6vw, 4.2rem), 6.2svh); }
+  .hero-cicea .hero-texto { font-size: clamp(1rem, 2.2svh, var(--text-lead)); line-height: 1.5; }
+}
+@media (min-width: 64rem) and (max-width: 79.99rem) { .hero-cicea h1 { font-size: min(2.4rem, 5svh); } .hero-cicea .hero-texto { --lineas: 5; } }
+@media (max-height: 41rem) { .hero-cicea .hero-texto { --lineas: 3; } }
+@media (min-width: 64rem) and (max-height: 38rem) { .hero-cicea h1 { font-size: 5.4svh; } }
+@media (max-width: 47.99rem) {
+  @media (max-height: 48rem) { .hero-texto { --lineas: 8; } .hero-cicea .hero-texto { --lineas: 4; } }
+  @media (max-height: 45.5rem) { .hero-texto { --lineas: 6; } }
+  @media (max-height: 45rem) { .hero-cicea .hero-texto { --lineas: 3; } }
+  @media (max-height: 42rem) { .hero-texto { --lineas: 4; } }
+  @media (max-height: 40.5rem) { .hero-texto { --lineas: 3; } }
+  @media (max-height: 36rem) { .hero-cicea .hero-texto { --lineas: 2; } .hero-stage { max-width: 9.5rem; } .hero-fit #hero-title { font-size: 2.2rem; } }
 }
 
 /* ── Difuminado violeta en fotografías (Manual, p. 12) ──

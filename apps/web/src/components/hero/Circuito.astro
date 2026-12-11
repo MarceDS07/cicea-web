@@ -1,0 +1,81 @@
+---
+/**
+ * Fondo del hero de Tecnología y educación: pistas de un circuito que entran desde la derecha, doblan a
+ * 45° y terminan en un nodo. Casi todas van en un tono apenas más claro que el fondo; las tres de color
+ * corren por la franja libre de abajo, lejos del texto. Es decorativo. En pantallas muy anchas las pistas
+ * siguen más allá del contenedor hasta el borde; lo que sobra lo recorta el panel del hero.
+ */
+const DENTRO = 1520;
+const EXTRA = 1000;
+const ALTO = 720;
+const RADIO = 8;
+type Punto = [number, number];
+/**
+ * Cada pista, en px desde la derecha del contenedor y desde abajo. Entra por el borde derecho a la altura
+ * `desde`. Las del medio terminan antes del texto (a unos 670 px): si lo cruzan parecen tachaduras.
+ */
+const PISTAS: { desde: number; puntos: Punto[]; color?: string }[] = [
+  { desde: 20, puntos: [[980, 20]] },
+  { desde: 44, puntos: [[500, 44]], color: "#f2a900" },
+  { desde: 68, puntos: [[250, 68]], color: "#12a39a" },
+  { desde: 92, puntos: [[330, 92], [354, 68], [780, 68]] },
+  { desde: 140, puntos: [[380, 140], [428, 92], [660, 92]], color: "#e8573f" },
+  { desde: 188, puntos: [[560, 188], [632, 116], [860, 116], [908, 68], [1200, 68]] },
+  { desde: 236, puntos: [[560, 236], [640, 236]] },
+  { desde: 284, puntos: [[530, 284], [554, 308], [640, 308]] },
+  { desde: 332, puntos: [[500, 332], [548, 380], [640, 380]] },
+  { desde: 380, puntos: [[460, 380], [532, 452], [640, 452]] },
+  { desde: 428, puntos: [[440, 428], [532, 520], [640, 520]] },
+  { desde: 476, puntos: [[400, 476], [492, 568], [640, 568]] },
+  { desde: 524, puntos: [[360, 524], [452, 616], [580, 616]] },
+  { desde: 572, puntos: [[320, 572], [412, 664], [640, 664]] },
+];
+const punto = ([x, y]: Punto) => `${DENTRO - x} ${ALTO - y}`;
+const pistas = PISTAS.map(({ desde, puntos, color }, i) => {
+  // Fuera del contenedor las pistas suben y bajan juntas, para que el borde ancho no quede en líneas rectas
+  const entrada: Punto[] = [[-EXTRA, desde], [-560, desde], [-488, desde + 72], [-232, desde + 72], [-160, desde]];
+  const recorrido = [...entrada, ...puntos];
+  const [finX, finY] = puntos[puntos.length - 1];
+  return {
+    // La línea frena en el borde del nodo, que es un aro
+    d: "M" + [...recorrido.slice(0, -1), [finX - RADIO, finY] as Punto].map(punto).join("L"),
+    cx: DENTRO - finX,
+    cy: ALTO - finY,
+    trazo: color ?? "#fff",
+    opacidad: color ? 1 : 0.09 + ((i * 5) % 3) * 0.035,
+    demora: i * 55,
+    // En pantallas chicas el texto ocupa todo el ancho: solo quedan las pistas de la franja de abajo
+    alta: desde > 140,
+  };
+});
+---
+<div aria-hidden="true" class="pointer-events-none absolute inset-0">
+  <svg viewBox={`0 0 ${DENTRO + EXTRA} ${ALTO}`} class="circuito absolute bottom-0 max-w-none" fill="none" stroke-width="6" stroke-linejoin="round">
+    {pistas.map((p) => (
+      <g class:list={[p.alta && "alta"]} stroke={p.trazo} stroke-opacity={p.opacidad} style={`--d:${p.demora}ms`}>
+        <path d={p.d} pathLength="1" class="pista" />
+        <circle cx={p.cx} cy={p.cy} r={RADIO} class="nodo" />
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style define:vars={{ ancho: DENTRO + EXTRA, alto: ALTO, sobra: EXTRA }}>
+  .circuito {
+    --u: min(100svh / 1600, 0.55px);
+    width: calc(var(--u) * var(--ancho));
+    height: calc(var(--u) * var(--alto));
+    right: calc(var(--u) * var(--sobra) * -1);
+  }
+  .alta { display: none; }
+  .pista { animation: pista 1.1s var(--ease-out-soft) var(--d) backwards; }
+  .nodo { transform-box: fill-box; transform-origin: center; animation: nodo 0.4s var(--ease-out-soft) calc(var(--d) + 0.75s) backwards; }
+  @keyframes pista { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes nodo { from { opacity: 0; transform: scale(0); } }
+  /* Se achica con la pantalla, para que las pistas sigan terminando antes del texto */
+  @media (min-width: 64rem) {
+    .circuito { --u: min(100vw / 1440, 100svh / 900, 1px); }
+    .alta { display: inline; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pista, .nodo { animation: none; } }
+</style>

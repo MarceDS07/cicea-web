@@ -48,7 +48,7 @@ const bloques = columnas.flatMap(({ n, col }) =>
 
 <style define:vars={{ columnas: columnas.length, extra: EXTRA.length, filas: alto / PASO }}>
   .bloques {
-    --paso: 2.75rem;
+    --paso: clamp(2.25rem, 6svh, 2.75rem);
     width: calc(var(--paso) * var(--columnas));
     height: calc(var(--paso) * var(--filas));
     right: calc(var(--paso) * var(--extra) * -1);
@@ -56,7 +56,7 @@ const bloques = columnas.flatMap(({ n, col }) =>
   .bloque { transform-box: fill-box; transform-origin: center; }
   .bloque--alto { display: none; }
   @media (min-width: 64rem) {
-    .bloques { --paso: 5rem; }
+    .bloques { --paso: clamp(3rem, 9.5svh, 5rem); }
     .bloque--alto { display: inline; }
   }
 </style>

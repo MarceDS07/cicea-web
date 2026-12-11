@@ -86,7 +86,7 @@ const [lead, ...rest] = novedades;
 <Base lang={lang} group="cicea" route="inicio" paths={r.inicio} description={config.bienvenida[lang] ?? config.bienvenida.es} flushBottom>
   {/* Fondo violeta también acá: el contenedor se transforma (parallax) y el video se funde contra este fondo */}
   {/* hero-fit: ocupa la primera pantalla; arriba el texto centrado, abajo las cifras (como Cognición Numérica) */}
-  <div slot="panel" class="hero-fit relative grid grid-rows-[1fr_auto]" style="background: var(--group-base)">
+  <div slot="panel" class="hero-fit hero-cicea relative grid grid-rows-[1fr_auto]" style="background: var(--group-base)">
     {/* Video del aula (semitransparente, del lado derecho) y encima los semicírculos del manual (p. 11) */}
     <HeroVideo name="cicea-aula" />
     <SemicircleField />
@@ -96,8 +96,8 @@ const [lead, ...rest] = novedades;
         <p class="eyebrow">{c.eyebrow}</p>
         {/* El título también se limita por el alto de la pantalla, para que el hero entre en pantallas bajas */}
         <h1 class="panel-in mt-3 max-w-4xl text-[length:min(var(--text-h1),4.6svh)] leading-[1.08] lg:text-[length:min(clamp(2.6rem,1.4rem+2.6vw,4.2rem),6.8svh)] lg:leading-[1.05]"><T value={config.nombre} lang={lang} /></h1>
-        <p class="panel-in mt-4 max-w-prose text-base text-ink-soft sm:mt-5 sm:text-lead [@media(max-height:41rem)]:line-clamp-3" style="--d:120ms"><T value={config.bienvenida} lang={lang} /></p>
-        <div class="panel-in mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8" style="--d:220ms">
+        <p class="hero-texto panel-in mt-4 max-w-prose text-base text-ink-soft sm:mt-5 sm:text-lead" style="--d:120ms"><T value={config.bienvenida} lang={lang} /></p>
+        <div class="panel-in mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8" style="--d:220ms">
           <a href={r.investigacion[lang]} class="btn-primary btn-arrow">
             {c.ctaLineas}<span class="btn-arrow__icon" aria-hidden="true">→</span>
           </a>

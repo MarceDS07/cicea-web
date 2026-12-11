@@ -13,6 +13,8 @@ import Notice from "~/components/Notice.astro";
 import T from "~/components/T.astro";
 import EquipoSecciones from "~/components/EquipoSecciones.astro";
 import PersonCarousel from "~/components/PersonCarousel.astro";
+import OndasVoz from "~/components/hero/OndasVoz.astro";
+import Circuito from "~/components/hero/Circuito.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import { groupById } from "@cicea/design-tokens/groups";
 import { BASE, lineaRoutes, lineaTitles, rutaInterna, type Lang, type LineaConSitio, type LineaRouteKey } from "~/i18n/ui";
@@ -180,21 +182,25 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
 <Base lang={lang} group={group} route={route} paths={paths} title={title} description={description} image={entrada?.portada}>
 
   {vista.tipo === "inicio" && (
-    <div slot="panel" class="grid items-center gap-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:grid-cols-[1.3fr_1fr]">
+    <div slot="panel" class="hero-linea">
+    {group === "desarrollo-lenguaje" && <OndasVoz />}
+    {group === "tecnologia-educacion" && <Circuito />}
+    <div class="hero-linea__cuerpo">
       <div>
         <p class="eyebrow">{linea.sitioNombre ? `${linea.sitioNombre} · ` : ""}{c.eyebrow}</p>
-        <h1 class="panel-in mt-3 max-w-3xl text-display">{tr(linea.sitioTitulo) || g[lang]}</h1>
-        {bajada && <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={bajada} lang={lang} /></p>}
-        <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
+        <h1 class="panel-in max-w-3xl text-display">{tr(linea.sitioTitulo) || g[lang]}</h1>
+        {bajada && <p class="hero-linea__texto hero-texto panel-in" style="--d:120ms"><T value={bajada} lang={lang} /></p>}
+        <div class="hero-linea__botones panel-in" style="--d:220ms">
           {hay("investigacion") && <a href={rutas.investigacion[lang]} class="btn-primary btn-arrow">{c.research}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>}
           {hay("equipo") && <a href={rutas.equipo[lang]} class="btn-link">{c.seeTeam} →</a>}
         </div>
       </div>
       {linea.imagen && (
-        <div class="panel-in photo-fade hidden overflow-hidden rounded-card lg:block" style="--d:200ms; aspect-ratio:4 / 3">
+        <div class="hero-linea__foto panel-in photo-fade overflow-hidden rounded-card" style="--d:200ms">
           <img src={imagenUrl(linea.imagen, 900, 675)} alt="" class="h-full w-full object-cover" />
         </div>
       )}
+    </div>
     </div>
   )}
 

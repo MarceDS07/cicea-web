@@ -1,0 +1,61 @@
+---
+/**
+ * Fondo del hero de Desarrollo del lenguaje: la onda de una voz grabada, en barras redondeadas que crecen
+ * hacia la derecha en tandas, como sílabas. El eje de la onda pasa por la franja libre de abajo del texto;
+ * las barras altas siguen por detrás de la foto, en un tono apenas más claro que el fondo. Las pocas de
+ * color son bajas y van en esa franja, lejos del texto. Es decorativo. En pantallas muy anchas sigue más
+ * allá del contenedor hasta el borde; lo que sobra lo recorta el panel del hero.
+ */
+const PASO = 20;
+const ANCHO = 12;
+/** Barras dentro del contenedor y barras que siguen a la derecha, para pantallas más anchas que la página */
+const DENTRO = 76;
+const EXTRA = 50;
+const ALTO = 720;
+/** Altura del eje de la onda, desde abajo */
+const EJE = 58;
+/** Barra (desde la izquierda) → color. Quedan en los silencios entre tandas, donde la onda es baja */
+const COLOR: Record<number, string> = { 45: "#f2a900", 54: "#e8573f", 65: "#8cc6ee", 72: "#f2a900" };
+
+const barras = Array.from({ length: DENTRO + EXTRA }, (_, i) => {
+  const avance = Math.min(i / DENTRO, 1);
+  const tanda = Math.abs(Math.sin((i * Math.PI) / 11)) ** 1.2;
+  const detalle = 0.35 + 0.65 * Math.abs(Math.sin(i * 1.37) * 0.6 + Math.sin(i * 0.83) * 0.4);
+  const color = COLOR[i];
+  // Mitad del alto: la onda es simétrica respecto del eje
+  const mitad = color ? 24 + (i % 4) * 7 : 8 + 500 * avance ** 1.9 * tanda * detalle;
+  return {
+    x: i * PASO + (PASO - ANCHO) / 2,
+    y: ALTO - EJE - mitad,
+    alto: mitad * 2,
+    color,
+    // Variación fija (no al azar) para que los tonos no queden parejos
+    tono: 0.06 + ((i * 7) % 4) * 0.02,
+    demora: Math.min(i, DENTRO) * 11,
+  };
+});
+---
+<div aria-hidden="true" class="pointer-events-none absolute inset-0">
+  <svg viewBox={`0 0 ${barras.length * PASO} ${ALTO}`} class="ondas absolute bottom-0 max-w-none">
+    {barras.map((b) => (
+      <rect
+        x={b.x} y={b.y.toFixed(1)} width={ANCHO} height={b.alto.toFixed(1)} rx={ANCHO / 2}
+        fill={b.color ?? "#fff"} fill-opacity={b.color ? 1 : b.tono}
+        class="barra" style={`--d:${b.demora}ms`}
+      />
+    ))}
+  </svg>
+</div>
+
+<style define:vars={{ ancho: barras.length * PASO, alto: ALTO, sobra: EXTRA * PASO }}>
+  .ondas {
+    --u: min(100svh / 1600, 0.55px);
+    width: calc(var(--u) * var(--ancho));
+    height: calc(var(--u) * var(--alto));
+    right: calc(var(--u) * var(--sobra) * -1);
+  }
+  .barra { transform-box: fill-box; transform-origin: center; animation: barra 0.7s var(--ease-out-soft) var(--d) backwards; }
+  @keyframes barra { from { opacity: 0; transform: scaleY(0.05); } }
+  @media (min-width: 64rem) { .ondas { --u: min(100svh / 900, 1px); } }
+  @media (prefers-reduced-motion: reduce) { .barra { animation: none; } }
+</style>
