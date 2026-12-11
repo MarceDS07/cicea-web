@@ -1,8 +1,8 @@
 ---
 /**
- * Sitio de DESARROLLO DEL LENGUAJE, con el armado de Evaluación del desarrollo (Indi.astro):
+ * Sitio de una línea (DESARROLLO DEL LENGUAJE y TECNOLOGÍA Y EDUCACIÓN), con el armado de Evaluación del desarrollo (Indi.astro):
  * portada, La línea, Investigación (proyectos | publicaciones), Recursos, Novedades y Equipo.
- * Todo sale de Sanity (sitioLinea); las secciones sin contenido no se generan (ver ~/lib/lenguaje-rutas).
+ * Todo sale de Sanity (sitioLinea); las secciones sin contenido no se generan (ver ~/lib/lineas-rutas).
  */
 import Base from "~/layouts/Base.astro";
 import PageIntro from "~/components/PageIntro.astro";
@@ -15,21 +15,23 @@ import EquipoSecciones from "~/components/EquipoSecciones.astro";
 import PersonCarousel from "~/components/PersonCarousel.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import { groupById } from "@cicea/design-tokens/groups";
-import { dlRoutes, dlTitles, rutaInterna, type DlRouteKey, type Lang } from "~/i18n/ui";
+import { BASE, lineaRoutes, lineaTitles, rutaInterna, type Lang, type LineaConSitio, type LineaRouteKey } from "~/i18n/ui";
 import { formatFecha, imagenUrl } from "~/datos/cicea";
 import { sitioLinea, textoPlano, type EntradaIndi, type Pagina, type ProyectoIndi } from "~/datos/evaluacion-desarrollo";
-import { dlNav, GRUPO_DL, rutaEntradaDl, rutaPaginaDl, seccionDl, type VistaDl } from "~/lib/lenguaje-rutas";
+import { navLinea, rutaEntrada, rutaPagina, seccionLinea, type VistaLinea } from "~/lib/lineas-rutas";
 
 interface Props {
   lang: Lang;
-  vista: VistaDl;
+  group: LineaConSitio;
+  vista: VistaLinea;
   paths: { es: string; en: string };
-  route: DlRouteKey;
+  route: LineaRouteKey;
 }
-const { lang, vista, paths, route } = Astro.props;
-const { linea, paginas, entradas, proyectos, publicaciones, equipo, instituciones, recursos } = await sitioLinea(GRUPO_DL);
-const secciones = await dlNav();
-const g = groupById(GRUPO_DL);
+const { lang, group, vista, paths, route } = Astro.props;
+const { linea, paginas, entradas, proyectos, publicaciones, equipo, instituciones, recursos } = await sitioLinea(group);
+const rutas = lineaRoutes[group];
+const secciones = await navLinea(group);
+const g = groupById(group);
 
 const c = {
   es: {
@@ -72,6 +74,7 @@ const c = {
     kinds: { noticia: "Noticia", blog: "Blog", actividad: "Actividad", formacion: "Curso" } as Record<string, string>,
     untranslated: "",
     leads: {
+      proyectos: "Los proyectos en los que trabaja la línea.",
       investigacion: "Los proyectos de la línea y lo que se publicó a partir de ellos.",
       recursos: "Materiales y herramientas de la línea para el aula, las familias y la investigación.",
       novedades: "Noticias y actividades de la línea.",
@@ -118,6 +121,7 @@ const c = {
     kinds: { noticia: "News", blog: "Blog", actividad: "Activity", formacion: "Course" } as Record<string, string>,
     untranslated: "This page has not been translated yet: it is shown in Spanish.",
     leads: {
+      proyectos: "The projects the line works on.",
       investigacion: "The line's projects and what has been published from them.",
       recursos: "Materials and tools from the line for classrooms, families and research.",
       novedades: "News and activities of the line.",
@@ -127,22 +131,32 @@ const c = {
 }[lang];
 
 const tr = (v?: { es: string; en?: string }) => (v ? (lang === "en" && v.en ? v.en : v.es) : "");
-const hay = (k: DlRouteKey) => secciones.includes(k);
-const hrefPagina = (p: Pagina) => rutaPaginaDl(p.seccion, p.slug)[lang];
-const enSeccion = (k: DlRouteKey) => paginas.filter((p) => seccionDl[p.seccion] === k);
-const principal = (k: DlRouteKey) => enSeccion(k).find((p) => p.principal);
+const hay = (k: LineaRouteKey) => secciones.includes(k);
+const hrefPagina = (p: Pagina) => rutaPagina(group, p.seccion, p.slug)[lang];
+const enSeccion = (k: LineaRouteKey) => paginas.filter((p) => seccionLinea[p.seccion] === k);
+const principal = (k: LineaRouteKey) => enSeccion(k).find((p) => p.principal);
 const cuerpoDe = (p: Pagina) => (lang === "en" && p.cuerpoEn?.length ? { bloques: p.cuerpoEn, traducida: true } : { bloques: p.cuerpo, traducida: lang === "es" });
-const vinculos = paginas.map((p) => ({ titulo: p.titulo.es, href: rutaPaginaDl(p.seccion, p.slug).es.replace(/^.*?(?=\/desarrollo-lenguaje\/)/, ""), imagen: p.imagen }));
+const vinculos = paginas.map((p) => ({ titulo: p.titulo.es, href: rutaPagina(group, p.seccion, p.slug).es.slice(BASE.length), imagen: p.imagen }));
 const resumenDe = (p: Pagina) => tr(p.resumen) || textoPlano(p.cuerpo, 180);
 const tituloEntrada = (e: EntradaIndi) => (lang === "en" && e.tituloEn) || e.titulo;
 const fuera = (u: string) => u.startsWith("http");
+
+// "La línea" en la portada: si la descripción repite el texto del hero, va en su lugar lo que agrega
+// el texto de investigación (que suele empezar con ese mismo resumen)
+const bajada = linea.sitioBajada ?? linea.resumen;
+const descripcion = (linea.descripcion ?? []).flatMap((p) => {
+  if (p.es !== bajada?.es) return [p];
+  const inv = linea.investigacion;
+  const resto = inv?.es.startsWith(p.es) ? inv.es.slice(p.es.length).trim() : "";
+  return resto ? [{ es: resto }] : [];
+});
 
 const pagina = vista.tipo === "pagina" ? paginas.find((p) => p.slug === vista.slug)! : undefined;
 const entrada = vista.tipo === "entrada" ? entradas.find((e) => e.slug === vista.slug)! : undefined;
 const sobre = principal("sobre");
 const recursosPagina = principal("recursos");
 
-const title = vista.tipo === "inicio" ? undefined : pagina ? tr(pagina.titulo) : entrada ? tituloEntrada(entrada) : dlTitles[route][lang];
+const title = vista.tipo === "inicio" ? undefined : pagina ? tr(pagina.titulo) : entrada ? tituloEntrada(entrada) : lineaTitles[route][lang];
 const description =
   vista.tipo === "inicio" ? tr(linea.sitioBajada) || tr(linea.resumen)
   : pagina ? resumenDe(pagina)
@@ -160,20 +174,20 @@ const numeros = [
 ].filter((x) => x.n > 0);
 const enlaceProyecto = (p: ProyectoIndi) => p.enlaces?.find((e) => e.url);
 
-const volver = pagina ? (route === "paginas" ? { href: dlRoutes.inicio[lang], label: dlTitles.inicio[lang] } : { href: dlRoutes[route][lang], label: dlTitles[route][lang] }) : undefined;
+const volver = pagina ? (route === "paginas" ? { href: rutas.inicio[lang], label: lineaTitles.inicio[lang] } : { href: rutas[route][lang], label: lineaTitles[route][lang] }) : undefined;
 const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug && !p.principal).slice(0, 6) : [];
 ---
-<Base lang={lang} group={GRUPO_DL} route={route} paths={paths} title={title} description={description} image={entrada?.portada}>
+<Base lang={lang} group={group} route={route} paths={paths} title={title} description={description} image={entrada?.portada}>
 
   {vista.tipo === "inicio" && (
     <div slot="panel" class="grid items-center gap-10 px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20 lg:grid-cols-[1.3fr_1fr]">
       <div>
         <p class="eyebrow">{linea.sitioNombre ? `${linea.sitioNombre} · ` : ""}{c.eyebrow}</p>
         <h1 class="panel-in mt-3 max-w-3xl text-display">{tr(linea.sitioTitulo) || g[lang]}</h1>
-        {(linea.sitioBajada || linea.resumen) && <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={(linea.sitioBajada ?? linea.resumen)!} lang={lang} /></p>}
+        {bajada && <p class="panel-in mt-5 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={bajada} lang={lang} /></p>}
         <div class="panel-in mt-8 flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
-          {hay("investigacion") && <a href={dlRoutes.investigacion[lang]} class="btn-primary btn-arrow">{c.research}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>}
-          {hay("equipo") && <a href={dlRoutes.equipo[lang]} class="btn-link">{c.seeTeam} →</a>}
+          {hay("investigacion") && <a href={rutas.investigacion[lang]} class="btn-primary btn-arrow">{c.research}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>}
+          {hay("equipo") && <a href={rutas.equipo[lang]} class="btn-link">{c.seeTeam} →</a>}
         </div>
       </div>
       {linea.imagen && (
@@ -187,14 +201,14 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
   {/* ───────── Portada ───────── */}
   {vista.tipo === "inicio" && (
     <>
-      {(linea.descripcion?.length || numeros.length > 0) && (
+      {(descripcion.length > 0 || numeros.length > 0) && (
         <section aria-labelledby="la-linea" class="mx-auto mt-section grid max-w-page gap-12 px-gutter lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
           <div>
             <p id="la-linea" class="eyebrow">{c.about}</p>
-            {linea.descripcion?.map((p, i) => (
+            {descripcion.map((p, i) => (
               <p data-reveal style={`--d:${i * 90}ms`} class:list={[i === 0 ? "mt-4 font-display text-h3 font-normal" : "mt-4 text-ink-soft"]}><T value={p} lang={lang} /></p>
             ))}
-            {sobre && <a href={dlRoutes.sobre[lang]} class="btn-link mt-6 inline-block">{c.more} →</a>}
+            {sobre && <a href={rutas.sobre[lang]} class="btn-link mt-6 inline-block">{c.more} →</a>}
           </div>
           {numeros.length > 0 && (
             <dl aria-label={c.numbers} class="grid grid-cols-3 gap-4 lg:grid-cols-1">
@@ -218,7 +232,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
                 <p class="eyebrow">{c.projects}</p>
                 <h2 id="proyectos" class="mt-2 text-h1">{c.projectsTitle}</h2>
               </div>
-              <a href={dlRoutes.investigacion[lang]} class="btn-link">{c.allProjects} →</a>
+              <a href={rutas.investigacion[lang]} class="btn-link">{c.allProjects} →</a>
             </div>
             <ul class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {proyectos.map((p, i) => (
@@ -231,7 +245,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
                     <h3 class="mt-3 text-h3"><T value={p.titulo} lang={lang} /></h3>
                     {p.resumen && <p class="mt-2 line-clamp-4 text-sm text-ink-soft"><T value={p.resumen} lang={lang} /></p>}
                     <p class="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5 text-sm">
-                      <a href={`${dlRoutes.investigacion[lang]}#proyectos`} class="btn-link">{c.more} →</a>
+                      <a href={`${rutas.investigacion[lang]}#proyectos`} class="btn-link">{c.more} →</a>
                       {enlaceProyecto(p) && <a href={rutaInterna(enlaceProyecto(p)!.url, lang)} class="btn-link">{enlaceProyecto(p)!.texto} {fuera(enlaceProyecto(p)!.url) ? "↗" : "→"}</a>}
                     </p>
                   </article>
@@ -255,7 +269,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
             </div>
             <div class="mt-10">
               <PersonCarousel personas={activos} lang={lang} label={c.team}>
-                <a slot="title" href={dlRoutes.equipo[lang]} class="btn-link">{c.allTeam} →</a>
+                <a slot="title" href={rutas.equipo[lang]} class="btn-link">{c.allTeam} →</a>
               </PersonCarousel>
             </div>
           </section>
@@ -271,12 +285,12 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
                 <p class="eyebrow">{c.news}</p>
                 <h2 id="novedades" class="mt-2 text-h1">{c.newsTitle}</h2>
               </div>
-              <a href={dlRoutes.novedades[lang]} class="btn-link">{c.allNews} →</a>
+              <a href={rutas.novedades[lang]} class="btn-link">{c.allNews} →</a>
             </div>
             <ul class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {noticias.slice(0, 3).map((n) => (
                 <li>
-                  <a href={rutaEntradaDl(n.slug)[lang]} class="group flex h-full flex-col">
+                  <a href={rutaEntrada(group, n.slug)[lang]} class="group flex h-full flex-col">
                     {n.portada ? <img src={imagenUrl(n.portada, 720, 450)} alt="" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" /> : <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />}
                     <time datetime={n.fecha} class="mt-4 font-tabular text-sm text-ink-soft">{formatFecha(n.fecha, lang)}</time>
                     <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{tituloEntrada(n)}</h3>
@@ -311,7 +325,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
   {/* ───────── La línea (páginas "Sobre" de Sanity) ───────── */}
   {vista.tipo === "sobre" && (
     <>
-      <PageIntro title={sobre ? tr(sobre.titulo) : dlTitles.sobre[lang]} />
+      <PageIntro title={sobre ? tr(sobre.titulo) : lineaTitles.sobre[lang]} />
       {sobre && !cuerpoDe(sobre).traducida && <Notice lang="en">{c.untranslated}</Notice>}
       <div class="mx-auto mt-12 max-w-page px-gutter">
         {sobre ? (
@@ -339,9 +353,9 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
   {/* ───────── Investigación: proyectos | publicaciones ───────── */}
   {vista.tipo === "investigacion" && (
     <>
-      <PageIntro title={dlTitles.investigacion[lang]} lead={c.leads.investigacion} />
+      <PageIntro title={lineaTitles.investigacion[lang]} lead={publicaciones.length ? c.leads.investigacion : c.leads.proyectos} />
       <div class="mx-auto mt-10 max-w-page px-gutter">
-        <Pestanas label={dlTitles.investigacion[lang]} tabs={[
+        <Pestanas label={lineaTitles.investigacion[lang]} tabs={[
           { id: "proyectos", label: c.tabs.proyectos, count: proyectos.length },
           ...(publicaciones.length ? [{ id: "publicaciones", label: c.tabs.publicaciones, count: publicaciones.length }] : []),
         ]}>
@@ -403,7 +417,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
                             <span>{c.pubTypes[p.tipo] ?? p.tipo}</span>
                             {p.enPrensa && <span class="rounded-full bg-group-soft px-2 py-0.5 text-group normal-case">{c.inPress}</span>}
                           </p>
-                          {p.cita ? <p class="mt-1 leading-snug">{p.cita}</p> : <p class="mt-1 leading-snug"><span class="font-display text-lg">{p.titulo}</span>. {p.autores}.{p.medio && <> <em>{p.medio}</em>.</>}</p>}
+                          {p.cita ? <p class="mt-1 leading-snug">{p.cita}</p> : <p class="mt-1 leading-snug"><span class="font-display text-lg">{p.titulo}</span>. {p.autores?.replace(/.$/, "")}.{p.medio && <> <em>{p.medio}</em>.</>}</p>}
                           {href && <a href={rutaInterna(href, lang)} class="mt-1 inline-block break-all font-tabular text-sm text-group hover:underline">{p.doi ? `doi.org/${p.doi}` : href.includes("cdn.sanity.io") ? `${c.download} ↓` : href.replace(/^https?:\/\//, "")}</a>}
                         </li>
                       );
@@ -421,7 +435,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
   {/* ───────── Recursos ───────── */}
   {vista.tipo === "recursos" && (
     <>
-      <PageIntro title={dlTitles.recursos[lang]} lead={c.leads.recursos} />
+      <PageIntro title={lineaTitles.recursos[lang]} lead={c.leads.recursos} />
       <div class="mx-auto mt-12 max-w-page px-gutter">
         {recursosPagina && <CuerpoSecciones bloques={cuerpoDe(recursosPagina).bloques} lang={lang} textLang={cuerpoDe(recursosPagina).traducida ? undefined : "es"} vinculos={vinculos} />}
         {recursos.length > 0 && (
@@ -458,9 +472,9 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
   {/* ───────── Novedades ───────── */}
   {vista.tipo === "novedades" && (
     <>
-      <PageIntro title={dlTitles.novedades[lang]} lead={c.leads.novedades} />
+      <PageIntro title={lineaTitles.novedades[lang]} lead={c.leads.novedades} />
       <div class="mx-auto mt-10 max-w-page px-gutter">
-        <Pestanas label={dlTitles.novedades[lang]} tabs={[
+        <Pestanas label={lineaTitles.novedades[lang]} tabs={[
           ...(noticias.length ? [{ id: "noticias", label: c.tabs.noticias, count: noticias.length }] : []),
           ...(blog.length ? [{ id: "blog", label: c.tabs.blog, count: blog.length }] : []),
         ]}>
@@ -470,7 +484,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
               <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                 {x.lista.map((n) => (
                   <li>
-                    <a href={rutaEntradaDl(n.slug)[lang]} class="group flex h-full flex-col">
+                    <a href={rutaEntrada(group, n.slug)[lang]} class="group flex h-full flex-col">
                       {n.portada ? <img src={imagenUrl(n.portada, 720, 450)} alt="" loading="lazy" class="aspect-[8/5] w-full rounded-card object-cover" /> : <div class="aspect-[8/5] w-full rounded-card bg-group-soft" />}
                       <time datetime={n.fecha} class="mt-4 font-tabular text-sm text-ink-soft">{formatFecha(n.fecha, lang)}</time>
                       <h3 class="mt-1 text-h3 group-hover:text-group" lang="es">{tituloEntrada(n)}</h3>
@@ -489,7 +503,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
   {/* ───────── Equipo ───────── */}
   {vista.tipo === "equipo" && (
     <>
-      <PageIntro title={dlTitles.equipo[lang]} lead={c.leads.equipo} />
+      <PageIntro title={lineaTitles.equipo[lang]} lead={c.leads.equipo} />
       <div class="mx-auto mt-12 max-w-page px-gutter">
         <p class="max-w-prose text-ink-soft">{c.teamLead}</p>
         <div class="mt-10"><EquipoSecciones equipo={equipo} lang={lang} /></div>
@@ -551,7 +565,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
         <p class="panel-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
           <span class="rounded-full bg-group-soft px-2 py-0.5 text-xs font-medium text-group">{c.kinds[entrada.tipo]}</span>
           <time datetime={entrada.fecha} class="font-tabular">{formatFecha(entrada.fecha, lang)}</time>
-          <a href={dlRoutes.novedades[lang]} class="btn-link">← {c.back} {dlTitles.novedades[lang]}</a>
+          <a href={rutas.novedades[lang]} class="btn-link">← {c.back} {lineaTitles.novedades[lang]}</a>
         </p>
       </PageIntro>
       {lang === "en" && <Notice lang="en">{c.untranslated}</Notice>}
@@ -562,7 +576,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
           <ul class="mt-4 space-y-5">
             {entradas.filter((e) => e.slug !== entrada.slug).slice(0, 4).map((e) => (
               <li>
-                <a href={rutaEntradaDl(e.slug)[lang]} class="group grid grid-cols-[5rem_1fr] items-start gap-3">
+                <a href={rutaEntrada(group, e.slug)[lang]} class="group grid grid-cols-[5rem_1fr] items-start gap-3">
                   {e.portada ? <img src={imagenUrl(e.portada, 200, 200)} alt="" loading="lazy" class="aspect-square w-full rounded-lg object-cover" /> : <span class="aspect-square w-full rounded-lg bg-group-soft" />}
                   <span>
                     <time datetime={e.fecha} class="block font-tabular text-xs text-ink-soft">{formatFecha(e.fecha, lang)}</time>

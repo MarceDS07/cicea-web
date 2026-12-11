@@ -84,24 +84,34 @@ export const edTitles: Record<EdRouteKey, Record<Lang, string>> = {
 };
 
 /**
- * Secciones de DESARROLLO DEL LENGUAJE, mismo armado que Evaluación del desarrollo.
- * La barra muestra solo las que tienen contenido en Sanity (ver ~/lib/lenguaje-rutas).
+ * Secciones de las líneas con el sitio común (views/Linea.astro): DESARROLLO DEL LENGUAJE y TECNOLOGÍA Y EDUCACIÓN.
+ * Mismo armado que Evaluación del desarrollo. La barra muestra solo las que tienen contenido en Sanity
+ * (ver ~/lib/lineas-rutas).
  */
-const DL = { es: withBase("/desarrollo-lenguaje"), en: withBase("/en/language-development") } as const;
-export const dlRoutes = {
-  inicio: { es: `${DL.es}/`, en: `${DL.en}/` },
-  /** Páginas de la sección "Sobre" cargadas en Sanity */
-  sobre: { es: `${DL.es}/la-linea/`, en: `${DL.en}/the-line/` },
-  /** Proyectos y publicaciones, en pestañas */
-  investigacion: { es: `${DL.es}/investigacion/`, en: `${DL.en}/research/` },
-  recursos: { es: `${DL.es}/recursos/`, en: `${DL.en}/resources/` },
-  novedades: { es: `${DL.es}/novedades/`, en: `${DL.en}/news/` },
-  equipo: { es: `${DL.es}/equipo/`, en: `${DL.en}/team/` },
-  paginas: { es: `${DL.es}/paginas/`, en: `${DL.en}/pages/` },
-} as const;
-export type DlRouteKey = keyof typeof dlRoutes;
+const rutasLinea = (baseEs: string, baseEn: string) => {
+  const ruta = (es: string, en: string) => ({ es: withBase(`${baseEs}/${es}`), en: withBase(`${baseEn}/${en}`) });
+  return {
+    inicio: ruta("", ""),
+    /** Páginas de la sección "Sobre" cargadas en Sanity */
+    sobre: ruta("la-linea/", "the-line/"),
+    /** Proyectos y publicaciones, en pestañas */
+    investigacion: ruta("investigacion/", "research/"),
+    recursos: ruta("recursos/", "resources/"),
+    novedades: ruta("novedades/", "news/"),
+    equipo: ruta("equipo/", "team/"),
+    paginas: ruta("paginas/", "pages/"),
+  };
+};
+export const lineaRoutes = {
+  "desarrollo-lenguaje": rutasLinea("/desarrollo-lenguaje", "/en/language-development"),
+  "tecnologia-educacion": rutasLinea("/tecnologia-educacion", "/en/technology-education"),
+};
+/** Líneas que usan el sitio común */
+export type LineaConSitio = keyof typeof lineaRoutes;
+export const esLineaConSitio = (g: string): g is LineaConSitio => g in lineaRoutes;
+export type LineaRouteKey = keyof ReturnType<typeof rutasLinea>;
 
-export const dlTitles: Record<DlRouteKey, Record<Lang, string>> = {
+export const lineaTitles: Record<LineaRouteKey, Record<Lang, string>> = {
   inicio: { es: "Inicio", en: "Home" },
   sobre: { es: "La línea", en: "The line" },
   investigacion: { es: "Investigación", en: "Research" },
@@ -137,7 +147,8 @@ export function rutaInterna(href: string, lang: Lang) {
       break;
     }
   }
-  const tabla = href.startsWith("/evaluacion-desarrollo/") ? edRoutes : href.startsWith("/desarrollo-lenguaje/") ? dlRoutes : undefined;
+  const grupo = href.split("/")[1];
+  const tabla = grupo === "evaluacion-desarrollo" ? edRoutes : esLineaConSitio(grupo) ? lineaRoutes[grupo] : undefined;
   if (lang === "en" && tabla) {
     const [ruta, hash = ""] = href.split("#");
     for (const k of Object.keys(tabla) as (keyof typeof tabla)[]) {

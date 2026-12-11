@@ -5,24 +5,23 @@
  * arriba y abajo.
  * Va fuera del panel para que `sticky` funcione en toda la página.
  * Sirve para el centro (`group="cicea"`, con sus secciones: Nosotros, Investigación…) y para cada grupo.
- * Las secciones solo aparecen donde ya existen (el centro, Cognición Numérica, Evaluación del desarrollo y
- * Desarrollo del lenguaje).
+ * En Desarrollo del lenguaje y Tecnología y educación, solo las secciones con contenido.
  */
 import DotMark from "@cicea/ui/DotMark.astro";
 import CiceaMark from "@cicea/ui/CiceaMark.astro";
 import IndiMark from "@cicea/ui/IndiMark.astro";
 import { groupById, type GroupId } from "@cicea/design-tokens/groups";
 import {
-  ciceaNav, ciceaRoutes, ciceaTitles, dlRoutes, dlTitles, edNav, edRoutes, edTitles, nav, otherLang, pageTitle, routes, useT, withBase,
-  type CiceaRouteKey, type DlRouteKey, type EdRouteKey, type Lang, type RouteKey,
+  ciceaNav, ciceaRoutes, ciceaTitles, edNav, edRoutes, edTitles, esLineaConSitio, lineaRoutes, lineaTitles, nav, otherLang, pageTitle, routes, useT, withBase,
+  type CiceaRouteKey, type LineaRouteKey, type EdRouteKey, type Lang, type RouteKey,
 } from "~/i18n/ui";
-import { dlNav } from "~/lib/lenguaje-rutas";
+import { navLinea } from "~/lib/lineas-rutas";
 
 interface Props {
   lang: Lang;
   group: GroupId | "cicea";
   paths: { es: string; en: string };
-  route?: RouteKey | CiceaRouteKey | EdRouteKey | DlRouteKey;
+  route?: RouteKey | CiceaRouteKey | EdRouteKey | LineaRouteKey;
   /** Hero colapsado: la barra va pegada al header, sin línea divisoria arriba */
   collapsed?: boolean;
   /** Hay header de CICEA encima (la barra colapsada puede redondearse arriba) */
@@ -43,8 +42,8 @@ const sections: { key: string; href: string; label: string }[] = isCicea
     ? nav.map((k) => ({ key: k, href: routes[k][lang], label: pageTitle(k, lang) }))
     : group === "evaluacion-desarrollo"
       ? edNav.map((k) => ({ key: k, href: edRoutes[k][lang], label: edTitles[k][lang] }))
-      : group === "desarrollo-lenguaje"
-        ? (await dlNav()).map((k) => ({ key: k, href: dlRoutes[k][lang], label: dlTitles[k][lang] }))
+      : esLineaConSitio(group)
+        ? (await navLinea(group)).map((k) => ({ key: k, href: lineaRoutes[group][k][lang], label: lineaTitles[k][lang] }))
         : [];
 const navLabel = isCicea
   ? lang === "es" ? "Secciones de CICEA" : "CICEA sections"

@@ -1,0 +1,9 @@
+---
+/** Sitio de Tecnología y educación: todas sus páginas, desde Sanity (ver ~/lib/lineas-rutas). */
+import Linea from "~/views/Linea.astro";
+import { rutasDeLinea } from "~/lib/lineas-rutas";
+
+export const getStaticPaths = () => rutasDeLinea("tecnologia-educacion", "en");
+const { vista, paths, route } = Astro.props;
+---
+<Linea lang="en" group="tecnologia-educacion" vista={vista} paths={paths} route={route} />

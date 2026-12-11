@@ -180,7 +180,7 @@ export const lineas: Linea[] = [
           { es: "A partir de 2016 se obtiene financiación en el marco del Fondo Sectorial de Educación: Inclusión Digital de la Agencia Nacional de Investigación e Innovación y la Fundación Centro Ceibal. A partir de ese momento se consolida un equipo de trabajo con investigadores de las Facultades de Arquitectura, Diseño y Urbanismo, Información y Comunicación, Ingeniería y Psicología, junto con investigadores de la Universidad Pompeu Fabra de Barcelona (Grupo GTI)." },
           { es: "Entre 2016 y 2017 el equipo desarrolló el dispositivo que fue bautizado CETA (Ceibal Tangible) y el videojuego BrUNO. La realización de este videojuego requirió un gran esfuerzo interdisciplinario que necesitó de elaboración teórica acerca de bases cognitivas de las matemáticas, teoría de videojuegos, diseño y producción de piezas, programación informática y la creación de una narrativa con su arte gráfico." },
         ],
-        enlaces: [{ texto: "CETA", url: "https://www.ceta.edu.uy/" }],
+        enlaces: [{ texto: "CETA", url: "https://ceta.edu.uy/" }],
       },
       {
         titulo: { es: "Programando Robots jugando con el entorno" },

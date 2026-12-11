@@ -5,7 +5,7 @@
  *
  *   const d = await evaluacionDesarrollo();
  *
- * La misma consulta sirve para cualquier línea con sitio propio (Desarrollo del lenguaje): sitioLinea(g).
+ * La misma consulta sirve para las líneas con el sitio común (Desarrollo del lenguaje y Tecnología y educación): sitioLinea(g).
  */
 import type { GroupId } from "@cicea/design-tokens/groups";
 import { consultar, enCache } from "~/lib/sanity";
@@ -90,7 +90,7 @@ const CUERPO = (campo: string) => `${campo}[]{..., _type == "imagenConTexto" => 
 
 const QUERY = /* groq */ `{
   "linea": *[_type == "linea" && grupo == $g][0] {
-    resumen${L_}, "descripcion": descripcion[]${L_}, sitioNombre, sitioTitulo${L_}, sitioBajada${L_}, sitioEmail, "imagen": ${IMG("imagen")},
+    resumen${L_}, investigacion${L_}, "descripcion": descripcion[]${L_}, sitioNombre, sitioTitulo${L_}, sitioBajada${L_}, sitioEmail, "imagen": ${IMG("imagen")},
     "destacados": sitioDestacados[]{titulo${L_}, texto${L_}, "boton": boton{texto, url}}
   },
   "paginas": *[_type == "pagina" && grupo == $g] | order(orden asc) {
@@ -122,6 +122,7 @@ const QUERY = /* groq */ `{
 type Respuesta = {
   linea?: {
     resumen?: L;
+    investigacion?: L;
     descripcion?: L[];
     sitioNombre?: string;
     sitioTitulo?: L;

@@ -1,9 +1,8 @@
 /**
- * Contenido del CENTRO (CICEA en general) y de cada línea, leído de Sanity.
+ * Contenido del CENTRO (CICEA en general), leído de Sanity. El de cada línea está en ~/datos/evaluacion-desarrollo (sitioLinea).
  * Se edita en el Studio → sección "CICEA" y en las fichas de "Personas".
  *
  *   const { config, lineas, novedades, … } = await cicea();   portada y secciones del centro
- *   const { linea, proyectos, equipo } = await lineaDe(g);      página de una línea
  */
 import type { GroupId } from "@cicea/design-tokens/groups";
 import { groups } from "@cicea/design-tokens/groups";
@@ -153,49 +152,6 @@ export const cicea = enCache(async () => {
     ),
   };
 });
-
-/* ───────────── Página de una línea ───────────── */
-
-const QUERY_LINEA = /* groq */ `{
-  "linea": *[_type == "linea" && grupo == $g][0] {
-    grupo, resumen${L_}, "descripcion": descripcion[]${L_}, "imagen": ${IMG("imagen")}, sitioWeb
-  },
-  "proyectos": *[_type == "proyecto" && grupo == $g] | order(orden asc) {
-    titulo${L_}, sigla, resumen${L_}, "descripcion": descripcion[]${L_}, "enlaces": enlaces[]{texto, url},
-    "logo": ${IMG("logo")}, "imagen": ${IMG("imagen")}
-  },
-  "equipo": *[_type == "persona" && $g in participaciones[].grupo] {
-    ${PERSONA}, "p": participaciones[grupo == $g][0]{categoria, orden}
-  }
-}`;
-
-type RespuestaLinea = {
-  linea?: Linea;
-  proyectos: ProyectoLinea[];
-  equipo: (Integrante & { p?: { categoria?: CategoriaEquipo; orden?: number } })[];
-};
-
-const ORDEN_CATEGORIA: CategoriaEquipo[] = ["coordinacion", "investigacion", "estudiante", "externo", "alumni"];
-
-async function cargarLinea(g: GroupId) {
-  const r = await consultar<RespuestaLinea>(QUERY_LINEA, { g });
-  const equipo = r.equipo
-    .map(({ p, ...persona }) => ({ ...persona, categoria: p?.categoria ?? "investigacion", orden: p?.orden ?? 999 }))
-    .sort(
-      (a, b) =>
-        ORDEN_CATEGORIA.indexOf(a.categoria) - ORDEN_CATEGORIA.indexOf(b.categoria) ||
-        a.orden - b.orden ||
-        a.nombre.localeCompare(b.nombre, "es"),
-    );
-  return { ...r, equipo };
-}
-
-const lineas = new Map<GroupId, () => ReturnType<typeof cargarLinea>>();
-/** Contenido de una línea: su texto, sus proyectos y su equipo (una consulta por línea y por build) */
-export function lineaDe(g: GroupId) {
-  if (!lineas.has(g)) lineas.set(g, enCache(() => cargarLinea(g)));
-  return lineas.get(g)!();
-}
 
 /** URL de una imagen de Sanity con tamaño y formato óptimos */
 export function imagenUrl(url: string | undefined, ancho: number, alto?: number) {

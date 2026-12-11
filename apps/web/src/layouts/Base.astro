@@ -15,14 +15,14 @@ import { groupById, groups, type GroupId } from "@cicea/design-tokens/groups";
 import GroupNav from "~/components/GroupNav.astro";
 import SiteFooter from "~/components/SiteFooter.astro";
 import Splash from "~/components/Splash.astro";
-import { useT, withBase, type CiceaRouteKey, type DlRouteKey, type EdRouteKey, type Lang, type RouteKey } from "~/i18n/ui";
+import { useT, withBase, type CiceaRouteKey, type LineaRouteKey, type EdRouteKey, type Lang, type RouteKey } from "~/i18n/ui";
 
 interface Props {
   lang: Lang;
   /** Grupo de la página, o "cicea" para la portada general de CICEA */
   group?: GroupId | "cicea";
   paths: { es: string; en: string };
-  route?: RouteKey | CiceaRouteKey | EdRouteKey | DlRouteKey;
+  route?: RouteKey | CiceaRouteKey | EdRouteKey | LineaRouteKey;
   title?: string;
   description?: string;
   image?: string;

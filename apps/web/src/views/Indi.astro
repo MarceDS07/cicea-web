@@ -400,7 +400,7 @@ const hermanas = pagina
                           <span>{c.pubTypes[p.tipo] ?? p.tipo}</span>
                           {p.enPrensa && <span class="rounded-full bg-group-soft px-2 py-0.5 text-group normal-case">{c.inPress}</span>}
                         </p>
-                        {p.cita ? <p class="mt-1 leading-snug">{p.cita}</p> : <p class="mt-1 leading-snug"><span class="font-display text-lg">{p.titulo}</span>. {p.autores}.{p.medio && <> <em>{p.medio}</em>.</>}</p>}
+                        {p.cita ? <p class="mt-1 leading-snug">{p.cita}</p> : <p class="mt-1 leading-snug"><span class="font-display text-lg">{p.titulo}</span>. {p.autores?.replace(/.$/, "")}.{p.medio && <> <em>{p.medio}</em>.</>}</p>}
                         {href && <a href={rutaInterna(href, lang)} class="mt-1 inline-block break-all font-tabular text-sm text-group hover:underline">{p.doi ? `doi.org/${p.doi}` : href.includes("cdn.sanity.io") ? `${c.download} ↓` : href.replace(/^https?:\/\//, "")}</a>}
                       </li>
                     );
