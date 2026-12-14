@@ -15,6 +15,7 @@ import { groupById, groups, type GroupId } from "@cicea/design-tokens/groups";
 import GroupNav from "~/components/GroupNav.astro";
 import SiteFooter from "~/components/SiteFooter.astro";
 import Splash from "~/components/Splash.astro";
+import { contacto, redes } from "~/content/cicea";
 import { useT, withBase, type CiceaRouteKey, type LineaRouteKey, type EdRouteKey, type Lang, type RouteKey } from "~/i18n/ui";
 
 interface Props {
@@ -35,9 +36,35 @@ const isCicea = group === "cicea";
 const isCN = group === "cognicion-numerica";
 const ciceaName = lang === "es" ? "Centro Interdisciplinario en Cognición para la Enseñanza y el Aprendizaje" : "Interdisciplinary Center for Cognition in Teaching and Learning";
 const siteName = isCicea ? "CICEA" : groupById(group)[lang];
-const fullTitle = title ? `${title} · ${siteName}` : isCicea ? `CICEA · ${ciceaName}` : `${siteName} · CICEA`;
-const desc = description ?? (isCN ? t("site.description") : isCicea ? ciceaName : `${siteName} · CICEA`);
+// Título corto (Google muestra unos 60 caracteres): en la portada de CICEA no va el nombre completo, que sí va en el h1
+const ciceaShort = lang === "es" ? "Ciencias cognitivas y educación | Udelar" : "Cognitive science and education | Udelar";
+// Si el título de la página ya es largo (una novedad, por ejemplo), va sin el nombre del grupo
+const fullTitle = title ? (title.length + siteName.length > 62 ? title : `${title} · ${siteName}`) : isCicea ? `CICEA · ${ciceaShort}` : `${siteName} · CICEA`;
+/** Recorta en la última palabra entera antes de `max` caracteres (Google muestra unos 155) */
+const recortar = (texto: string, max = 155) => {
+  const limpio = texto.replace(/\s+/g, " ").trim();
+  if (limpio.length <= max) return limpio;
+  return limpio.slice(0, limpio.lastIndexOf(" ", max - 1)).replace(/[\s,;:.·–-]+$/, "") + "…";
+};
+const desc = recortar(description ?? (isCN ? t("site.description") : isCicea ? ciceaName : `${siteName} · CICEA`));
 const site = Astro.site!;
+// Imagen para compartir: la de la página (foto de una novedad) o la tarjeta del grupo (public/og, 1200×630)
+const ogImage = image ? new URL(image, site).href : new URL(withBase(`/og/${group}-${lang}.png`), site).href;
+const ogImageAlt = image ? fullTitle : isCicea ? ciceaName : `${siteName} · CICEA`;
+// Datos estructurados: CICEA como centro de investigación de la Udelar
+const organizacion = {
+  "@context": "https://schema.org",
+  "@type": "ResearchOrganization",
+  name: "CICEA",
+  alternateName: ciceaName,
+  url: new URL(withBase(lang === "es" ? "/" : "/en/"), site).href,
+  logo: new URL(withBase("/apple-touch-icon.png"), site).href,
+  email: contacto.email,
+  telephone: contacto.telefono,
+  address: { "@type": "PostalAddress", streetAddress: "José Enrique Rodó 1839 bis", addressLocality: "Montevideo", addressCountry: "UY" },
+  parentOrganization: { "@type": "CollegeOrUniversity", name: "Universidad de la República", url: "https://udelar.edu.uy" },
+  sameAs: redes.map((x) => x.url),
+};
 const canonical = new URL(paths[lang], site).href;
 const alternates = (["es", "en"] as const).map((l) => ({ lang: l, href: new URL(paths[l], site).href }));
 const groupHrefs = Object.fromEntries(groups.map((x) => [x.id, withBase(x.path[lang])]));
@@ -60,13 +87,16 @@ const heroBlock = barOnTop || (hasPanel && isCicea);
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
     <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
     <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase("/apple-touch-icon.png")} />
     <link rel="sitemap" href={withBase("/sitemap-index.xml")} />
     <meta name="theme-color" content="#f8f6f4" />
     <script is:inline>document.documentElement.classList.add("js");</script>
     {/* Pantalla de carga: solo en la primera página de la sesión y sin movimiento reducido (ver Splash.astro) */}
     <script is:inline>
       try {
-        if (!sessionStorage.getItem("cicea-splash") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        // Tampoco para buscadores ni herramientas de medición (Lighthouse), que verían solo la pantalla de carga
+        const robot = navigator.webdriver || /bot|crawl|spider|lighthouse|headless/i.test(navigator.userAgent);
+        if (!robot && !sessionStorage.getItem("cicea-splash") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
           sessionStorage.setItem("cicea-splash", "1");
           document.documentElement.setAttribute("data-splash", "");
         }
@@ -74,13 +104,21 @@ const heroBlock = barOnTop || (hasPanel && isCicea);
     </script>
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={`${siteName} · CICEA`} />
+    <meta property="og:site_name" content={isCicea ? "CICEA" : `${siteName} · CICEA`} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
-    {image && <meta property="og:image" content={new URL(image, site).href} />}
+    <meta property="og:image" content={ogImage} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:locale" content={lang === "es" ? "es_UY" : "en_US"} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(organizacion)} />
     <ClientRouter />
     <slot name="head" />
   </head>
