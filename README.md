@@ -42,9 +42,13 @@ estructura), volver a publicarlo con `npx sanity deploy` desde `apps/studio`.
 
 ## Publicación
 
-Cada cambio que se sube a la rama `main` se compila y se publica solo en GitHub Pages
-(`.github/workflows/deploy.yml`). La dirección y la ruta base las define GitHub Pages; con un dominio propio,
-el sitio queda en la raíz sin cambiar nada del código.
+El sitio está en https://cicea.ei.udelar.edu.uy, en el servidor de CICEA (contenedor `cicea-web_container`,
+carpeta `/home/dockers/www/cicea-web`; el código está clonado en `src/` y el Dockerfile lo compila).
+Cada cambio que se sube a la rama `main` se publica solo (`.github/workflows/deploy.yml`): GitHub comprueba
+que compile y entra al servidor con una clave SSH (secreto `CICEA_SSH_KEY`) que solo puede correr
+`~/actualizar-web.sh`, que trae el código, vuelve a leer Sanity y recompila el contenedor. Para hacerlo a mano,
+correr ese script en el servidor. Las redirecciones (www y direcciones del WordPress anterior) están en
+`apps/web/public/.htaccess`. Antes el sitio se publicaba en GitHub Pages; se dio de baja el 15 dic. 2026.
 
 ### Publicar al editar en Sanity
 

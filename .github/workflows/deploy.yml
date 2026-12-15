@@ -1,7 +1,7 @@
-# Compila el sitio y lo publica en GitHub Pages y en el servidor de CICEA en cada cambio de la rama main.
-# También se puede lanzar a mano (Actions → "Publicar en GitHub Pages" → Run workflow)
-# o desde un webhook (por ejemplo, al publicar en Sanity) con un repository_dispatch "publicar".
-name: Publicar en GitHub Pages
+# Compila el sitio y lo publica en el servidor de CICEA (cicea.ei.udelar.edu.uy) en cada cambio de la rama main.
+# También se puede lanzar a mano (Actions → "Publicar el sitio" → Run workflow)
+# o desde un webhook (al publicar en Sanity) con un repository_dispatch "publicar".
+name: Publicar el sitio
 
 on:
   push:
@@ -12,14 +12,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: servidor
   cancel-in-progress: false
 
 jobs:
+  # Prueba de que el sitio compila: si falla, el servidor no se toca
   build:
     runs-on: ubuntu-latest
     steps:
@@ -30,40 +29,18 @@ jobs:
           node-version: 22
           cache: npm
 
-      - id: pages
-        uses: actions/configure-pages@v6
-
       - run: npm ci
 
-      # La dirección y la ruta base las da GitHub Pages (p. ej. https://usuario.github.io y /cicea-web)
       - run: npm run build
         env:
-          SITE_URL: ${{ steps.pages.outputs.origin }}
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          SITE_URL: https://cicea.ei.udelar.edu.uy
+          BASE_PATH: ""
 
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: apps/web/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
-
-  # Sitio oficial (cicea.ei.udelar.edu.uy): el servidor de CICEA trae el código de main, vuelve a leer
-  # Sanity y recompila el contenedor. Entra con una clave que solo puede correr ~/actualizar-web.sh.
-  # Va después de "build": si el sitio no compila acá, no se toca el servidor.
+  # El servidor trae el código de main, vuelve a leer Sanity y recompila el contenedor.
+  # Entra con una clave que solo puede correr ~/actualizar-web.sh (secreto CICEA_SSH_KEY).
   servidor:
     needs: build
     runs-on: ubuntu-latest
-    concurrency:
-      group: servidor
-      cancel-in-progress: false
     steps:
       - name: Actualizar cicea.ei.udelar.edu.uy
         env:

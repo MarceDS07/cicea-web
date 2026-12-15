@@ -4,8 +4,8 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
-// Dominio y ruta base: en local, la raíz de localhost. En GitHub Pages los define el workflow
-// (SITE_URL=https://marceds07.github.io, BASE_PATH=/cicea-web). Con dominio propio, BASE_PATH queda vacío.
+// Dominio y ruta base: en local, la raíz de localhost. En el servidor los define el Dockerfile
+// (SITE_URL=https://cicea.ei.udelar.edu.uy, BASE_PATH vacío). BASE_PATH sirve para alojarlo en una subcarpeta.
 const SITE = process.env.SITE_URL ?? "http://localhost:4321";
 const BASE = (process.env.BASE_PATH ?? "").replace(/\/$/, "");
 
