@@ -1,0 +1,10 @@
+# Redirecciones del servidor de CICEA (Apache, con mod_alias). GitHub Pages ignora este archivo.
+
+# www.cicea... → cicea... (una sola dirección para Google)
+<If "%{HTTP_HOST} == 'www.cicea.ei.udelar.edu.uy'">
+  Redirect 301 "https://cicea.ei.udelar.edu.uy%{REQUEST_URI}"
+</If>
+
+# Notas del WordPress anterior: /AAAA/MM/DD/<nombre>/ → /novedades/<nombre>/
+# (el sitio también tiene páginas de redirección en esas direcciones, por si este archivo no se aplica)
+RedirectMatch 301 "^/\d{4}/\d{2}/\d{2}/([^/]+)/?$" "/novedades/$1/"
