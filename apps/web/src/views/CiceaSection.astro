@@ -13,7 +13,7 @@ import DotDivider from "@cicea/ui/DotDivider.astro";
 import EventCard from "@cicea/ui/EventCard.astro";
 import { groupById } from "@cicea/design-tokens/groups";
 import { ciceaRoutes, ciceaTitles, rutaInterna, withBase, type CiceaRouteKey, type Lang } from "~/i18n/ui";
-import { cicea, formatFecha, imagenUrl, type PublicacionCentro } from "~/datos/cicea";
+import { cicea, formatFecha, imagenUrl, rutaNovedad, type PublicacionCentro } from "~/datos/cicea";
 
 interface Props {
   lang: Lang;
@@ -36,7 +36,7 @@ const c = {
     goLine: "Ver la línea y su equipo",
     lineSite: "Sitio propio",
     kinds: { blog: "Blog", actividad: "Actividad", formacion: "Curso" },
-    readMore: "Leer en el sitio actual",
+    readMore: "Leer más",
     external: "abre en otro sitio",
     website: "Ir al sitio de la maestría",
     courses: "Cursos",
@@ -63,7 +63,7 @@ const c = {
     goLine: "See the line and its team",
     lineSite: "Own website",
     kinds: { blog: "Blog", actividad: "Activity", formacion: "Course" },
-    readMore: "Read on the current site",
+    readMore: "Read more",
     external: "opens another site",
     website: "Visit the master's website",
     courses: "Courses",
@@ -205,8 +205,7 @@ const telefonoHref = config.telefono && `tel:${config.telefono.replace(/[^\d+]/g
                   kind={cu.curso?.modalidad ?? c.course}
                   date={cu.curso?.inicio ? `${c.startsLabel}: ${cu.curso.inicio}` : formatFecha(cu.fecha, lang)}
                   datetime={cu.fecha}
-                  href={cu.fuente}
-                  externalLabel={c.external}
+                  href={rutaNovedad(cu.slug)[lang]}
                   footLabel={cu.curso?.destinatarios ? c.forLabel : undefined}
                   foot={cu.curso?.destinatarios}
                 />
@@ -231,11 +230,9 @@ const telefonoHref = config.telefono && `tel:${config.telefono.replace(/[^\d+]/g
                 <span class="rounded-full bg-group-soft px-2 py-0.5 font-sans text-xs font-medium text-group">{c.kinds[n.tipo]}</span>
                 <time datetime={n.fecha}>{formatFecha(n.fecha, lang)}</time>
               </p>
-              <h2 class="mt-2 text-h3" lang="es">{n.titulo}</h2>
+              <h2 class="mt-2 text-h3" lang="es"><a href={rutaNovedad(n.slug)[lang]} class="hover:underline">{n.titulo}</a></h2>
               {n.extracto && <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{n.extracto}</p>}
-              {n.fuente && (
-                <a href={n.fuente} class="btn-link mt-3 inline-block text-sm">{c.readMore} ↗<span class="sr-only"> ({c.external})</span></a>
-              )}
+              <a href={rutaNovedad(n.slug)[lang]} class="btn-link mt-3 inline-block text-sm" aria-hidden="true" tabindex="-1">{c.readMore} →</a>
             </article>
           </li>
         ))}

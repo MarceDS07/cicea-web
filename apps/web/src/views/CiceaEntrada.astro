@@ -1,0 +1,62 @@
+---
+/**
+ * Página de una novedad o curso del centro (/novedades/<slug>/). Antes estas entradas solo enlazaban
+ * al WordPress anterior; sus direcciones viejas redirigen acá (pages/[...anterior].astro).
+ */
+import Base from "~/layouts/Base.astro";
+import PageIntro from "~/components/PageIntro.astro";
+import Cuerpo from "~/components/Cuerpo.astro";
+import Notice from "~/components/Notice.astro";
+import { ciceaRoutes, ciceaTitles, type Lang } from "~/i18n/ui";
+import { cicea, formatFecha, imagenUrl, rutaNovedad } from "~/datos/cicea";
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const { novedades, cursos } = await cicea();
+const todas = [...novedades, ...cursos];
+const entrada = todas.find((e) => e.slug === slug)!;
+const esCurso = entrada.tipo === "formacion";
+// Los cursos vuelven a Docencia; el resto, a Novedades
+const seccion = esCurso ? "docencia" : "novedades";
+const c = {
+  es: { kinds: { blog: "Blog", actividad: "Actividad", formacion: "Curso" }, back: "Volver a", more: esCurso ? "Más cursos" : "Más novedades", untranslated: "" },
+  en: { kinds: { blog: "Blog", actividad: "Activity", formacion: "Course" }, back: "Back to", more: esCurso ? "More courses" : "More news", untranslated: "This page has not been translated yet: it is shown in Spanish." },
+}[lang];
+const otras = (esCurso ? cursos : novedades).filter((e) => e.slug !== slug).slice(0, 4);
+---
+<Base lang={lang} group="cicea" route={seccion} paths={rutaNovedad(slug)} title={entrada.titulo} description={entrada.extracto} image={entrada.portada}>
+  <article>
+    <PageIntro title={entrada.titulo}>
+      <p class="panel-in mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-soft">
+        <span class="rounded-full bg-group-soft px-2 py-0.5 text-xs font-medium text-group">{c.kinds[entrada.tipo]}</span>
+        <time datetime={entrada.fecha} class="font-tabular">{formatFecha(entrada.fecha, lang)}</time>
+        <a href={ciceaRoutes[seccion][lang]} class="btn-link">← {c.back} {ciceaTitles[seccion][lang]}</a>
+      </p>
+    </PageIntro>
+    {lang === "en" && <Notice lang="en">{c.untranslated}</Notice>}
+    <div class="mx-auto mt-12 grid max-w-page gap-12 px-gutter lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div>
+        {entrada.portada && <img src={imagenUrl(entrada.portada, 1100, 690)} alt="" class="mb-10 aspect-[16/10] w-full max-w-prose rounded-card object-cover" />}
+        <Cuerpo bloques={entrada.cuerpo} lang={lang} textLang={lang === "en" ? "es" : undefined} />
+      </div>
+      {otras.length > 0 && (
+        <aside aria-labelledby="mas" class="lg:sticky lg:top-28 lg:self-start">
+          <h2 id="mas" class="eyebrow">{c.more}</h2>
+          <ul class="mt-4 space-y-5">
+            {otras.map((e) => (
+              <li>
+                <a href={rutaNovedad(e.slug)[lang]} class="group grid grid-cols-[5rem_1fr] items-start gap-3">
+                  {e.portada ? <img src={imagenUrl(e.portada, 200, 200)} alt="" loading="lazy" class="aspect-square w-full rounded-lg object-cover" /> : <span class="aspect-square w-full rounded-lg bg-group-soft" />}
+                  <span>
+                    <time datetime={e.fecha} class="block font-tabular text-xs text-ink-soft">{formatFecha(e.fecha, lang)}</time>
+                    <span class="mt-1 line-clamp-3 text-sm leading-snug group-hover:text-group" lang="es">{e.titulo}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+  </article>
+</Base>

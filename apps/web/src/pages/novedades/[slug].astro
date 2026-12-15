@@ -1,0 +1,9 @@
+---
+import CiceaEntrada from "~/views/CiceaEntrada.astro";
+import { cicea } from "~/datos/cicea";
+export async function getStaticPaths() {
+  const { novedades, cursos } = await cicea();
+  return [...novedades, ...cursos].map((e) => ({ params: { slug: e.slug } }));
+}
+---
+<CiceaEntrada lang="es" slug={Astro.params.slug!} />

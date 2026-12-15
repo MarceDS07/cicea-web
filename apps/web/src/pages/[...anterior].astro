@@ -1,0 +1,29 @@
+---
+/**
+ * Direcciones del WordPress anterior de CICEA (/2026/03/06/<slug>/): llevan a la página nueva de cada
+ * novedad o curso, para no romper enlaces de buscadores, redes y otros sitios. Es una redirección en la
+ * página (el sitio es estático); lo ideal es que el servidor web además responda con un 301.
+ */
+import { cicea, rutaNovedad } from "~/datos/cicea";
+export async function getStaticPaths() {
+  const { novedades, cursos } = await cicea();
+  return [...novedades, ...cursos]
+    .filter((e) => e.fuente && /(^|\.)cicea\.ei\.udelar\.edu\.uy$/.test(new URL(e.fuente).host))
+    .map((e) => ({ params: { anterior: new URL(e.fuente!).pathname.replace(/^\/|\/$/g, "") }, props: { destino: rutaNovedad(e.slug).es } }))
+    .filter((x) => /^\d{4}\/\d{2}\/\d{2}\//.test(x.params.anterior));
+}
+const destino = new URL(Astro.props.destino, Astro.site).href;
+---
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="utf-8" />
+    <title>Esta página se mudó</title>
+    <link rel="canonical" href={destino} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${destino}`} />
+  </head>
+  <body>
+    <p>Esta página se mudó a <a href={destino}>{destino}</a>.</p>
+  </body>
+</html>

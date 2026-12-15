@@ -7,7 +7,9 @@
 import type { GroupId } from "@cicea/design-tokens/groups";
 import { groups } from "@cicea/design-tokens/groups";
 import { consultar, enCache } from "~/lib/sanity";
+import { withBase } from "~/i18n/ui";
 import type { L } from "~/content/comun";
+import type { Bloque } from "~/datos/evaluacion-desarrollo";
 export { formatFecha, type L } from "~/content/comun";
 
 export interface Configuracion {
@@ -39,11 +41,14 @@ export interface Linea {
 
 export interface Entrada {
   titulo: string;
+  /** Dirección de su página en este sitio: /novedades/<slug>/ */
+  slug: string;
+  cuerpo: Bloque[];
   fecha: string;
   tipo: "blog" | "actividad" | "formacion";
   portada?: string;
   extracto: string;
-  /** Dirección de la entrada en el sitio actual de CICEA */
+  /** Dirección que tenía en el WordPress anterior de CICEA: se redirige a su página (ver pages/[...anterior].astro) */
   fuente?: string;
   curso?: { inicio?: string; finalizado?: boolean; destinatarios?: string; modalidad?: string };
 }
@@ -84,7 +89,7 @@ export type CategoriaEquipo = "coordinacion" | "investigacion" | "estudiante" | 
 
 const L_ = "{es, en}";
 const IMG = (campo: string) => `${campo}.asset->url`;
-const ENTRADA = `titulo, fecha, tipo, "portada": ${IMG("portada")}, "texto": coalesce(resumen, pt::text(cuerpo)), fuente, curso`;
+const ENTRADA = `titulo, "slug": slug.current, "cuerpo": coalesce(cuerpo, []), fecha, tipo, "portada": ${IMG("portada")}, "texto": coalesce(resumen, pt::text(cuerpo)), fuente, curso`;
 /** Campos de una persona para las tarjetas */
 export const PERSONA = `nombre, formacion, "foto": ${IMG("foto")}, cargo${L_}, descripcion${L_}, cvuy`;
 const ACTIVOS = `["coordinacion", "investigacion"]`;
@@ -135,6 +140,9 @@ function extracto(texto = "", largo = 200) {
 
 const ordenGrupo = (g?: GroupId) => (g ? groups.findIndex((x) => x.id === g) : 99);
 const conExtracto = ({ texto, ...resto }: ConTexto<Entrada>): Entrada => ({ ...resto, extracto: extracto(texto) });
+
+/** Página de una novedad o curso del centro */
+export const rutaNovedad = (slug: string) => ({ es: withBase(`/novedades/${slug}/`), en: withBase(`/en/news/${slug}/`) });
 const esCoDirector = (p: Integrante) => /co-?director/i.test(p.cargo?.es ?? "");
 
 export const cicea = enCache(async () => {

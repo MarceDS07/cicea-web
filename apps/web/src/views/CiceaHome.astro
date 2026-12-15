@@ -13,7 +13,7 @@ import SemicircleField from "@cicea/ui/SemicircleField.astro";
 import HeroVideo from "~/components/HeroVideo.astro";
 import { groupById } from "@cicea/design-tokens/groups";
 import { ciceaRoutes, withBase, type Lang } from "~/i18n/ui";
-import { cicea, formatFecha, imagenUrl } from "~/datos/cicea";
+import { cicea, formatFecha, imagenUrl, rutaNovedad } from "~/datos/cicea";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -215,7 +215,7 @@ const [lead, ...rest] = novedades;
             <time datetime={lead.fecha}>{formatFecha(lead.fecha, lang)}</time>
           </p>
           <h3 class="mt-1 text-h2" lang="es">
-            {lead.fuente ? <a href={lead.fuente} class="hover:underline">{lead.titulo}<span class="sr-only"> ({c.external})</span></a> : lead.titulo}
+            <a href={rutaNovedad(lead.slug)[lang]} class="hover:underline">{lead.titulo}</a>
           </h3>
           {lead.extracto && <p class="mt-3 max-w-prose text-ink-soft" lang="es">{lead.extracto}</p>}
         </article>
@@ -230,7 +230,7 @@ const [lead, ...rest] = novedades;
               <div>
                 <p class="font-tabular text-sm text-ink-soft"><time datetime={p.fecha}>{formatFecha(p.fecha, lang)}</time></p>
                 <h3 class="mt-1 text-h3" lang="es">
-                  {p.fuente ? <a href={p.fuente} class="hover:underline">{p.titulo}<span class="sr-only"> ({c.external})</span></a> : p.titulo}
+                  <a href={rutaNovedad(p.slug)[lang]} class="hover:underline">{p.titulo}</a>
                 </h3>
                 {p.extracto && <p class="mt-2 line-clamp-3 text-sm text-ink-soft" lang="es">{p.extracto}</p>}
               </div>
