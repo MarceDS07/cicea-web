@@ -163,6 +163,13 @@ export const persona = defineType({
       initialValue: false,
     }),
     defineField({
+      name: "ordenPortada",
+      title: "Orden en la portada",
+      description: "Menor = aparece antes. Sin número, va después de los que tienen, con la dirección primero y el resto en el orden de las líneas.",
+      type: "number",
+      hidden: ({ document }) => !document?.destacada,
+    }),
+    defineField({
       name: "participaciones",
       title: "Grupos en los que participa",
       type: "array",

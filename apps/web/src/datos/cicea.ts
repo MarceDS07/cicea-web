@@ -111,7 +111,7 @@ const QUERY = /* groq */ `{
   "cursos": *[_type == "entrada" && tipo == "formacion"] | order(fecha desc) {${ENTRADA}},
   // Dirección del centro e investigadores principales ("Mostrar en la portada del centro")
   "destacadas": *[_type == "persona" && destacada == true] {
-    ${PERSONA}, "grupo": participaciones[categoria == "coordinacion"][0].grupo
+    ${PERSONA}, ordenPortada, "grupo": participaciones[categoria == "coordinacion"][0].grupo
   },
   "totalIntegrantes": count(*[_type == "persona" && count(participaciones[categoria in ${ACTIVOS}]) > 0]),
   "publicaciones": *[_type == "publicacion" && tipo != "registro"] | order(anio desc, orden asc) {
@@ -126,7 +126,7 @@ type Respuesta = {
   lineas: Linea[];
   novedades: ConTexto<Entrada>[];
   cursos: ConTexto<Entrada>[];
-  destacadas: (Integrante & { grupo?: GroupId })[];
+  destacadas: (Integrante & { grupo?: GroupId; ordenPortada?: number })[];
   totalIntegrantes: number;
   publicaciones: PublicacionCentro[];
 };
@@ -154,9 +154,13 @@ export const cicea = enCache(async () => {
     lineas: r.lineas.sort((a, b) => ordenGrupo(a.grupo) - ordenGrupo(b.grupo)),
     novedades: r.novedades.map(conExtracto),
     cursos: r.cursos.map(conExtracto),
-    // Codirección primero; después, los investigadores principales en el orden de las líneas
+    // Primero, quienes tienen "Orden en la portada" (menor antes); después, la codirección
+    // y los investigadores principales en el orden de las líneas
     destacadas: r.destacadas.sort(
-      (a, b) => Number(esCoDirector(b)) - Number(esCoDirector(a)) || ordenGrupo(a.grupo) - ordenGrupo(b.grupo),
+      (a, b) =>
+        (a.ordenPortada ?? Infinity) - (b.ordenPortada ?? Infinity) ||
+        Number(esCoDirector(b)) - Number(esCoDirector(a)) ||
+        ordenGrupo(a.grupo) - ordenGrupo(b.grupo),
     ),
   };
 });
