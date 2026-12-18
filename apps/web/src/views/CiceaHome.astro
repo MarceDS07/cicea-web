@@ -112,7 +112,9 @@ const [lead, ...rest] = novedades;
         {c.stats.map((st, i) => (
           <div class="panel-in flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3" style={`--d:${300 + i * 120}ms`}>
             <dt class="sr-only">{st.label}</dt>
-            <dd class="font-tabular text-[1.5rem] leading-none font-medium sm:text-[2.1rem] lg:text-[clamp(2rem,5svh,2.6rem)]">{st.n}</dd>
+            {/* data-cuenta: el número sube de 0 al total al entrar (script de abajo). El HTML ya trae el total, para buscadores
+                y sin JavaScript; el ancho mínimo evita que la etiqueta se corra al pasar de una a dos cifras */}
+            <dd data-cuenta={st.n} style={`min-width:${st.n.length}ch`} class="font-tabular text-[1.5rem] leading-none font-medium sm:text-[2.1rem] lg:text-[clamp(2rem,5svh,2.6rem)]">{st.n}</dd>
             <dd class="max-w-[14rem] md:max-w-none md:whitespace-nowrap text-[0.72rem] leading-snug text-ink-soft sm:text-sm" aria-hidden="true">{st.label}</dd>
           </div>
         ))}
@@ -269,3 +271,30 @@ const [lead, ...rest] = novedades;
     </ul>
   </section>
 </Base>
+
+<script>
+  // Cifras del hero: suben de 0 al total, después de la pantalla de carga y con el mismo retraso que su entrada
+  function contar() {
+    const cifras = document.querySelectorAll<HTMLElement>("[data-cuenta]");
+    if (!cifras.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const iniciar = () =>
+      cifras.forEach((el, i) => {
+        const total = Number(el.dataset.cuenta);
+        if (!total) return;
+        const duracion = 1400;
+        const demora = 300 + i * 120;
+        let inicio: number | undefined;
+        el.textContent = "0";
+        const paso = (t: number) => {
+          inicio ??= t + demora;
+          const p = Math.min(Math.max((t - inicio) / duracion, 0), 1);
+          el.textContent = String(Math.round(total * (1 - (1 - p) ** 3)));
+          if (p < 1) requestAnimationFrame(paso);
+        };
+        requestAnimationFrame(paso);
+      });
+    if (document.documentElement.hasAttribute("data-splash")) document.addEventListener("cicea:splash-done", iniciar, { once: true });
+    else iniciar();
+  }
+  document.addEventListener("astro:page-load", contar);
+</script>
