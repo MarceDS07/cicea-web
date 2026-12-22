@@ -277,14 +277,16 @@ const [lead, ...rest] = novedades;
   function contar() {
     const cifras = document.querySelectorAll<HTMLElement>("[data-cuenta]");
     if (!cifras.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const conCarga = document.documentElement.hasAttribute("data-splash");
+    // En 0 desde ya: la pantalla de carga se desvanece antes de avisar que terminó, y se verían los totales
+    cifras.forEach((el) => (el.textContent = "0"));
     const iniciar = () =>
       cifras.forEach((el, i) => {
         const total = Number(el.dataset.cuenta);
         if (!total) return;
         const duracion = 1400;
-        const demora = 300 + i * 120;
+        const demora = (conCarga ? 0 : 300) + i * 120; // tras la pantalla de carga las cifras ya están a la vista
         let inicio: number | undefined;
-        el.textContent = "0";
         const paso = (t: number) => {
           inicio ??= t + demora;
           const p = Math.min(Math.max((t - inicio) / duracion, 0), 1);
@@ -293,7 +295,7 @@ const [lead, ...rest] = novedades;
         };
         requestAnimationFrame(paso);
       });
-    if (document.documentElement.hasAttribute("data-splash")) document.addEventListener("cicea:splash-done", iniciar, { once: true });
+    if (conCarga) document.addEventListener("cicea:splash-done", iniciar, { once: true });
     else iniciar();
   }
   document.addEventListener("astro:page-load", contar);

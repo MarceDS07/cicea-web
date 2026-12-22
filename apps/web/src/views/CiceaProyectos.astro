@@ -1,0 +1,297 @@
+---
+/**
+ * Proyectos del centro (/proyectos/), pensada para inversores y aliados: apertura con cifras, un bloque a pantalla
+ * completa por proyecto destacado (con el color de su grupo), respaldo, contacto y los demás proyectos.
+ * Textos y cifras en `~/datos/proyectos-destacados`; el resto de los proyectos y los logos salen de Sanity.
+ */
+import Base from "~/layouts/Base.astro";
+import T from "~/components/T.astro";
+import HeroVideo from "~/components/HeroVideo.astro";
+import SemicircleField from "@cicea/ui/SemicircleField.astro";
+import { groups } from "@cicea/design-tokens/groups";
+import { ciceaRoutes, ciceaTitles, rutaInterna, withBase, type Lang } from "~/i18n/ui";
+import { cicea, imagenUrl } from "~/datos/cicea";
+import { destacados, restoProyectos } from "~/datos/proyectos-destacados";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const [{ config, publicaciones }, { proyectos, instituciones }] = await Promise.all([cicea(), restoProyectos()]);
+
+const c = {
+  es: {
+    eyebrow: "Proyectos de CICEA",
+    title: "Ciencia que ya está en las aulas",
+    lead: "Herramientas creadas y evaluadas en la Universidad de la República para detectar a tiempo, enseñar mejor y llegar a cada familia.",
+    see: "Ver los proyectos",
+    talk: "Conversemos",
+    statsLabel: "Los proyectos en números",
+    stats: [
+      { pre: "", n: 75313, label: "niños evaluados con el INDI en un año" },
+      { pre: "", n: 1272, label: "familias en un programa por WhatsApp" },
+      { pre: "", n: publicaciones.length, label: "publicaciones del centro" },
+    ],
+    index: "Proyectos destacados",
+    problem: "El problema",
+    solution: "La solución",
+    external: "abre en otro sitio",
+    backing: "Respaldo",
+    backingTitle: "Instituciones que ya confiaron",
+    backingLead: "Financian el desarrollo de estos proyectos o los usan en sus escuelas.",
+    pubs: "Ver las publicaciones",
+    close: "Llevemos estos proyectos más lejos",
+    closeLead: "Si te interesa apoyar, adaptar o llevar alguno de ellos a más lugares, escribinos.",
+    write: "Escribinos",
+    subject: "Proyectos de CICEA",
+    more: "Más investigación en marcha",
+    moreLead: "Otros proyectos de las cuatro líneas del centro.",
+  },
+  en: {
+    eyebrow: "CICEA projects",
+    title: "Science already at work in classrooms",
+    lead: "Tools created and tested at Universidad de la República to detect early, teach better and reach every family.",
+    see: "See the projects",
+    talk: "Let's talk",
+    statsLabel: "The projects in numbers",
+    stats: [
+      { pre: "", n: 75313, label: "children assessed with INDI in one year" },
+      { pre: "", n: 1272, label: "families in a WhatsApp program" },
+      { pre: "", n: publicaciones.length, label: "publications by the center" },
+    ],
+    index: "Featured projects",
+    problem: "The problem",
+    solution: "The solution",
+    external: "opens another site",
+    backing: "Backing",
+    backingTitle: "Institutions that already trust us",
+    backingLead: "They fund the development of these projects or use them in their schools.",
+    pubs: "See the publications",
+    close: "Let's take these projects further",
+    closeLead: "If you would like to support, adapt or bring any of them to more places, write to us.",
+    write: "Write to us",
+    subject: "CICEA projects",
+    more: "More research under way",
+    moreLead: "Other projects from the center's four research lines.",
+  },
+}[lang];
+
+const numero = (n: number) => n.toLocaleString(lang === "es" ? "es-UY" : "en-US", { useGrouping: "always" as unknown as boolean });
+const esExterno = (href: string) => /^https?:/.test(href);
+const enlace = (href: string) => (esExterno(href) ? href : withBase(rutaInterna(href, lang).replace(import.meta.env.BASE_URL.replace(/\/$/, ""), "")));
+const foto = (src: string) => (src.startsWith("/") ? withBase(src) : imagenUrl(src, 1400));
+const mail = config.email ? `mailto:${config.email}?subject=${encodeURIComponent(c.subject)}` : ciceaRoutes.contacto[lang];
+const porGrupo = groups.map((g) => ({ g, items: proyectos.filter((p) => p.grupo === g.id) })).filter((x) => x.items.length > 0);
+---
+<Base lang={lang} group="cicea" route="proyectos" paths={ciceaRoutes.proyectos} title={ciceaTitles.proyectos[lang]} description={c.lead} flushBottom>
+  <div slot="panel" class="hero-fit hero-proyectos relative grid grid-rows-[1fr_auto]" style="background: var(--group-base)">
+    <HeroVideo name="cicea-aula" />
+    <SemicircleField />
+    <div class="relative flex w-full items-center px-6 py-[clamp(1.25rem,4svh,3rem)] md:px-10 lg:max-w-[66%]">
+      <div>
+        <p class="eyebrow">{c.eyebrow}</p>
+        <h1 class="panel-in mt-3 text-[length:min(var(--text-display),9svh)] leading-[1.02] text-balance">{c.title}</h1>
+        <p class="panel-in mt-4 max-w-2xl text-[length:clamp(1rem,2.6svh,var(--text-lead))] leading-normal text-ink-soft sm:mt-6" style="--d:120ms">{c.lead}</p>
+        <div class="panel-in mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8" style="--d:220ms">
+          <a href={`#${destacados[0].id}`} class="btn-primary btn-arrow">{c.see}<span class="btn-arrow__icon" aria-hidden="true">↓</span></a>
+          <a href="#conversemos" class="btn-link">{c.talk} →</a>
+        </div>
+      </div>
+    </div>
+    <section aria-label={c.statsLabel} class="relative hidden border-t border-line md:block">
+      <dl class="grid grid-cols-3 gap-x-8 px-10 py-[clamp(0.75rem,3svh,1.75rem)]">
+        {c.stats.map((st, i) => (
+          <div class="panel-in flex flex-col-reverse justify-end gap-1" style={`--d:${300 + i * 120}ms`}>
+            <dt class="text-sm leading-snug text-ink-soft">{st.label}</dt>
+            <dd class="font-tabular text-[clamp(1.8rem,6svh,3.2rem)] leading-none font-medium">{st.pre}<span data-cifra={st.n}>{numero(st.n)}</span></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+
+  {/* Todos de un vistazo: cada franja lleva a su bloque */}
+  <nav aria-label={c.index}>
+    <ul class="sm:flex sm:flex-wrap">
+      {destacados.map((d) => (
+        <li data-group={d.grupo} class="sm:grow sm:basis-1/4 xl:basis-0">
+          <a href={`#${d.id}`} class="on-group group flex h-full items-center justify-between gap-3 px-6 py-3 transition-[filter] hover:brightness-110 focus-visible:-outline-offset-4 sm:flex-col sm:items-start sm:gap-1 sm:px-4 sm:py-5 lg:px-6">
+            <span class="font-display text-h3 leading-tight">{d.sigla}</span>
+            <span class="text-right text-sm text-ink-soft sm:text-left">{d.etapa[lang]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  {destacados.map((d, i) => {
+    const href = typeof d.enlace.href === "string" ? d.enlace.href : d.enlace.href[lang];
+    return (
+    <section id={d.id} data-group={d.grupo} aria-labelledby={`${d.id}-t`} class:list={["proyecto on-group", i % 2 === 1 && "proyecto--invertido"]}>
+      <div class:list={["proyecto__foto", i % 2 === 1 && "lg:order-2"]}>
+        {d.imagen && <img src={foto(d.imagen)} alt="" loading="lazy" class="proyecto__imagen h-full w-full object-cover" style={d.encuadre && `object-position:${d.encuadre}`} />}
+        {d.collage && (
+          <div class="proyecto__collage">
+            <img src={foto(d.collage.tapa)} alt="" loading="lazy" class="rounded-card" />
+            <div>
+              {d.collage.escenas.map((e) => <img src={foto(e)} alt="" loading="lazy" class="rounded-lg" />)}
+            </div>
+          </div>
+        )}
+        {d.mascota && <img src={foto(d.mascota)} alt="" loading="lazy" class="proyecto__mascota" />}
+        {d.logo && (
+          <span class="absolute bottom-5 left-5 rounded-card bg-white px-4 py-3">
+            <img src={imagenUrl(d.logo, 400)} alt="" loading="lazy" class="proyecto__logo" />
+          </span>
+        )}
+      </div>
+      <div class="proyecto__texto">
+        <div data-reveal class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <span class="rounded-full bg-white px-3 py-1 font-semibold" style="color: var(--group-base)">{d.etapa[lang]}</span>
+          <span class="text-ink-soft"><strong class="font-semibold text-ink">{d.sigla}</strong> · {d.nombre[lang]}</span>
+        </div>
+        <h2 id={`${d.id}-t`} data-reveal class="proyecto__titulo text-balance">{d.titular[lang]}</h2>
+        <p data-reveal class="proyecto__dato border-y border-line sm:flex sm:items-center sm:gap-6">
+          <span class="proyecto__numero block shrink-0 font-tabular leading-none font-medium whitespace-nowrap">
+            {d.dato.prefijo}<span data-cifra={d.dato.cuenta ? d.dato.n : undefined}>{d.dato.cuenta ? numero(d.dato.n) : d.dato.n}</span>{d.dato.sufijo && <span class="ml-2 text-[0.45em]">{d.dato.sufijo[lang]}</span>}
+          </span>
+          <span class="mt-2 block max-w-72 leading-snug sm:mt-0">{d.dato.texto[lang]}</span>
+        </p>
+        <dl data-reveal class="proyecto__detalle grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          <div><dt class="font-semibold">{c.problem}</dt><dd class="mt-1 text-ink-soft">{d.problema[lang]}</dd></div>
+          <div><dt class="font-semibold">{c.solution}</dt><dd class="mt-1 text-ink-soft">{d.solucion[lang]}</dd></div>
+        </dl>
+        <ul data-reveal class="proyecto__detalle grid gap-1">
+          {d.puntos.map((p) => <li class="flex gap-3"><span aria-hidden="true">✓</span>{p[lang]}</li>)}
+        </ul>
+        <div data-reveal class="proyecto__botones flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href={enlace(href)} class="btn-primary btn-arrow">
+            {d.enlace.texto[lang]}{esExterno(href) && <span class="sr-only"> ({c.external})</span>}
+            <span class="btn-arrow__icon" aria-hidden="true">{esExterno(href) ? "↗" : "→"}</span>
+          </a>
+          <span class="text-sm text-ink-soft">{d.apoyo[lang]}</span>
+        </div>
+      </div>
+    </section>
+    );
+  })}
+
+  <section aria-labelledby="respaldo" class="mx-auto max-w-page px-gutter py-section">
+    <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div>
+        <p class="eyebrow">{c.backing}</p>
+        <h2 id="respaldo" class="mt-2 text-h1">{c.backingTitle}</h2>
+        <p class="mt-3 max-w-prose text-ink-soft">{c.backingLead}</p>
+      </div>
+      <a href={ciceaRoutes.publicaciones[lang]} class="btn-link">{c.pubs} →</a>
+    </div>
+    <ul class="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-5">
+      {instituciones.map((x) => (
+        <li class="grid h-32 place-items-center rounded-card border border-line bg-white p-6">
+          <img src={imagenUrl(x.logo, 400)} alt={x.nombre} loading="lazy" class="max-h-16 w-auto max-w-full object-contain" />
+        </li>
+      ))}
+      <li class="grid h-32 place-items-center rounded-card border border-line bg-white p-6 text-center font-display text-h3 text-[#26232b]">Fundación Ceibal</li>
+    </ul>
+  </section>
+
+  <section id="conversemos" aria-labelledby="conversemos-t" class="on-group">
+    <div class="mx-auto max-w-page px-gutter py-section">
+      <h2 id="conversemos-t" data-reveal class="max-w-4xl text-display text-balance">{c.close}</h2>
+      <p data-reveal class="mt-5 max-w-prose text-lead text-ink-soft">{c.closeLead}</p>
+      <div data-reveal class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a href={mail} class="btn-primary btn-arrow">{c.write}<span class="btn-arrow__icon" aria-hidden="true">→</span></a>
+        {config.email && <span>{config.email}</span>}
+        {config.telefono && <span class="font-tabular">{config.telefono}</span>}
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="mas" class="mx-auto max-w-page px-gutter py-section">
+    <h2 id="mas" class="text-h2">{c.more}</h2>
+    <p class="mt-2 text-ink-soft">{c.moreLead}</p>
+    <div class="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
+      {porGrupo.map(({ g, items }) => (
+        <div data-group={g.id} class="border-t-4 border-group pt-4">
+          <h3 class="text-h3"><a href={withBase(g.path[lang])} class="text-group hover:underline">{g[lang]} →</a></h3>
+          <ul class="mt-3 grid gap-2 text-sm text-ink-soft">
+            {items.map((p) => <li><T value={p.titulo} lang={lang} /></li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .proyecto { display: grid; scroll-margin-top: 3.3rem; }
+  .proyecto__logo { width: auto; height: auto; max-width: 9rem; max-height: 6rem; }
+  .proyecto__foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }
+  /* Tapa a la izquierda y las cuatro escenas apiladas a la derecha: quedan del mismo alto */
+  .proyecto__collage { display: grid; grid-template-columns: 1fr 1.02fr; gap: 0.9rem; align-content: center; height: 100%; padding: clamp(1.25rem, 4vw, 3.5rem); background: var(--group-soft-base); }
+  .proyecto__collage img { display: block; width: 100%; height: auto; }
+  .proyecto__collage > div { display: flex; flex-direction: column; justify-content: space-between; }
+  .proyecto__mascota { position: absolute; right: 4%; bottom: 0; height: 44%; width: auto; }
+  .proyecto__texto { padding: 2.25rem 1.5rem 3rem; }
+  .proyecto__titulo { margin-top: 1rem; font-size: var(--text-h1); line-height: 1.08; }
+  .proyecto__dato { margin-top: 1.5rem; padding-block: 1.25rem; }
+  .proyecto__numero { font-size: clamp(3.2rem, 7vw, 5.6rem); }
+  .proyecto__detalle { margin-top: 1.25rem; }
+  .proyecto__botones { margin-top: 1.75rem; }
+  @media (min-width: 40rem) { .proyecto__texto { padding-inline: 2.5rem; } }
+  @media (min-width: 64rem) {
+    .proyecto { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: calc(100svh - 3.3rem); }
+    .proyecto--invertido { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+    .proyecto__foto { aspect-ratio: auto; }
+    /* La foto llena el alto del bloque sin definirlo */
+    .proyecto__imagen, .proyecto__collage { position: absolute; inset: 0; }
+    .proyecto__texto { align-self: center; padding: clamp(1rem, 3.5svh, 3rem) clamp(2.5rem, 4vw, 5rem); max-width: 56rem; }
+    /* También se achica con el alto: en notebooks el bloque entra entero, con su botón */
+    .proyecto__titulo { margin-top: clamp(0.5rem, 1.6svh, 1rem); font-size: min(var(--text-h1), 5.6svh); }
+    .proyecto__dato { margin-top: clamp(0.6rem, 2.2svh, 1.5rem); padding-block: clamp(0.5rem, 1.9svh, 1.25rem); }
+    .proyecto__numero { font-size: min(5.6rem, 7vw, 10.5svh); }
+    .proyecto__detalle { margin-top: clamp(0.6rem, 2svh, 1.4rem); font-size: clamp(0.88rem, 2.05svh, 1.0625rem); line-height: 1.5; }
+    .proyecto__botones { margin-top: clamp(0.75rem, 2.6svh, 1.75rem); }
+  }
+</style>
+
+<script>
+  // Cifras: suben de 0 al total cuando entran en pantalla (las del hero, después de la pantalla de carga)
+  let io: IntersectionObserver | undefined;
+  document.addEventListener("astro:page-load", () => {
+    io?.disconnect();
+    const cifras = document.querySelectorAll<HTMLElement>("[data-cifra]");
+    if (!cifras.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const idioma = document.documentElement.lang.startsWith("en") ? "en-US" : "es-UY";
+    const formato = new Intl.NumberFormat(idioma, { useGrouping: "always" as unknown as boolean });
+    cifras.forEach((el) => {
+      // El ancho final queda reservado para que el texto de al lado no se corra
+      el.style.display = "inline-block";
+      el.style.minWidth = `${el.getBoundingClientRect().width}px`;
+      el.textContent = "0";
+    });
+    const subir = (el: HTMLElement) => {
+      const total = Number(el.dataset.cifra);
+      let inicio: number | undefined;
+      const paso = (t: number) => {
+        inicio ??= t;
+        const p = Math.min((t - inicio) / 1600, 1);
+        el.textContent = formato.format(Math.round(total * (1 - (1 - p) ** 3)));
+        if (p < 1) requestAnimationFrame(paso);
+        else el.style.minWidth = "";
+      };
+      requestAnimationFrame(paso);
+    };
+    const observar = () => {
+      io = new IntersectionObserver(
+        (entradas) => entradas.forEach((e) => {
+          if (!e.isIntersecting) return;
+          io?.unobserve(e.target);
+          subir(e.target as HTMLElement);
+        }),
+        { threshold: 0.6 },
+      );
+      cifras.forEach((el) => io!.observe(el));
+    };
+    if (document.documentElement.hasAttribute("data-splash")) document.addEventListener("cicea:splash-done", observar, { once: true });
+    else observar();
+  });
+</script>

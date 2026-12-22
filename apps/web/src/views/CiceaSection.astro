@@ -17,7 +17,7 @@ import { cicea, formatFecha, imagenUrl, rutaNovedad, type PublicacionCentro } fr
 
 interface Props {
   lang: Lang;
-  route: Exclude<CiceaRouteKey, "inicio">;
+  route: Exclude<CiceaRouteKey, "inicio" | "proyectos">;
 }
 const { lang, route } = Astro.props;
 const { config, lineas, novedades, cursos, destacadas, publicaciones } = await cicea();

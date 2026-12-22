@@ -31,6 +31,7 @@ export const ciceaRoutes = {
   inicio: { es: withBase("/"), en: withBase("/en/") },
   nosotros: { es: withBase("/nosotros/"), en: withBase("/en/about/") },
   investigacion: { es: withBase("/investigacion/"), en: withBase("/en/research/") },
+  proyectos: { es: withBase("/proyectos/"), en: withBase("/en/projects/") },
   docencia: { es: withBase("/docencia/"), en: withBase("/en/teaching/") },
   novedades: { es: withBase("/novedades/"), en: withBase("/en/news/") },
   publicaciones: { es: withBase("/publicaciones/"), en: withBase("/en/publications/") },
@@ -38,12 +39,13 @@ export const ciceaRoutes = {
 } as const;
 export type CiceaRouteKey = keyof typeof ciceaRoutes;
 
-export const ciceaNav: CiceaRouteKey[] = ["nosotros", "investigacion", "docencia", "novedades", "publicaciones", "contacto"];
+export const ciceaNav: CiceaRouteKey[] = ["nosotros", "investigacion", "proyectos", "docencia", "novedades", "publicaciones", "contacto"];
 
 export const ciceaTitles: Record<CiceaRouteKey, Record<Lang, string>> = {
   inicio: { es: "Inicio", en: "Home" },
   nosotros: { es: "Nosotros", en: "About us" },
   investigacion: { es: "Investigación", en: "Research" },
+  proyectos: { es: "Proyectos", en: "Projects" },
   docencia: { es: "Docencia", en: "Teaching" },
   novedades: { es: "Novedades", en: "News" },
   publicaciones: { es: "Publicaciones", en: "Publications" },
