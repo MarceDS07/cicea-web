@@ -1,0 +1,10 @@
+---
+/** Página de cada herramienta del grupo: PUMA, Matemáticas Monstruosas y Cajas Mágicas */
+import Ficha from "~/views/Ficha.astro";
+import { cognicionNumerica } from "~/datos/cognicion-numerica";
+
+export const getStaticPaths = async () =>
+  (await cognicionNumerica()).fichas.map((ficha) => ({ params: { ficha: ficha.slug }, props: { ficha } }));
+const { ficha } = Astro.props;
+---
+<Ficha lang="en" ficha={ficha} />

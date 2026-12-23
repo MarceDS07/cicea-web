@@ -7,6 +7,7 @@
 import { consultar, enCache } from "~/lib/sanity";
 import { PERSONA } from "~/datos/cicea";
 import type { L } from "~/content/comun";
+import { fichas, lineas } from "~/datos/textos-comunicacion";
 export { formatFecha, type L } from "~/content/comun";
 
 export const GRUPO = "cognicion-numerica";
@@ -70,13 +71,6 @@ export interface Difusion {
   personas?: string;
 }
 
-export interface Post {
-  slug: string;
-  fecha: string;
-  titulo: L;
-  extracto: L;
-}
-
 /**
  * Títulos y orden de los grupos de Equipo, al estilo de los laboratorios de referencia
  * (Carleton Math Lab, MCLL, MEMAT). Un grupo sin integrantes no se muestra.
@@ -105,12 +99,7 @@ const QUERY = /* groq */ `{
   "registros": *[_type == "publicacion" && $g in grupos && tipo == "registro"] | order(anio desc, orden asc) {${PUB}},
   "difusion": *[_type == "difusion" && $g in grupos] | order(fecha desc, orden asc) {titulo, medio, fecha, tipo, enlace, personas},
   "recursos": *[_type == "recurso" && grupo == $g] | order(orden asc) {titulo${L_}, publico, tipo, descripcion${L_}},
-  "instituciones": *[_type == "institucion" && grupo == $g] | order(orden asc) {nombre, rol${L_}},
-  "posts": *[_type == "entrada" && $g in grupos && tipo == "blog"] | order(fecha desc) {
-    "slug": slug.current, fecha,
-    "titulo": {"es": titulo, "en": tituloEn},
-    "extracto": {"es": coalesce(resumen, ""), "en": resumenEn}
-  }
+  "instituciones": *[_type == "institucion" && grupo == $g] | order(orden asc) {nombre, rol${L_}}
 }`;
 
 type Respuesta = {
@@ -121,7 +110,6 @@ type Respuesta = {
   difusion: Omit<Difusion, "precision">[];
   recursos: Recurso[];
   instituciones: { nombre: string; rol: L }[];
-  posts: Post[];
 };
 
 const precisionDe = (fecha: string): Difusion["precision"] => (fecha.length === 4 ? "anio" : fecha.length === 7 ? "mes" : "dia");
@@ -130,6 +118,11 @@ export const cognicionNumerica = enCache(async () => {
   const r = await consultar<Respuesta>(QUERY, { g: GRUPO });
   return {
     ...r,
+    linea: lineas[GRUPO],
+    /** PUMA, Matemáticas Monstruosas y Cajas Mágicas: cada una con su página dentro de Recursos */
+    fichas,
+    // Los materiales que ya tienen ficha no se repiten en la lista de recursos
+    recursos: r.recursos.filter((x) => !fichas.some((f) => x.titulo.es.startsWith(f.nombre))),
     equipo: r.equipo
       .sort((a, b) => (a.p?.orden ?? 999) - (b.p?.orden ?? 999))
       .map(({ p, ...persona }): Persona => ({ ...persona, categoria: p?.categoria ?? "investigacion" })),

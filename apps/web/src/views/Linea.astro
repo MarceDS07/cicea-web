@@ -251,7 +251,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
                     <h3 class="mt-3 text-h3"><T value={p.titulo} lang={lang} /></h3>
                     {p.resumen && <p class="mt-2 line-clamp-4 text-sm text-ink-soft"><T value={p.resumen} lang={lang} /></p>}
                     <p class="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-5 text-sm">
-                      <a href={`${rutas.investigacion[lang]}#proyectos`} class="btn-link">{c.more} →</a>
+                      <a href={`${rutas.investigacion[lang]}#${p.slug ?? "proyectos"}`} class="btn-link">{c.more} →</a>
                       {enlaceProyecto(p) && <a href={rutaInterna(enlaceProyecto(p)!.url, lang)} class="btn-link">{enlaceProyecto(p)!.texto} {fuera(enlaceProyecto(p)!.url) ? "↗" : "→"}</a>}
                     </p>
                   </article>
@@ -369,7 +369,7 @@ const hermanas = pagina ? enSeccion(route).filter((p) => p.slug !== pagina.slug 
             <h2 class="tab-panel__title text-h2">{c.tabs.proyectos}</h2>
             <ol class="space-y-10">
               {proyectos.map((p, i) => (
-                <li class:list={["grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]", i > 0 && "border-t border-line pt-10"]}>
+                <li id={p.slug} class:list={["grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem]", i > 0 && "border-t border-line pt-10"]}>
                   <div class="max-w-prose">
                     {p.sigla && <p class="font-tabular text-sm font-medium tracking-wide text-group uppercase">{p.sigla}</p>}
                     <h3 class="mt-1 text-h2"><T value={p.titulo} lang={lang} /></h3>

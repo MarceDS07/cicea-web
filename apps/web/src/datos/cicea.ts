@@ -10,6 +10,7 @@ import { consultar, enCache } from "~/lib/sanity";
 import { withBase } from "~/i18n/ui";
 import type { L } from "~/content/comun";
 import type { Bloque } from "~/datos/evaluacion-desarrollo";
+import { extension, lineas as presentaciones } from "~/datos/textos-comunicacion";
 export { formatFecha, type L } from "~/content/comun";
 
 export interface Configuracion {
@@ -147,11 +148,14 @@ const esCoDirector = (p: Integrante) => /co-?director/i.test(p.cargo?.es ?? "");
 
 export const cicea = enCache(async () => {
   const r = await consultar<Respuesta>(QUERY);
+  const config = { ejes: [], redes: [], enlaces: [], maestriaDescripcion: [], ...r.config } as Configuracion;
   return {
     ...r,
-    config: { ejes: [], redes: [], enlaces: [], maestriaDescripcion: [], ...r.config } as Configuracion,
+    config: { ...config, ejes: config.ejes.map((e) => (e.titulo.es === "Extensión" ? { ...e, texto: extension } : e)) },
     // Las líneas en el mismo orden que el menú de grupos
-    lineas: r.lineas.sort((a, b) => ordenGrupo(a.grupo) - ordenGrupo(b.grupo)),
+    lineas: r.lineas
+      .map((l) => ({ ...l, resumen: presentaciones[l.grupo].resumen }))
+      .sort((a, b) => ordenGrupo(a.grupo) - ordenGrupo(b.grupo)),
     novedades: r.novedades.map(conExtracto),
     cursos: r.cursos.map(conExtracto),
     // Primero, quienes tienen "Orden en la portada" (menor antes); después, la codirección

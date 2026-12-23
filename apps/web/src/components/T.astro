@@ -2,6 +2,7 @@
 /**
  * Texto bilingüe: muestra la versión del idioma pedido. Si no hay traducción, muestra el original
  * en español marcado con lang="es" (lectores de pantalla) y una etiqueta visible: nunca mezcla en silencio.
+ * Lo que va entre ⟦ y ⟧ es un dato por confirmar: en desarrollo se ve resaltado; en el sitio publicado no sale.
  */
 import type { Lang } from "~/i18n/ui";
 interface Props {
@@ -10,9 +11,11 @@ interface Props {
 }
 const { value, lang } = Astro.props;
 const missing = lang === "en" && !value.en;
+// Las partes impares son las que estaban entre ⟦ y ⟧
+const partes = ((lang === "en" && value.en) || value.es).split(/[⟦⟧]/);
 ---
 {missing ? (
   <span lang="es">{value.es}<span class="ml-2 inline-block rounded-full border border-line px-2 py-0.5 align-middle font-sans text-[0.7rem] font-medium tracking-wide text-ink-soft uppercase" lang="en">ES</span></span>
 ) : (
-  <>{lang === "en" ? value.en : value.es}</>
+  <>{partes.map((p, i) => (i % 2 === 0 ? p : import.meta.env.DEV ? <mark title="Dato por confirmar" style="background:#ffd84d;color:#26232b">{p}</mark> : ""))}</>
 )}

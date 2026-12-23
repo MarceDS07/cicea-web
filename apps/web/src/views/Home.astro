@@ -6,16 +6,14 @@ import T from "~/components/T.astro";
 import PublicationItem from "~/components/PublicationItem.astro";
 import DotDivider from "@cicea/ui/DotDivider.astro";
 import EventCard from "@cicea/ui/EventCard.astro";
-import ImagePlaceholder from "@cicea/ui/ImagePlaceholder.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import DotField from "@cicea/ui/DotField.astro";
-import { routes, useT, type Lang } from "~/i18n/ui";
+import { routes, rutaFicha, withBase, type Lang } from "~/i18n/ui";
 import { cognicionNumerica, formatFecha } from "~/datos/cognicion-numerica";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const { difusion, instituciones, posts, proyectos, publicaciones } = await cognicionNumerica();
-const t = useT(lang);
+const { difusion, fichas, instituciones, linea, proyectos, publicaciones } = await cognicionNumerica();
 const c = {
   es: {
     statsLabel: "El grupo en números",
@@ -24,41 +22,14 @@ const c = {
       { n: "9", label: "tareas en PUMA, para niñas y niños de 5 a 7 años" },
       { n: String(proyectos.length), label: "proyectos de investigación desde 2013" },
     ],
-    whatLabel: "Qué hacemos",
+    whatLabel: "La línea",
     audiences: [
       { who: "Docentes y centros educativos", what: "Recursos y propuestas para el aula", href: routes.recursos.es },
       { who: "Investigadores y estudiantes", what: "Publicaciones, proyectos y equipo", href: `${routes.proyectos.es}#publicaciones` },
       { who: "Familias y público general", what: "Notas de prensa y charlas", href: routes.difusion.es },
     ],
-    features: [
-      {
-        eyebrow: "Plataforma",
-        title: "PUMA, la Prueba Uruguaya de Matemática",
-        text: "Evalúa las competencias matemáticas tempranas de niñas y niños de 5 a 7 años. Cada niño trabaja en una tablet, guiado por audios, en un recorrido por el país junto a Noa, Enzo y la maestra.",
-        cta: "Conocer PUMA",
-        href: routes.recursos.es,
-        photo: "niños usando PUMA en el aula",
-      },
-      {
-        eyebrow: "Para el aula",
-        title: "Matemáticas Monstruosas",
-        text: "Un libro de actividades para 2.º y 3.º de escuela y una app de tres mini-juegos para las tablets de Ceibal. Estimación, tiempo, espacio y cantidad: las bases de la matemática formal.",
-        cta: "Ver los recursos",
-        href: routes.recursos.es,
-        photo: "el libro y la app Matemáticas Monstruosas",
-      },
-      {
-        eyebrow: "Investigación",
-        title: "Jugar a estimar para aprender matemática",
-        text: "Entrenamos la precisión del Sistema Numérico Aproximado en 800 niños de 6 años con juegos en tablets, y verificamos que esa mejora se acompaña de mejoras en matemática.",
-        cta: "Ver la investigación",
-        href: `${routes.proyectos.es}#investigacion`,
-        photo: "sesión de trabajo con tablets en una escuela",
-      },
-    ],
-    news: "Novedades",
-    newsTitle: "Lo último del grupo",
-    allNews: "Ver todas",
+    tools: "Herramientas",
+    seeTool: "Conocer",
     outreach: "Difusión",
     outreachTitle: "En los medios y en charlas",
     allOutreach: "Ver toda la difusión",
@@ -78,41 +49,14 @@ const c = {
       { n: "9", label: "tasks in PUMA, for children aged 5 to 7" },
       { n: String(proyectos.length), label: "research projects since 2013" },
     ],
-    whatLabel: "What we do",
+    whatLabel: "The line",
     audiences: [
       { who: "Teachers and schools", what: "Classroom resources and activities", href: routes.recursos.en },
       { who: "Researchers and students", what: "Publications, projects and team", href: `${routes.proyectos.en}#publicaciones` },
       { who: "Families and the public", what: "Press coverage and talks", href: routes.difusion.en },
     ],
-    features: [
-      {
-        eyebrow: "Platform",
-        title: "PUMA, the Uruguayan Mathematics Test",
-        text: "Assesses early math skills in children aged 5 to 7. Each child works on a tablet, guided by audio, on a journey around the country with Noa, Enzo and their teacher.",
-        cta: "About PUMA",
-        href: routes.recursos.en,
-        photo: "children using PUMA in the classroom",
-      },
-      {
-        eyebrow: "For the classroom",
-        title: "Matemáticas Monstruosas",
-        text: "An activity book for 2nd and 3rd grade and an app with three mini-games for Ceibal tablets. Estimation, time, space and quantity: the foundations of formal mathematics.",
-        cta: "See the resources",
-        href: routes.recursos.en,
-        photo: "the Matemáticas Monstruosas book and app",
-      },
-      {
-        eyebrow: "Research",
-        title: "Playing at estimating to learn mathematics",
-        text: "We trained the precision of the Approximate Number System in 800 six-year-olds with tablet games, and found that this improvement goes hand in hand with better math performance.",
-        cta: "See the research",
-        href: `${routes.proyectos.en}#investigacion`,
-        photo: "a tablet session at a school",
-      },
-    ],
-    news: "News",
-    newsTitle: "Latest from the group",
-    allNews: "See all",
+    tools: "Tools",
+    seeTool: "About",
     outreach: "Outreach",
     outreachTitle: "In the media and on stage",
     allOutreach: "See all outreach",
@@ -126,7 +70,6 @@ const c = {
     supportTitle: "Institutions that make our work possible",
   },
 }[lang];
-const [lead, ...rest] = posts;
 ---
 <Base lang={lang} route="inicio" paths={routes.inicio} flushBottom>
   <!-- Hero: fondo de puntos + juego + números del grupo (en celular no van: las etiquetas no se leían). Ocupa el alto de la pantalla junto con la barra del grupo -->
@@ -146,10 +89,11 @@ const [lead, ...rest] = posts;
     </section>
   </div>
 
-  <!-- Qué hacemos -->
+  <!-- La línea: la presentación y a quién le sirve lo que hace -->
   <section aria-labelledby="que-hacemos" class="mx-auto mt-section max-w-page px-gutter">
     <h2 id="que-hacemos" class="eyebrow">{c.whatLabel}</h2>
-    <p data-reveal class="mt-4 max-w-4xl font-display text-h2 font-normal">{t("site.description")}</p>
+    <p data-reveal class="mt-4 max-w-4xl font-display text-h2 font-normal"><T value={linea.resumen} lang={lang} /></p>
+    {linea.descripcion.map((p) => <p data-reveal style="--d:90ms" class="mt-5 max-w-prose text-ink-soft"><T value={p} lang={lang} /></p>)}
     <ul class="mt-10 divide-y divide-line border-y border-line">
       {c.audiences.map((a, i) => (
         <li data-reveal style={`--d:${i * 90}ms`}>
@@ -166,39 +110,22 @@ const [lead, ...rest] = posts;
 
   <SectionDivider />
 
-  <!-- Destacados (bloques alternados) -->
-  <section aria-label={c.features[0].eyebrow} class="mx-auto grid max-w-page gap-20 px-gutter md:gap-28">
-    {c.features.map((f, i) => (
-      <FeatureBlock {...f} seed={i * 11 + 3} flip={i % 2 === 1} lang={lang} />
+  <!-- Herramientas (bloques alternados): cada una lleva a su página -->
+  <section aria-label={c.tools} class="mx-auto grid max-w-page gap-20 px-gutter md:gap-28">
+    {fichas.map((f, i) => (
+      <FeatureBlock
+        eyebrow={f.etiqueta[lang]}
+        title={f.titulo[lang]}
+        text={f.bajada[lang].replace(/⟦.*?⟧/g, "")}
+        cta={`${c.seeTool} ${f.nombre}`}
+        href={rutaFicha(f.slug)[lang]}
+        photo={f.nombre}
+        image={withBase(f.imagen.src)}
+        encuadre={f.imagen.encuadre}
+        flip={i % 2 === 1}
+        lang={lang}
+      />
     ))}
-  </section>
-
-  <SectionDivider />
-
-  <!-- Novedades: una grande + dos chicas -->
-  <section aria-labelledby="novedades" class="mx-auto max-w-page px-gutter">
-    <p class="eyebrow">{c.news}</p>
-    <h2 id="novedades" class="mt-2 text-h1">{c.newsTitle}</h2>
-    <div class="mt-10 grid gap-8 lg:grid-cols-[1.35fr_1fr]">
-      <article data-reveal class="group">
-        <ImagePlaceholder label={lang === "es" ? "aplicación de PUMA en una escuela" : "PUMA being used at a school"} ratio="16 / 10" seed={41} lang={lang} />
-        <p class="mt-5 font-tabular text-sm text-ink-soft"><time datetime={lead.fecha}>{formatFecha(lead.fecha, lang)}</time></p>
-        <h3 class="mt-1 text-h2"><T value={lead.titulo} lang={lang} /></h3>
-        <p class="mt-3 max-w-prose text-ink-soft"><T value={lead.extracto} lang={lang} /></p>
-      </article>
-      <div class="grid content-start gap-8">
-        {rest.map((p, i) => (
-          <article data-reveal style={`--d:${(i + 1) * 100}ms`} class="grid grid-cols-[8rem_1fr] gap-5 border-t border-line pt-6 sm:grid-cols-[11rem_1fr]">
-            <ImagePlaceholder label={p.titulo.es} ratio="1 / 1" seed={50 + i} lang={lang} class="[&>span]:hidden" />
-            <div>
-              <p class="font-tabular text-sm text-ink-soft"><time datetime={p.fecha}>{formatFecha(p.fecha, lang)}</time></p>
-              <h3 class="mt-1 text-h3"><T value={p.titulo} lang={lang} /></h3>
-              <p class="mt-2 line-clamp-3 text-sm text-ink-soft"><T value={p.extracto} lang={lang} /></p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
   </section>
 
   <SectionDivider />

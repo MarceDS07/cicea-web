@@ -20,6 +20,8 @@ export const routes = {
   contacto: { es: `${CN.es}/contacto/`, en: `${CN.en}/contact/` },
 } as const;
 export type RouteKey = keyof typeof routes;
+/** Página de una herramienta (PUMA, Matemáticas Monstruosas, Cajas Mágicas), dentro de Recursos */
+export const rutaFicha = (slug: string) => ({ es: `${routes.recursos.es}${slug}/`, en: `${routes.recursos.en}${slug}/` });
 
 export const nav: RouteKey[] = ["proyectos", "recursos", "equipo", "difusion", "contacto"];
 
@@ -177,7 +179,6 @@ export const ui = {
     "footer.contact": "Contacto",
     "footer.group": "Un grupo de",
     "footer.udelar": "Universidad de la República, Uruguay",
-    "provisional": "Contenido migrado del sitio anterior, pendiente de actualización.",
     "page.proyectos": "Investigación",
     "page.investigacion": "Proyectos",
     "page.publicaciones": "Publicaciones",
@@ -200,7 +201,6 @@ export const ui = {
     "footer.contact": "Contact",
     "footer.group": "A research group of",
     "footer.udelar": "Universidad de la República, Uruguay",
-    "provisional": "Content migrated from the previous site, pending update.",
     "page.proyectos": "Research",
     "page.investigacion": "Projects",
     "page.publicaciones": "Publications",

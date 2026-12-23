@@ -11,6 +11,7 @@ import type { GroupId } from "@cicea/design-tokens/groups";
 import { consultar, enCache } from "~/lib/sanity";
 import { PERSONA, type Integrante } from "~/datos/cicea";
 import type { L } from "~/content/comun";
+import { lineas as presentaciones, proyectos as textosProyectos } from "~/datos/textos-comunicacion";
 
 export const GRUPO = "evaluacion-desarrollo";
 
@@ -57,6 +58,8 @@ export interface EntradaIndi {
 }
 
 export interface ProyectoIndi {
+  /** También es el id del proyecto en la página Investigación, para enlazarlo (#lexiland) */
+  slug?: string;
   titulo: L;
   sigla?: string;
   logo?: string;
@@ -102,7 +105,7 @@ const QUERY = /* groq */ `{
     "cuerpo": ${CUERPO("cuerpo")}
   },
   "proyectos": *[_type == "proyecto" && grupo == $g] | order(orden asc) {
-    titulo${L_}, sigla, resumen${L_}, "descripcion": descripcion[]${L_}, responsables, financiador, periodo${L_},
+    "slug": slug.current, titulo${L_}, sigla, resumen${L_}, "descripcion": descripcion[]${L_}, responsables, financiador, periodo${L_},
     "imagen": ${IMG("imagen")}, "logo": ${IMG("logo")}, "enlaces": enlaces[]{texto, url}
   },
   "publicaciones": *[_type == "publicacion" && $g in grupos && tipo != "registro"] | order(anio desc, orden asc) {
@@ -157,7 +160,12 @@ async function cargar(g: GroupId) {
     .sort((a, b) => ORDEN.indexOf(a.categoria) - ORDEN.indexOf(b.categoria) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, "es"));
   return {
     ...r,
-    linea: { destacados: [], ...r.linea },
+    // En Evaluación del desarrollo, el título y la bajada de Sanity son los del INDI: la portada abre con la línea
+    linea: { destacados: [], ...r.linea, ...presentaciones[g], ...(presentaciones[g].sitioTitulo && { sitioBajada: undefined }) },
+    proyectos: r.proyectos.map((p) => {
+      const t = textosProyectos[p.slug ?? ""];
+      return t ? { ...p, resumen: t.resumen, descripcion: [...t.ampliado, ...(p.descripcion ?? [])] } : p;
+    }),
     paginas: r.paginas.filter((p) => p.slug).map((p) => ({ ...p, cuerpo: p.cuerpo ?? [] })) as Pagina[],
     entradas: r.entradas.filter((e) => e.slug).map((e) => ({ ...e, cuerpo: e.cuerpo ?? [] })) as EntradaIndi[],
     equipo,

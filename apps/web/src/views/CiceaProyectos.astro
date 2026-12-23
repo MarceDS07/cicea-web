@@ -5,9 +5,9 @@
  * Textos y cifras en `~/datos/proyectos-destacados`; el resto de los proyectos y los logos salen de Sanity.
  */
 import Base from "~/layouts/Base.astro";
+import PageIntro from "~/components/PageIntro.astro";
 import T from "~/components/T.astro";
 import HeroVideo from "~/components/HeroVideo.astro";
-import SemicircleField from "@cicea/ui/SemicircleField.astro";
 import { groups } from "@cicea/design-tokens/groups";
 import { ciceaRoutes, ciceaTitles, rutaInterna, withBase, type Lang } from "~/i18n/ui";
 import { cicea, imagenUrl } from "~/datos/cicea";
@@ -19,9 +19,7 @@ const [{ config, publicaciones }, { proyectos, instituciones }] = await Promise.
 
 const c = {
   es: {
-    eyebrow: "Proyectos de CICEA",
-    title: "Ciencia que ya está en las aulas",
-    lead: "Herramientas creadas y evaluadas en la Universidad de la República para detectar a tiempo, enseñar mejor y llegar a cada familia.",
+    lead: "Ciencia que ya está en las aulas: herramientas creadas y evaluadas en la Universidad de la República para detectar a tiempo, enseñar mejor y llegar a cada familia.",
     see: "Ver los proyectos",
     talk: "Conversemos",
     statsLabel: "Los proyectos en números",
@@ -46,9 +44,7 @@ const c = {
     moreLead: "Otros proyectos de las cuatro líneas del centro.",
   },
   en: {
-    eyebrow: "CICEA projects",
-    title: "Science already at work in classrooms",
-    lead: "Tools created and tested at Universidad de la República to detect early, teach better and reach every family.",
+    lead: "Science already at work in classrooms: tools created and tested at Universidad de la República to detect early, teach better and reach every family.",
     see: "See the projects",
     talk: "Let's talk",
     statsLabel: "The projects in numbers",
@@ -82,30 +78,29 @@ const mail = config.email ? `mailto:${config.email}?subject=${encodeURIComponent
 const porGrupo = groups.map((g) => ({ g, items: proyectos.filter((p) => p.grupo === g.id) })).filter((x) => x.items.length > 0);
 ---
 <Base lang={lang} group="cicea" route="proyectos" paths={ciceaRoutes.proyectos} title={ciceaTitles.proyectos[lang]} description={c.lead} flushBottom>
-  <div slot="panel" class="hero-fit hero-proyectos relative grid grid-rows-[1fr_auto]" style="background: var(--group-base)">
-    <HeroVideo name="cicea-aula" />
-    <SemicircleField />
-    <div class="relative flex w-full items-center px-6 py-[clamp(1.25rem,4svh,3rem)] md:px-10 lg:max-w-[66%]">
-      <div>
-        <p class="eyebrow">{c.eyebrow}</p>
-        <h1 class="panel-in mt-3 text-[length:min(var(--text-display),9svh)] leading-[1.02] text-balance">{c.title}</h1>
-        <p class="panel-in mt-4 max-w-2xl text-[length:clamp(1rem,2.6svh,var(--text-lead))] leading-normal text-ink-soft sm:mt-6" style="--d:120ms">{c.lead}</p>
-        <div class="panel-in mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 sm:mt-8" style="--d:220ms">
+  {/* Abre como las demás secciones del centro (PageIntro); en pantallas anchas, con la franja de proyectos, llena la primera pantalla */}
+  <div class="apertura" data-primera-pantalla>
+  <div class="apertura__cuerpo relative mx-auto w-full max-w-page">
+    <PageIntro title={ciceaTitles.proyectos[lang]}>
+      <div class="lg:max-w-[56%]">
+        <p class="panel-in apertura__bajada mt-4 max-w-prose text-lead text-ink-soft" style="--d:120ms">{c.lead}</p>
+        <div class="panel-in apertura__botones flex flex-wrap items-center gap-x-6 gap-y-3" style="--d:220ms">
           <a href={`#${destacados[0].id}`} class="btn-primary btn-arrow">{c.see}<span class="btn-arrow__icon" aria-hidden="true">↓</span></a>
           <a href="#conversemos" class="btn-link">{c.talk} →</a>
         </div>
+        <section aria-label={c.statsLabel} class="apertura__cifras hidden border-t border-line md:block">
+          <dl class="grid grid-cols-3 gap-x-6">
+            {c.stats.map((st, i) => (
+              <div class="panel-in flex flex-col-reverse justify-end gap-1" style={`--d:${300 + i * 120}ms`}>
+                <dt class="text-sm leading-snug text-ink-soft">{st.label}</dt>
+                <dd class="font-tabular text-[clamp(1.7rem,5.2svh,3.4rem)] leading-none font-medium text-group">{st.pre}<span data-cifra={st.n}>{numero(st.n)}</span></dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
-    </div>
-    <section aria-label={c.statsLabel} class="relative hidden border-t border-line md:block">
-      <dl class="grid grid-cols-3 gap-x-8 px-10 py-[clamp(0.75rem,3svh,1.75rem)]">
-        {c.stats.map((st, i) => (
-          <div class="panel-in flex flex-col-reverse justify-end gap-1" style={`--d:${300 + i * 120}ms`}>
-            <dt class="text-sm leading-snug text-ink-soft">{st.label}</dt>
-            <dd class="font-tabular text-[clamp(1.8rem,6svh,3.2rem)] leading-none font-medium">{st.pre}<span data-cifra={st.n}>{numero(st.n)}</span></dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    </PageIntro>
+    <HeroVideo name="cicea-aula" tarjeta />
   </div>
 
   {/* Todos de un vistazo: cada franja lleva a su bloque */}
@@ -113,14 +108,15 @@ const porGrupo = groups.map((g) => ({ g, items: proyectos.filter((p) => p.grupo 
     <ul class="sm:flex sm:flex-wrap">
       {destacados.map((d) => (
         <li data-group={d.grupo} class="sm:grow sm:basis-1/4 xl:basis-0">
-          <a href={`#${d.id}`} class="on-group group flex h-full items-center justify-between gap-3 px-6 py-3 transition-[filter] hover:brightness-110 focus-visible:-outline-offset-4 sm:flex-col sm:items-start sm:gap-1 sm:px-4 sm:py-5 lg:px-6">
+          <a href={`#${d.id}`} class="on-group group flex h-full items-center justify-between gap-3 px-6 py-3 transition-[filter] hover:brightness-110 focus-visible:-outline-offset-4 sm:flex-col sm:items-start sm:gap-1 sm:px-4 sm:py-3.5 lg:px-5">
             <span class="font-display text-h3 leading-tight">{d.sigla}</span>
-            <span class="text-right text-sm text-ink-soft sm:text-left">{d.etapa[lang]}</span>
+            <span class="apertura__etapa text-right text-sm text-ink-soft sm:text-left">{d.etapa[lang]}</span>
           </a>
         </li>
       ))}
     </ul>
   </nav>
+  </div>
 
   {destacados.map((d, i) => {
     const href = typeof d.enlace.href === "string" ? d.enlace.href : d.enlace.href[lang];
@@ -222,6 +218,22 @@ const porGrupo = groups.map((g) => ({ g, items: proyectos.filter((p) => p.grupo 
 </Base>
 
 <style>
+  .apertura { display: flex; flex-direction: column; }
+  .apertura__cuerpo { flex: 1; padding-bottom: clamp(1rem, 2.6svh, 3rem); }
+  .apertura__botones { margin-top: clamp(0.9rem, 2.4svh, 2.25rem); }
+  .apertura__cifras { margin-top: clamp(0.9rem, 2.4svh, 2.75rem); padding-top: clamp(0.7rem, 1.9svh, 1.75rem); }
+  @media (min-width: 64rem) and (orientation: landscape) {
+    /* --hero-top lo mide Base.astro: header del centro y barra */
+    .apertura { min-height: calc(100svh - var(--hero-top, 8.8rem)); }
+    .apertura__bajada { font-size: clamp(1rem, 2.5svh, var(--text-lead)); line-height: 1.5; }
+  }
+  /* Notebooks con poco alto, o angostas (la franja va en dos filas): quedan solo los nombres de los proyectos */
+  @media (min-width: 64rem) and (orientation: landscape) and (max-height: 47rem), (min-width: 64rem) and (max-width: 79.99rem) and (orientation: landscape) {
+    .apertura__etapa { display: none; }
+    .apertura__bajada { margin-top: 0.6rem; }
+    .apertura__botones, .apertura__cifras { margin-top: 0.9rem; }
+  }
+  @media (min-width: 64rem) and (orientation: landscape) and (max-height: 43rem) { .apertura__cuerpo { margin-top: -1.5rem; } }
   .proyecto { display: grid; scroll-margin-top: 3.3rem; }
   .proyecto__logo { width: auto; height: auto; max-width: 9rem; max-height: 6rem; }
   .proyecto__foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; }

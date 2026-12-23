@@ -13,7 +13,8 @@ interface Props {
 const { lang, group } = Astro.props;
 const t = useT(lang);
 const isCicea = group === "cicea";
-const name = isCicea ? "CICEA" : groupById(group)[lang];
+// Al lado del ícono va en minúscula, como en el logo
+const name = isCicea ? "cicea" : groupById(group)[lang];
 const isCN = group === "cognicion-numerica";
 const year = new Date().getFullYear();
 ---

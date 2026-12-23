@@ -14,6 +14,7 @@ import EventCard from "@cicea/ui/EventCard.astro";
 import { groupById } from "@cicea/design-tokens/groups";
 import { ciceaRoutes, ciceaTitles, rutaInterna, withBase, type CiceaRouteKey, type Lang } from "~/i18n/ui";
 import { cicea, formatFecha, imagenUrl, rutaNovedad, type PublicacionCentro } from "~/datos/cicea";
+import { laboratorioLsu, presentacionCentro } from "~/datos/textos-comunicacion";
 
 interface Props {
   lang: Lang;
@@ -28,6 +29,7 @@ const c = {
   es: {
     whatIs: "¿Qué son las Ciencias Cognitivas?",
     axes: "Docencia, investigación y extensión",
+    lab: "En el edificio de CICEA",
     direction: "Dirección",
     directionLead: "Tocá o pasá el cursor sobre cada tarjeta para conocer a la persona; con un clic vas a su CVUy.",
     teams: "Los equipos",
@@ -55,6 +57,7 @@ const c = {
   en: {
     whatIs: "What are the Cognitive Sciences?",
     axes: "Teaching, research and outreach",
+    lab: "In the CICEA building",
     direction: "Direction",
     directionLead: "Tap or hover over each card to meet the person; click to open their CVUy.",
     teams: "The teams",
@@ -82,7 +85,7 @@ const c = {
 }[lang];
 
 const leads: Record<typeof route, string | undefined> = {
-  nosotros: config.objetivo[lang] ?? config.objetivo.es,
+  nosotros: presentacionCentro[0][lang],
   investigacion: config.lineasIntro[lang] ?? config.lineasIntro.es,
   docencia: es
     ? "La formación de posgrado y los cursos para docentes que ofrece el centro."
@@ -94,7 +97,7 @@ const leads: Record<typeof route, string | undefined> = {
   contacto: es ? "Escribinos o acercate al centro." : "Write to us or visit the center.",
 };
 // El texto del centro está en español: si falta la traducción se marca (como hace <T>)
-const leadLang = (route === "nosotros" && !config.objetivo[lang]) || (route === "investigacion" && !config.lineasIntro[lang]) ? "es" : undefined;
+const leadLang = route === "investigacion" && !config.lineasIntro[lang] ? "es" : undefined;
 
 const years = [...new Set(publicaciones.map((p) => p.anio))].sort((a, b) => b - a);
 const href = (p: PublicacionCentro) => (p.doi ? `https://doi.org/${p.doi}` : p.enlace);
@@ -103,6 +106,7 @@ const telefonoHref = config.telefono && `tel:${config.telefono.replace(/[^\d+]/g
 <Base lang={lang} group="cicea" route={route} paths={ciceaRoutes[route]} title={title} description={leads[route]}>
   <PageIntro title={title}>
     {leads[route] && <p class="panel-in mt-4 max-w-prose text-lead text-ink-soft" style="--d:120ms" lang={leadLang}>{leads[route]}</p>}
+    {route === "nosotros" && presentacionCentro.slice(1).map((p) => <p class="panel-in mt-4 max-w-prose text-ink-soft" style="--d:200ms">{p[lang]}</p>)}
   </PageIntro>
 
   <div class="mx-auto mt-12 max-w-page px-gutter">
@@ -123,6 +127,17 @@ const telefonoHref = config.telefono && `tel:${config.telefono.replace(/[^\d+]/g
             </li>
           ))}
         </ul>
+
+        <section id="laboratorio-lsu" aria-labelledby="laboratorio" data-reveal class="on-group mt-section grid scroll-mt-28 gap-x-14 gap-y-6 rounded-card p-7 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+          <div>
+            <p class="text-sm text-ink-soft">{c.lab}</p>
+            <h2 id="laboratorio" class="mt-2 text-h2">{laboratorioLsu.titulo[lang]}</h2>
+            <p class="mt-6"><a href={laboratorioLsu.enlace.url} class="btn-link">{laboratorioLsu.enlace.texto[lang]} ↗<span class="sr-only"> ({c.external})</span></a></p>
+          </div>
+          <div class="max-w-prose space-y-4 text-ink-soft">
+            {laboratorioLsu.parrafos.map((p) => <p>{p[lang]}</p>)}
+          </div>
+        </section>
 
         {destacadas.length > 0 && (
           <section aria-labelledby="direccion" class="mt-section">

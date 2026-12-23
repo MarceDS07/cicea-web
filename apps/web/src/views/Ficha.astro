@@ -1,0 +1,72 @@
+---
+/**
+ * Página de una herramienta de Cognición Numérica (PUMA, Matemáticas Monstruosas, Cajas Mágicas), dentro de Recursos:
+ * la foto y el texto a la izquierda, los datos y los enlaces en una tarjeta al costado, y las otras herramientas al final.
+ */
+import Base from "~/layouts/Base.astro";
+import PageIntro from "~/components/PageIntro.astro";
+import FichaCard from "~/components/FichaCard.astro";
+import T from "~/components/T.astro";
+import SectionDivider from "@cicea/ui/SectionDivider.astro";
+import { cognicionNumerica } from "~/datos/cognicion-numerica";
+import type { Ficha } from "~/datos/textos-comunicacion";
+import { pageTitle, routes, rutaFicha, withBase, type Lang } from "~/i18n/ui";
+
+interface Props {
+  lang: Lang;
+  ficha: Ficha;
+}
+const { lang, ficha } = Astro.props;
+const { fichas } = await cognicionNumerica();
+const otras = fichas.filter((f) => f.slug !== ficha.slug);
+const c = {
+  es: { back: "Volver a", data: "Datos principales", others: "Otras herramientas de la línea", external: "abre en otro sitio" },
+  en: { back: "Back to", data: "Key facts", others: "Other tools from this line", external: "opens another site" },
+}[lang];
+// Para buscadores, sin los datos por confirmar
+const descripcion = ficha.bajada[lang].replace(/⟦.*?⟧/g, "");
+---
+<Base lang={lang} route="recursos" paths={rutaFicha(ficha.slug)} title={ficha.nombre} description={descripcion}>
+  <PageIntro title={ficha.titulo[lang]}>
+    <p class="panel-in mt-4 max-w-prose text-lead text-ink-soft" style="--d:120ms"><T value={ficha.bajada} lang={lang} /></p>
+    <p class="panel-in mt-4 text-sm" style="--d:200ms"><a href={routes.recursos[lang]} class="btn-link">← {c.back} {pageTitle("recursos", lang)}</a></p>
+  </PageIntro>
+
+  <div class="mx-auto mt-12 grid max-w-page gap-10 px-gutter lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
+    <div>
+      <img src={withBase(ficha.imagen.src)} alt={ficha.imagen.alt[lang]} class="aspect-[16/10] w-full rounded-card object-cover" style={ficha.imagen.encuadre && `object-position:${ficha.imagen.encuadre}`} />
+      <div class="mt-8 max-w-prose space-y-5">
+        {ficha.parrafos.map((p) => <p><T value={p} lang={lang} /></p>)}
+      </div>
+    </div>
+    <aside aria-labelledby="datos" class="self-start rounded-card bg-group-soft p-7 lg:sticky lg:top-28">
+      <h2 id="datos" class="eyebrow">{c.data}</h2>
+      <dl class="mt-4 divide-y divide-line">
+        {ficha.datos.map((d) => (
+          <div class="py-3">
+            <dt class="text-sm text-ink-soft">{d.nombre[lang]}</dt>
+            <dd class="mt-0.5 font-display text-lg leading-snug">{d.valor[lang]}</dd>
+          </div>
+        ))}
+      </dl>
+      {ficha.enlaces.length > 0 && (
+        <p class="mt-5 flex flex-col items-start gap-4">
+          {ficha.enlaces.map((e, i) => (
+            <a href={e.url} class={i === 0 ? "btn-primary btn-arrow" : "btn-link"}>
+              {e.texto[lang]}<span class="sr-only"> ({c.external})</span>
+              {i === 0 ? <span class="btn-arrow__icon" aria-hidden="true">↗</span> : <span aria-hidden="true"> ↗</span>}
+            </a>
+          ))}
+        </p>
+      )}
+    </aside>
+  </div>
+
+  <SectionDivider />
+  <section aria-labelledby="otras" class="mx-auto max-w-page px-gutter">
+    <h2 id="otras" class="text-h2">{c.others}</h2>
+    <ul class="mt-8 grid gap-6 sm:grid-cols-2">
+      {otras.map((f) => <li><FichaCard ficha={f} lang={lang} /></li>)}
+    </ul>
+  </section>
+</Base>

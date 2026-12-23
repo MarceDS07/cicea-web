@@ -1,0 +1,23 @@
+---
+/** Tarjeta que lleva a la página de una herramienta de Cognición Numérica (ver views/Ficha.astro) */
+import T from "~/components/T.astro";
+import type { Ficha } from "~/datos/textos-comunicacion";
+import { rutaFicha, withBase, type Lang } from "~/i18n/ui";
+
+interface Props {
+  ficha: Ficha;
+  lang: Lang;
+}
+const { ficha, lang } = Astro.props;
+---
+<a href={rutaFicha(ficha.slug)[lang]} class="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-card transition-[border-color,transform] duration-300 ease-out-soft hover:-translate-y-1 hover:border-group">
+  <div class="aspect-[16/10] overflow-hidden">
+    <img src={withBase(ficha.imagen.src)} alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" style={ficha.imagen.encuadre && `object-position:${ficha.imagen.encuadre}`} />
+  </div>
+  <div class="flex flex-1 flex-col p-6">
+    <p class="font-tabular text-sm tracking-wide text-group uppercase">{ficha.etiqueta[lang]}</p>
+    <h3 class="mt-1 text-h3">{ficha.nombre}</h3>
+    <p class="mt-2 text-ink-soft"><T value={ficha.bajada} lang={lang} /></p>
+    <span class="mt-auto pt-4 text-sm font-medium text-group">{lang === "es" ? "Ver más" : "Read more"} →</span>
+  </div>
+</a>

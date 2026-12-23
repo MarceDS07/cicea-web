@@ -208,7 +208,7 @@ export const destacados: Destacado[] = [
       tapa: "/media/cicea/proyectos/monstruosas-libro.webp",
       escenas: [1, 2, 3, 4].map((n) => `/media/cicea/proyectos/monstruosas-app-${n}.webp`),
     },
-    enlace: { texto: { es: "Ver los recursos", en: "See the resources" }, href: { es: "/cognicion-numerica/recursos/", en: "/en/numerical-cognition/resources/" } },
+    enlace: { texto: { es: "Conocer el libro y la app", en: "About the book and app" }, href: { es: "/cognicion-numerica/recursos/matematicas-monstruosas/", en: "/en/numerical-cognition/resources/matematicas-monstruosas/" } },
   },
   {
     id: "ceta",

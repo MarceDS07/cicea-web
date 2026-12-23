@@ -15,6 +15,8 @@ interface Props {
   photo: string;
   /** URL de la foto real */
   image?: string;
+  /** Qué parte de la foto se ve al recortarla (object-position) */
+  encuadre?: string;
   /** Enlace secundario junto al botón */
   secondary?: { label: string; href: string };
   seed?: number;
@@ -23,13 +25,13 @@ interface Props {
   /** Idioma del texto, cuando no coincide con el de la página (contenido sin traducir) */
   textLang?: "es" | "en";
 }
-const { eyebrow, title, text, cta, href, photo, image, secondary, seed = 1, flip = false, lang = "es", textLang } = Astro.props;
+const { eyebrow, title, text, cta, href, photo, image, encuadre, secondary, seed = 1, flip = false, lang = "es", textLang } = Astro.props;
 ---
 <article data-reveal class="relative grid items-center lg:grid-cols-12">
   <div class:list={["lg:row-start-1", flip ? "lg:col-start-6 lg:col-end-13" : "lg:col-start-1 lg:col-end-8"]}>
     {image ? (
       <div class="photo-fade overflow-hidden rounded-card" style="aspect-ratio:16 / 11">
-        <img src={image} alt="" loading="lazy" class="h-full w-full object-cover" />
+        <img src={image} alt="" loading="lazy" class="h-full w-full object-cover" style={encuadre && `object-position:${encuadre}`} />
       </div>
     ) : (
       <ImagePlaceholder label={photo} ratio="16 / 11" seed={seed} lang={lang} />

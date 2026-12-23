@@ -4,6 +4,7 @@
  * hero (mix-blend-mode: luminosity) y con los bordes desvanecidos, para que se sigan viendo el color y los
  * patrones de fondo. Ocupa una franja del lado derecho (el video es vertical) y solo en pantallas anchas:
  * en celular no se carga, para no gastar datos ni tapar el texto.
+ * Con `tarjeta` va en sus colores, en un recuadro redondeado a la derecha del encabezado (página de proyectos).
  *
  * Carga: el video no se descarga con la página. Se pide después de cargar (no afecta la primera
  * impresión) y se pausa cuando el hero sale de pantalla. Con movimiento reducido o ahorro de datos
@@ -14,11 +15,12 @@ import { withBase } from "~/i18n/ui";
 interface Props {
   /** Nombre base de los archivos en public/media: <name>.mp4 (H.264, sin audio) y <name>-poster.jpg */
   name: string;
+  tarjeta?: boolean;
 }
-const { name } = Astro.props;
+const { name, tarjeta = false } = Astro.props;
 const src = (ext: string) => withBase(`/media/${name}${ext}`);
 ---
-<div class="hero-video pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] lg:block" aria-hidden="true">
+<div class:list={["pointer-events-none absolute hidden lg:block", tarjeta ? "hero-tarjeta overflow-hidden rounded-card bg-group-soft" : "hero-video inset-y-0 right-0 w-[42%]"]} aria-hidden="true">
   <video
     data-hero-video
     class="h-full w-full object-cover"
@@ -35,6 +37,13 @@ const src = (ext: string) => withBase(`/media/${name}${ext}`);
 </div>
 
 <style>
+  .hero-tarjeta {
+    inset-block: 4rem clamp(1rem, 2.6svh, 3rem);
+    max-height: 37rem; /* más alto asomaría el logo que el video trae arriba */
+    right: var(--spacing-gutter);
+    width: 38%;
+  }
+  .hero-tarjeta video { object-position: 50% 58%; }
   .hero-video {
     opacity: 0.4;
     /* Toma el tono del hero (violeta): se ve la luz y el movimiento, no los colores del video */

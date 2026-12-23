@@ -41,6 +41,7 @@ const { label, tabs } = Astro.props;
   [data-pestanas] :global([data-panel]) { scroll-margin-top: 7rem; padding: 1.5rem; }
   @media (min-width: 48rem) { [data-pestanas] :global([data-panel]) { padding: 2.5rem; } }
   [data-pestanas] :global([data-panel]:focus) { outline: none; }
+  [data-pestanas] :global([data-panel] li[id]) { scroll-margin-top: 9rem; }
 </style>
 
 <script>
@@ -81,14 +82,31 @@ const { label, tabs } = Astro.props;
         }
       });
     });
-    const desdeHash = () => tabs.findIndex((t) => `#${t.dataset.tab}` === location.hash);
+    /** Lo que señala el hash: una pestaña (#publicaciones) o algo de adentro de un panel (#lexiland) */
+    const destino = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      return id ? root.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null;
+    };
+    const desdeHash = () => {
+      const el = destino();
+      return el ? panels.findIndex((p) => p.contains(el)) : -1;
+    };
+    /** Lleva a lo que está adentro del panel, con su detalle abierto */
+    function mostrarDestino() {
+      const el = destino();
+      if (!el || panels.includes(el)) return false;
+      el.querySelector("details")?.setAttribute("open", "");
+      requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+      return true;
+    }
     elegir(Math.max(0, desdeHash()), false, false);
+    mostrarDestino();
     // Enlaces a otra pestaña de la misma página (#publicaciones)
     window.addEventListener("hashchange", () => {
       const i = desdeHash();
       if (i >= 0) {
         elegir(i, false, false);
-        root.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!mostrarDestino()) root.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   }

@@ -5,20 +5,23 @@
  */
 import Base from "~/layouts/Base.astro";
 import PageIntro from "~/components/PageIntro.astro";
-import Notice from "~/components/Notice.astro";
+import FichaCard from "~/components/FichaCard.astro";
 import T from "~/components/T.astro";
 import { pageTitle, routes, useT, type Lang, type RouteKey } from "~/i18n/ui";
 import EventCard from "@cicea/ui/EventCard.astro";
 import { categoriasEquipo, cognicionNumerica, formatFecha } from "~/datos/cognicion-numerica";
 import PublicationItem from "~/components/PublicationItem.astro";
 import EquipoSecciones from "~/components/EquipoSecciones.astro";
+import { cicea } from "~/datos/cicea";
 
 interface Props {
   lang: Lang;
   route: Exclude<RouteKey, "inicio">;
 }
 const { lang, route } = Astro.props;
-const { difusion, equipo, proyectos, publicaciones, recursos, registros } = await cognicionNumerica();
+const { difusion, equipo, fichas, proyectos, publicaciones, recursos, registros } = await cognicionNumerica();
+// El grupo recibe consultas en la dirección y el correo del centro
+const { config: centro } = await cicea();
 const t = useT(lang);
 const title = pageTitle(route, lang);
 const tituloCategoria = (id: string) => categoriasEquipo.find((cat) => cat.id === id)!.titulo as { es: string; en: string };
@@ -35,8 +38,8 @@ const leads: Record<typeof route, { es: string; en: string }> = {
   equipo: { es: "Las personas que hacen Cognición Numérica.", en: "The people behind Numerical Cognition." },
   difusion: { es: "Notas de prensa, charlas, videos y distinciones.", en: "Press coverage, talks, videos and awards." },
   contacto: {
-    es: "Escribinos. Contanos quién sos y te respondemos a la brevedad.",
-    en: "Get in touch. Tell us who you are and we'll get back to you.",
+    es: "Escribinos o acercate al centro.",
+    en: "Write to us or visit the center.",
   },
 };
 
@@ -52,8 +55,6 @@ const kindIcon = { prensa: "note", charla: "talk", video: "video", distincion: "
 ---
 <Base lang={lang} route={route} paths={routes[route]} title={title} description={leads[route][lang]}>
   <PageIntro title={title} lead={leads[route][lang]} />
-  <div class="mt-10">{/* Aviso de contenido viejo: no en las secciones ya actualizadas (dic. 2026) */}
-    {!["contacto", "proyectos", "difusion"].includes(route) && <Notice>{t("provisional")}</Notice>}</div>
 
   <div class="mx-auto mt-10 max-w-page px-gutter">
     {route === "proyectos" && (
@@ -160,11 +161,16 @@ const kindIcon = { prensa: "note", charla: "talk", video: "video", distincion: "
     )}
 
     {route === "recursos" && (
-      <ul class="grid gap-x-12 gap-y-10 md:grid-cols-2">
+      <>
+      <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {fichas.map((f, i) => <li data-reveal style={`--d:${i * 80}ms`}><FichaCard ficha={f} lang={lang} /></li>)}
+      </ul>
+      {recursos.length > 0 && <h2 class="mt-16 text-h2">{lang === "es" ? "Más materiales" : "More materials"}</h2>}
+      <ul class="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
         {recursos.map((r, i) => (
           <li data-reveal style={`--d:${Math.min(i, 5) * 80}ms`} class="border-t border-line pt-6">
             <p class="font-tabular text-sm tracking-wide text-group uppercase">{r.tipo}</p>
-            <h2 class="mt-2 text-h3"><T value={r.titulo} lang={lang} /></h2>
+            <h3 class="mt-2 text-h3"><T value={r.titulo} lang={lang} /></h3>
             <p class="mt-2 text-ink-soft"><T value={r.descripcion} lang={lang} /></p>
             <ul class="mt-3 flex flex-wrap gap-2" aria-label={lang === "es" ? "Público" : "Audience"}>
               {r.publico.map((p) => <li class="rounded-full bg-group-soft px-3 py-0.5 text-sm">{publicoLabel[p][li]}</li>)}
@@ -172,6 +178,7 @@ const kindIcon = { prensa: "note", charla: "talk", video: "video", distincion: "
           </li>
         ))}
       </ul>
+      </>
     )}
 
     {route === "equipo" && (
@@ -202,11 +209,19 @@ const kindIcon = { prensa: "note", charla: "talk", video: "video", distincion: "
     )}
 
     {route === "contacto" && (
-      <p class="max-w-prose text-ink-soft">
-        {lang === "es"
-          ? "Formulario con selector «¿Quién sos?», dirección y mapa: se implementa en la fase de desarrollo."
-          : "Form with a “Who are you?” selector, address and map: built during the development phase."}
-      </p>
+      <ul class="grid gap-5 md:grid-cols-2">
+        <li class="rounded-card border border-line bg-card p-7">
+          <h2 class="text-h3">{lang === "es" ? "Escribinos" : "Write to us"}</h2>
+          {centro.email && <p class="mt-3"><a href={`mailto:${centro.email}`} class="btn-link">{centro.email}</a></p>}
+          {centro.telefono && <p class="mt-1"><a href={`tel:${centro.telefono.replace(/[^\d+]/g, "")}`} class="font-tabular text-ink-soft hover:underline">{centro.telefono}</a></p>}
+        </li>
+        {centro.direccion && (
+          <li class="rounded-card border border-line bg-card p-7">
+            <h2 class="text-h3">{lang === "es" ? "Dirección" : "Address"}</h2>
+            <p class="mt-3 text-ink-soft">{centro.direccion}</p>
+          </li>
+        )}
+      </ul>
     )}
   </div>
 </Base>

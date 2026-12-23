@@ -34,7 +34,8 @@ const onTop = position === "top";
 const t = useT(lang);
 const alt = otherLang(lang);
 const isCicea = group === "cicea";
-const name = isCicea ? "CICEA" : groupById(group)[lang];
+// Al lado del ícono va en minúscula, como en el logo
+const name = isCicea ? "cicea" : groupById(group)[lang];
 const homeHref = isCicea ? ciceaRoutes.inicio[lang] : withBase(groupById(group).path[lang]);
 const sections: { key: string; href: string; label: string }[] = isCicea
   ? ciceaNav.map((k) => ({ key: k, href: ciceaRoutes[k][lang], label: ciceaTitles[k][lang] }))
