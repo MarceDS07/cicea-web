@@ -7,7 +7,7 @@
 import { consultar, enCache } from "~/lib/sanity";
 import { PERSONA } from "~/datos/cicea";
 import type { L } from "~/content/comun";
-import { fichas, lineas } from "~/datos/textos-comunicacion";
+import { HERRAMIENTAS, conImagen, type HerramientaSanity } from "~/datos/herramientas";
 export { formatFecha, type L } from "~/content/comun";
 
 export const GRUPO = "cognicion-numerica";
@@ -86,6 +86,8 @@ const L_ = "{es, en}";
 const PUB = "autores, anio, titulo, tipo, medio, doi, enlace, enPrensa";
 
 const QUERY = /* groq */ `{
+  "linea": *[_type == "linea" && grupo == $g][0] {resumen${L_}, "descripcion": coalesce(descripcion[]${L_}, [])},
+  "herramientas": ${HERRAMIENTAS},
   // Los proyectos sin año de inicio ("por confirmar") no se muestran todavía
   "proyectos": *[_type == "proyecto" && grupo == $g && defined(inicio)] | order(inicio desc, orden asc) {
     "slug": slug.current, inicio, titulo${L_}, resumen${L_}, financiador, periodo${L_}, responsables,
@@ -103,6 +105,8 @@ const QUERY = /* groq */ `{
 }`;
 
 type Respuesta = {
+  linea: { resumen: L; descripcion: L[] };
+  herramientas: HerramientaSanity[];
   proyectos: Proyecto[];
   equipo: (Omit<Persona, "categoria"> & { p?: { categoria?: CategoriaEquipo; orden?: number } })[];
   publicaciones: Publicacion[];
@@ -115,10 +119,10 @@ type Respuesta = {
 const precisionDe = (fecha: string): Difusion["precision"] => (fecha.length === 4 ? "anio" : fecha.length === 7 ? "mes" : "dia");
 
 export const cognicionNumerica = enCache(async () => {
-  const r = await consultar<Respuesta>(QUERY, { g: GRUPO });
+  const { herramientas, ...r } = await consultar<Respuesta>(QUERY, { g: GRUPO });
+  const fichas = herramientas.map(conImagen);
   return {
     ...r,
-    linea: lineas[GRUPO],
     /** PUMA, Matemáticas Monstruosas y Cajas Mágicas: cada una con su página dentro de Recursos */
     fichas,
     // Los materiales que ya tienen ficha no se repiten en la lista de recursos

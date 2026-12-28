@@ -12,9 +12,10 @@ import { tiposEntrada } from "./schemaTypes/documentos";
 
 export const SINGLETON = "configuracion";
 
-/** Tipos que se cargan por grupo y cómo se guarda el grupo en cada uno */
-const porGrupo = [
+/** Tipos que se cargan por grupo y cómo se guarda el grupo en cada uno. `solo`: los grupos que lo usan (sin él, todos) */
+const porGrupo: { tipo: string; titulo: string; campo: "grupo" | "grupos" | "participaciones"; solo?: string[] }[] = [
   { tipo: "proyecto", titulo: "Proyectos", campo: "grupo" },
+  { tipo: "herramienta", titulo: "Herramientas", campo: "grupo", solo: ["cognicion-numerica", "evaluacion-desarrollo"] },
   { tipo: "persona", titulo: "Equipo", campo: "participaciones" },
   { tipo: "publicacion", titulo: "Publicaciones", campo: "grupos" },
   { tipo: "entrada", titulo: "Entradas", campo: "grupos" },
@@ -22,7 +23,7 @@ const porGrupo = [
   { tipo: "recurso", titulo: "Recursos", campo: "grupo" },
   { tipo: "institucion", titulo: "Instituciones", campo: "grupo" },
   { tipo: "pagina", titulo: "Páginas", campo: "grupo" },
-] as const;
+];
 
 const filtro = {
   grupo: "grupo == $g",
@@ -83,7 +84,7 @@ const seccionGrupo = (S: StructureBuilder, g: (typeof groups)[number]) =>
       S.list()
         .title(g.es)
         .items(
-          porGrupo.map(({ tipo, titulo, campo }) =>
+          porGrupo.filter(({ solo }) => !solo || solo.includes(g.id)).map(({ tipo, titulo, campo }) =>
             S.listItem()
               .title(titulo)
               .id(`${g.id}-${tipo}`)

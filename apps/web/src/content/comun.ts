@@ -9,6 +9,12 @@
 /** Texto en español e inglés. `en` vacío = no traducido: la página lo indica, sin mezclar idiomas en silencio. */
 export type L = { es: string; en?: string };
 
+/** El texto en el idioma de la página, o en español si no está traducido. Donde se pueda, usar <T>, que además lo avisa. */
+export const enIdioma = (v: L | undefined, lang: "es" | "en") => (v ? (lang === "en" && v.en) || v.es : "");
+
+/** Saca los datos por confirmar (lo que va entre ⟦ y ⟧): para títulos, buscadores y el sitio publicado */
+export const sinDudas = (texto: string) => texto.replace(/⟦[^⟧]*⟧/g, "").replace(/[⟦⟧]/g, "");
+
 export function formatFecha(iso: string, lang: "es" | "en", precision: "dia" | "mes" | "anio" = "dia") {
   const [y, m, d] = iso.split("-").map(Number);
   const date = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1));

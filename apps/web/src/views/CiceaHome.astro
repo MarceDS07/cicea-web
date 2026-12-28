@@ -12,9 +12,9 @@ import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import SemicircleField from "@cicea/ui/SemicircleField.astro";
 import HeroVideo from "~/components/HeroVideo.astro";
 import { groupById } from "@cicea/design-tokens/groups";
-import { ciceaRoutes, withBase, type Lang } from "~/i18n/ui";
+import { ciceaRoutes, rutaInterna, withBase, type Lang } from "~/i18n/ui";
 import { cicea, formatFecha, imagenUrl, rutaNovedad } from "~/datos/cicea";
-import { herramientasPortada } from "~/datos/textos-comunicacion";
+import { enIdioma } from "~/content/comun";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -159,12 +159,12 @@ const [lead, ...rest] = novedades;
       <a href={r.proyectos[lang]} class="btn-link">{c.allTools} →</a>
     </div>
     <ul class="mt-10 grid gap-5 md:grid-cols-3">
-      {herramientasPortada.map((h, i) => (
+      {config.herramientasPortada.map((h, i) => (
         <li data-reveal data-group={h.grupo} style={`--d:${i * 90}ms`}>
-          <a href={withBase(h.href[lang])} class="on-group group flex h-full flex-col rounded-card p-7 transition-transform duration-300 ease-out-soft hover:-translate-y-1 md:min-h-72">
-            <p class="text-sm text-ink-soft">{h.edad[lang]}</p>
+          <a href={rutaInterna(h.url, lang)} class="on-group group flex h-full flex-col rounded-card p-7 transition-transform duration-300 ease-out-soft hover:-translate-y-1 md:min-h-72">
+            <p class="text-sm text-ink-soft">{enIdioma(h.edad, lang)}</p>
             <h3 class="mt-2 text-[length:clamp(2.2rem,1.4rem+2.2vw,3.4rem)] leading-none">{h.nombre}</h3>
-            <p class="mt-4 max-w-xs font-display text-h3 leading-snug font-normal">{h.texto[lang]}</p>
+            <p class="mt-4 max-w-xs font-display text-h3 leading-snug font-normal">{enIdioma(h.texto, lang)}</p>
             <span class="mt-auto flex items-center justify-between gap-4 pt-8 text-sm text-ink-soft">
               {groupById(h.grupo)[lang]}
               <span aria-hidden="true" class="grid size-9 place-items-center rounded-full bg-white transition-transform duration-300 ease-pop group-hover:translate-x-1" style="color: var(--group-base)">→</span>

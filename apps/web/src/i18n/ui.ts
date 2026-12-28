@@ -152,7 +152,7 @@ export function rutaInterna(href: string, lang: Lang) {
     }
   }
   const grupo = href.split("/")[1];
-  const tabla = grupo === "evaluacion-desarrollo" ? edRoutes : esLineaConSitio(grupo) ? lineaRoutes[grupo] : undefined;
+  const tabla = grupo === "evaluacion-desarrollo" ? edRoutes : grupo === "cognicion-numerica" ? routes : esLineaConSitio(grupo) ? lineaRoutes[grupo] : undefined;
   if (lang === "en" && tabla) {
     const [ruta, hash = ""] = href.split("#");
     for (const k of Object.keys(tabla) as (keyof typeof tabla)[]) {

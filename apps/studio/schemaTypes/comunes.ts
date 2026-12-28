@@ -65,6 +65,24 @@ export const enlace = defineType({
   preview: { select: { title: "texto", subtitle: "url" } },
 });
 
+/** Enlace con el texto en los dos idiomas */
+export const enlaceBilingue = defineType({
+  name: "enlaceBilingue",
+  title: "Enlace",
+  type: "object",
+  fields: [
+    defineField({ name: "texto", title: "Texto", type: "texto", validation: (r) => r.required() }),
+    defineField({
+      name: "url",
+      title: "Dirección",
+      description: "Una dirección completa (https://…) o una del propio sitio en español (/evaluacion-desarrollo/…): en inglés va sola a la página en inglés.",
+      type: "url",
+      validation: (r) => r.required().uri({ scheme: ["http", "https", "mailto", "tel"], allowRelative: true }),
+    }),
+  ],
+  preview: { select: { title: "texto.es", subtitle: "url" } },
+});
+
 export const imagenConTexto = defineType({
   name: "imagenConTexto",
   title: "Imagen",
@@ -135,4 +153,4 @@ export const cuerpo = defineType({
   ],
 });
 
-export const comunes = [texto, textoLargo, enlace, imagenConTexto, video, cuerpo];
+export const comunes = [texto, textoLargo, enlace, enlaceBilingue, imagenConTexto, video, cuerpo];

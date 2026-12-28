@@ -2,11 +2,14 @@
  * Documentos del sitio de CICEA. Los campos siguen el contenido provisorio de `apps/web/src/content/`,
  * del que se migra todo con `npm run migrar -w @cicea/studio`.
  */
-import { defineArrayMember, defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType, type SanityDocument } from "sanity";
 import { campoGrupo, campoGrupos, campoOrden, opcionesGrupo } from "./comunes";
 
 const slug = (from = "titulo.es") =>
   defineField({ name: "slug", title: "Dirección (slug)", type: "slug", options: { source: from, maxLength: 96 }, validation: (r) => r.required() });
+
+/** Para los textos con datos en duda: el sitio saca lo que está entre esos signos (ver apps/web/src/lib/sanity.ts) */
+const POR_CONFIRMAR = "Lo que va entre ⟦ y ⟧ es un dato por confirmar y no sale en la web. Para publicarlo, borrá los dos signos.";
 
 /* ───────────── Configuración general (documento único) ───────────── */
 
@@ -24,7 +27,42 @@ export const configuracion = defineType({
     defineField({ name: "nombre", title: "Nombre del centro", type: "texto", group: "general" }),
     defineField({ name: "bienvenida", title: "Bienvenida (portada)", type: "textoLargo", group: "general" }),
     defineField({ name: "lineasIntro", title: "Introducción a las líneas (portada)", type: "textoLargo", group: "general" }),
-    defineField({ name: "objetivo", title: "Objetivo", type: "textoLargo", group: "nosotros" }),
+    defineField({
+      name: "herramientasPortada",
+      title: "Herramientas para el aula (portada)",
+      description: "Las tarjetas de color de la portada. Se ordenan arrastrándolas.",
+      type: "array",
+      group: "general",
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "herramientaPortada",
+          fields: [
+            defineField({ name: "nombre", title: "Nombre", type: "string", validation: (r) => r.required() }),
+            campoGrupo({ title: "Línea (da el color)", requerido: true }),
+            defineField({ name: "texto", title: "Qué es", type: "texto" }),
+            defineField({ name: "edad", title: "Para qué edades", type: "texto" }),
+            defineField({
+              name: "url",
+              title: "Adónde lleva",
+              description: "Dirección en español dentro del sitio. Ej.: /evaluacion-desarrollo/sobre-indi/",
+              type: "url",
+              validation: (r) => r.required().uri({ scheme: ["http", "https"], allowRelative: true }),
+            }),
+          ],
+          preview: { select: { title: "nombre", subtitle: "texto.es" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "presentacion",
+      title: "Presentación (abre la página Nosotros)",
+      description: "El primer párrafo va más grande.",
+      type: "array",
+      of: [{ type: "textoLargo" }],
+      group: "nosotros",
+    }),
+    defineField({ name: "objetivo", title: "Objetivo", description: "Sale en la portada.", type: "textoLargo", group: "nosotros" }),
     defineField({ name: "cienciasCognitivas", title: "Qué son las Ciencias Cognitivas", type: "textoLargo", group: "nosotros" }),
     defineField({
       name: "ejes",
@@ -41,6 +79,18 @@ export const configuracion = defineType({
           ],
           preview: { select: { title: "titulo.es" } },
         }),
+      ],
+    }),
+    defineField({
+      name: "laboratorio",
+      title: "Laboratorio de Lengua de Señas Uruguaya",
+      type: "object",
+      group: "nosotros",
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        defineField({ name: "titulo", title: "Título", type: "texto" }),
+        defineField({ name: "parrafos", title: "Texto", type: "array", of: [{ type: "textoLargo" }] }),
+        defineField({ name: "enlace", title: "Enlace", type: "enlaceBilingue" }),
       ],
     }),
     defineField({ name: "direccion", title: "Dirección", type: "string", group: "contacto" }),
@@ -86,16 +136,39 @@ export const linea = defineType({
   ],
   fields: [
     { ...campoGrupo({ requerido: true }), group: "general" },
-    defineField({ name: "resumen", title: "Resumen (portada)", type: "textoLargo", group: "general" }),
+    defineField({
+      name: "resumen",
+      title: "Presentación breve",
+      description: "Abre la página de la línea y sale en la portada del centro.",
+      type: "textoLargo",
+      group: "general",
+    }),
     defineField({ name: "investigacion", title: "Texto de la página Investigación", type: "textoLargo", group: "general" }),
-    defineField({ name: "descripcion", title: "Presentación de la línea", type: "array", of: [{ type: "textoLargo" }], group: "general" }),
+    defineField({ name: "descripcion", title: "La línea (texto ampliado)", description: "Sigue a la presentación breve en la página de la línea: conviene que no la repita.", type: "array", of: [{ type: "textoLargo" }], group: "general" }),
     defineField({ name: "proyectosEnCurso", title: "Proyectos en curso (texto)", type: "textoLargo", group: "general" }),
     defineField({ name: "imagen", title: "Imagen", type: "imagenConTexto", group: "general" }),
     defineField({ name: "sitioWeb", title: "Sitio web propio", type: "url", group: "general" }),
-    // Sitio de la línea dentro de este sitio (por ahora, Evaluación del desarrollo con el INDI)
+    // Sitio de la línea dentro de este sitio
     defineField({ name: "sitioNombre", title: "Nombre del sitio de la línea", description: "Ej.: INDI", type: "string", group: "sitio" }),
-    defineField({ name: "sitioTitulo", title: "Título de la portada", type: "texto", group: "sitio" }),
-    defineField({ name: "sitioBajada", title: "Bajada de la portada", type: "textoLargo", group: "sitio" }),
+    defineField({ name: "sitioTitulo", title: "Título de la portada", description: "Vacío = el nombre de la línea.", type: "texto", group: "sitio" }),
+    defineField({ name: "sitioBajada", title: "Bajada de la portada", description: "Vacía = la presentación breve.", type: "textoLargo", group: "sitio" }),
+    defineField({
+      name: "familiasDossier",
+      title: "Dossier para familias (PDF)",
+      description: "Sale en la portada de la línea y en Recursos → Para familias.",
+      type: "file",
+      options: { accept: "application/pdf" },
+      group: "sitio",
+      hidden: ({ document }) => document?.grupo !== "evaluacion-desarrollo",
+    }),
+    defineField({
+      name: "familiasVideo",
+      title: "Video para familias",
+      description: "Enlace de YouTube.",
+      type: "url",
+      group: "sitio",
+      hidden: ({ document }) => document?.grupo !== "evaluacion-desarrollo",
+    }),
     defineField({ name: "sitioEmail", title: "Correo de contacto", type: "string", group: "sitio" }),
     defineField({
       name: "sitioDestacados",
@@ -431,4 +504,55 @@ export const pagina = defineType({
   },
 });
 
-export const documentos = [configuracion, linea, persona, proyecto, publicacion, entrada, difusion, recurso, institucion, pagina];
+/* ───────────── Herramientas (PUMA, Cajas Mágicas, INDI…) ───────────── */
+
+/** En Cognición Numérica cada herramienta tiene su página, con más datos que las tarjetas de Evaluación del desarrollo */
+const soloConPagina = ({ document }: { document?: SanityDocument }) => document?.grupo !== "cognicion-numerica";
+
+export const herramienta = defineType({
+  name: "herramienta",
+  title: "Herramienta",
+  type: "document",
+  fields: [
+    defineField({ name: "nombre", title: "Nombre corto", description: "Ej.: PUMA, INDI, Cajas Mágicas", type: "string", validation: (r) => r.required() }),
+    slug("nombre"),
+    campoGrupo({ requerido: true }),
+    campoOrden(),
+    defineField({ name: "titulo", title: "Nombre completo", type: "texto", validation: (r) => r.required() }),
+    defineField({ name: "etiqueta", title: "Qué tipo de herramienta es", description: "Ej.: Evaluación, Juegos y libro", type: "texto", hidden: soloConPagina }),
+    defineField({ name: "bajada", title: "Presentación breve", description: `Abre la página y va en las tarjetas. ${POR_CONFIRMAR}`, type: "textoLargo", hidden: soloConPagina }),
+    defineField({ name: "parrafos", title: "Texto", description: POR_CONFIRMAR, type: "array", of: [{ type: "textoLargo" }] }),
+    defineField({
+      name: "datos",
+      title: "Datos principales",
+      description: "La tarjeta al costado del texto. Ej.: Edades: 5 a 7 años",
+      type: "array",
+      hidden: soloConPagina,
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "dato",
+          fields: [
+            defineField({ name: "nombre", title: "Dato", type: "texto" }),
+            defineField({ name: "valor", title: "Valor", type: "texto" }),
+          ],
+          preview: { select: { title: "nombre.es", subtitle: "valor.es" } },
+        }),
+      ],
+    }),
+    defineField({ name: "enlaces", title: "Enlaces", description: "El primero va como botón.", type: "array", of: [{ type: "enlaceBilingue" }] }),
+    defineField({
+      name: "imagen",
+      title: "Imagen",
+      description: "En PUMA, Matemáticas Monstruosas y Cajas Mágicas, vacía = la foto que ya tiene el sitio.",
+      type: "image",
+      options: { hotspot: true },
+      hidden: soloConPagina,
+      fields: [defineField({ name: "alt", title: "Texto alternativo", description: "Describe la imagen para quien no la ve.", type: "texto" })],
+    }),
+  ],
+  orderings: [{ title: "Orden", name: "orden", by: [{ field: "orden", direction: "asc" }] }],
+  preview: { select: { title: "nombre", subtitle: "titulo.es", media: "imagen" } },
+});
+
+export const documentos = [configuracion, linea, persona, proyecto, herramienta, publicacion, entrada, difusion, recurso, institucion, pagina];

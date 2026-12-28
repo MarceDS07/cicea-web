@@ -8,7 +8,8 @@ import DotDivider from "@cicea/ui/DotDivider.astro";
 import EventCard from "@cicea/ui/EventCard.astro";
 import SectionDivider from "@cicea/ui/SectionDivider.astro";
 import DotField from "@cicea/ui/DotField.astro";
-import { routes, rutaFicha, withBase, type Lang } from "~/i18n/ui";
+import { routes, rutaFicha, type Lang } from "~/i18n/ui";
+import { enIdioma, sinDudas } from "~/content/comun";
 import { cognicionNumerica, formatFecha } from "~/datos/cognicion-numerica";
 
 interface Props { lang: Lang }
@@ -114,14 +115,14 @@ const c = {
   <section aria-label={c.tools} class="mx-auto grid max-w-page gap-20 px-gutter md:gap-28">
     {fichas.map((f, i) => (
       <FeatureBlock
-        eyebrow={f.etiqueta[lang]}
-        title={f.titulo[lang]}
-        text={f.bajada[lang].replace(/⟦.*?⟧/g, "")}
+        eyebrow={enIdioma(f.etiqueta, lang)}
+        title={enIdioma(f.titulo, lang)}
+        text={sinDudas(enIdioma(f.bajada, lang))}
         cta={`${c.seeTool} ${f.nombre}`}
         href={rutaFicha(f.slug)[lang]}
         photo={f.nombre}
-        image={withBase(f.imagen.src)}
-        encuadre={f.imagen.encuadre}
+        image={f.imagen?.src}
+        encuadre={f.imagen?.encuadre}
         flip={i % 2 === 1}
         lang={lang}
       />

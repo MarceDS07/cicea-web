@@ -10,7 +10,6 @@ import { consultar, enCache } from "~/lib/sanity";
 import { withBase } from "~/i18n/ui";
 import type { L } from "~/content/comun";
 import type { Bloque } from "~/datos/evaluacion-desarrollo";
-import { extension, lineas as presentaciones } from "~/datos/textos-comunicacion";
 export { formatFecha, type L } from "~/content/comun";
 
 export interface Configuracion {
@@ -20,6 +19,11 @@ export interface Configuracion {
   objetivo: L;
   cienciasCognitivas: L;
   ejes: { titulo: L; texto: L }[];
+  /** Abre Nosotros: el primer párrafo va más grande */
+  presentacion: L[];
+  /** "Herramientas para el aula", en la portada. `url`: dirección en español dentro del sitio */
+  herramientasPortada: { nombre: string; grupo: GroupId; texto?: L; edad?: L; url: string }[];
+  laboratorio?: { titulo: L; parrafos: L[]; enlace?: { texto: L; url: string } };
   direccion?: string;
   telefono?: string;
   email?: string;
@@ -98,7 +102,9 @@ const ACTIVOS = `["coordinacion", "investigacion"]`;
 const QUERY = /* groq */ `{
   "config": *[_id == "configuracion"][0] {
     nombre${L_}, bienvenida${L_}, lineasIntro${L_}, objetivo${L_}, cienciasCognitivas${L_},
-    "ejes": ejes[]{titulo${L_}, texto${L_}},
+    "ejes": ejes[]{titulo${L_}, texto${L_}}, "presentacion": presentacion[]${L_},
+    "herramientasPortada": herramientasPortada[]{nombre, grupo, texto${L_}, edad${L_}, url},
+    "laboratorio": laboratorio{titulo${L_}, "parrafos": coalesce(parrafos[]${L_}, []), enlace{texto${L_}, url}},
     direccion, telefono, email,
     "redes": redes[]{texto, url},
     "enlaces": enlacesDeInteres[]{texto, url, "logo": ${IMG("logo")}},
@@ -121,9 +127,10 @@ const QUERY = /* groq */ `{
 }`;
 
 type ConTexto<T> = Omit<T, "extracto"> & { texto?: string };
+/** Listas que pueden venir vacías de Sanity */
+type Listas = "ejes" | "presentacion" | "herramientasPortada" | "redes" | "enlaces" | "maestriaDescripcion";
 type Respuesta = {
-  config: Omit<Configuracion, "ejes" | "redes" | "enlaces" | "maestriaDescripcion"> &
-    Partial<Pick<Configuracion, "ejes" | "redes" | "enlaces" | "maestriaDescripcion">>;
+  config: Omit<Configuracion, Listas> & Partial<Pick<Configuracion, Listas>>;
   lineas: Linea[];
   novedades: ConTexto<Entrada>[];
   cursos: ConTexto<Entrada>[];
@@ -148,14 +155,11 @@ const esCoDirector = (p: Integrante) => /co-?director/i.test(p.cargo?.es ?? "");
 
 export const cicea = enCache(async () => {
   const r = await consultar<Respuesta>(QUERY);
-  const config = { ejes: [], redes: [], enlaces: [], maestriaDescripcion: [], ...r.config } as Configuracion;
   return {
     ...r,
-    config: { ...config, ejes: config.ejes.map((e) => (e.titulo.es === "Extensión" ? { ...e, texto: extension } : e)) },
+    config: { ejes: [], presentacion: [], herramientasPortada: [], redes: [], enlaces: [], maestriaDescripcion: [], ...r.config } as Configuracion,
     // Las líneas en el mismo orden que el menú de grupos
-    lineas: r.lineas
-      .map((l) => ({ ...l, resumen: presentaciones[l.grupo].resumen }))
-      .sort((a, b) => ordenGrupo(a.grupo) - ordenGrupo(b.grupo)),
+    lineas: r.lineas.sort((a, b) => ordenGrupo(a.grupo) - ordenGrupo(b.grupo)),
     novedades: r.novedades.map(conExtracto),
     cursos: r.cursos.map(conExtracto),
     // Primero, quienes tienen "Orden en la portada" (menor antes); después, la codirección

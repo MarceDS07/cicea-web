@@ -22,7 +22,6 @@ import { edRoutes, edTitles, rutaInterna, withBase, type EdRouteKey, type Lang }
 import { formatFecha, imagenUrl } from "~/datos/cicea";
 import { evaluacionDesarrollo, textoPlano, type EntradaIndi, type Pagina } from "~/datos/evaluacion-desarrollo";
 import { rutaEntrada, rutaPagina, type Vista } from "~/lib/indi-rutas";
-import { herramientasEd, indiFamilias } from "~/datos/textos-comunicacion";
 
 interface Props {
   lang: Lang;
@@ -31,7 +30,7 @@ interface Props {
   route: EdRouteKey;
 }
 const { lang, vista, paths, route } = Astro.props;
-const { linea, paginas, entradas, proyectos, publicaciones, equipo, instituciones } = await evaluacionDesarrollo();
+const { linea, herramientas, paginas, entradas, proyectos, publicaciones, equipo, instituciones } = await evaluacionDesarrollo();
 
 const c = {
   es: {
@@ -42,6 +41,8 @@ const c = {
     tools: "Herramientas",
     toolsTitle: "Con qué evaluamos y acompañamos el desarrollo",
     familiesTitle: "El INDI, explicado para las familias",
+    dossier: "Dossier para familias (PDF)",
+    video: "Video: INDI para familias",
     familiesText: "Qué es, cómo se aplica y para qué sirve la evaluación que hacen las maestras en el jardín.",
     dimensions: "Dimensiones",
     dimensionsTitle: "Qué evalúa el INDI",
@@ -101,6 +102,8 @@ const c = {
     tools: "Tools",
     toolsTitle: "How we assess and support development",
     familiesTitle: "INDI explained for families",
+    dossier: "Brochure for families (PDF, in Spanish)",
+    video: "Video: INDI for families (in Spanish)",
     familiesText: "What it is, how it works and what the assessment carried out by teachers is for.",
     dimensions: "Dimensions",
     dimensionsTitle: "What INDI assesses",
@@ -182,7 +185,13 @@ const description =
 const bajada = linea.sitioBajada ?? linea.resumen;
 const dimensiones = enSeccion("dimension");
 /** El INDI va primero y en grande; las demás herramientas, en tarjetas */
-const [indi, ...otrasHerramientas] = herramientasEd;
+const [indi, ...otrasHerramientas] = herramientas;
+/** Dossier y video para familias (ficha de la línea en el Studio): van con los enlaces del INDI y en Recursos → Para familias */
+const deFamilias = [
+  { texto: c.dossier, url: linea.familiasDossier },
+  { texto: c.video, url: linea.familiasVideo },
+].filter((e): e is { texto: string; url: string } => !!e.url);
+const enlacesIndi = [...(indi?.enlaces ?? []).map((e) => ({ texto: tr(e.texto), url: e.url })), ...(indi?.slug === "indi" ? deFamilias : [])];
 const mindi = withBase("/media/cicea/proyectos/mindi.webp");
 const noticias = entradas.filter((e) => e.tipo !== "blog");
 const blog = entradas.filter((e) => e.tipo === "blog");
@@ -233,14 +242,14 @@ const hermanas = pagina
       <section id="herramientas" aria-labelledby="herramientas-t" class="mx-auto max-w-page scroll-mt-28 px-gutter">
         <p class="eyebrow">{c.tools}</p>
         <h2 id="herramientas-t" class="mt-2 text-h1">{c.toolsTitle}</h2>
-        <article data-reveal class="on-group mt-10 grid gap-x-14 gap-y-8 rounded-card p-7 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        {indi && <article data-reveal class="on-group mt-10 grid gap-x-14 gap-y-8 rounded-card p-7 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div>
-            <h3 class="text-display leading-none">{indi.sigla}</h3>
-            <p class="mt-3 max-w-xs font-display text-h3">{indi.nombre[lang]}</p>
+            <h3 class="text-display leading-none">{indi.nombre}</h3>
+            <p class="mt-3 max-w-xs font-display text-h3">{tr(indi.titulo)}</p>
             <p class="mt-7 flex flex-col items-start gap-4">
-              {indi.enlaces.map((e, i) => (
+              {enlacesIndi.map((e, i) => (
                 <a href={rutaInterna(e.url, lang)} class={i === 0 ? "btn-primary btn-arrow" : "btn-link"}>
-                  {e.texto[lang]}{i === 0 ? <span class="btn-arrow__icon" aria-hidden="true">→</span> : <span aria-hidden="true"> ↗</span>}
+                  {e.texto}{i === 0 ? <span class="btn-arrow__icon" aria-hidden="true">→</span> : <span aria-hidden="true"> ↗</span>}
                 </a>
               ))}
             </p>
@@ -248,19 +257,19 @@ const hermanas = pagina
           <div class="max-w-prose space-y-4 text-ink-soft">
             {indi.parrafos.map((p) => <p><T value={p} lang={lang} /></p>)}
           </div>
-        </article>
+        </article>}
         <ul class="mt-6 grid gap-6 md:grid-cols-2">
           {otrasHerramientas.map((h, i) => (
             <li data-reveal style={`--d:${i * 90}ms`} class="flex flex-col rounded-card border border-line bg-card p-7">
               <div class="flex items-start justify-between gap-6">
                 <div>
-                  <h3 class="text-h1 leading-none text-group">{h.sigla}</h3>
-                  <p class="mt-2 font-display text-lg leading-snug">{h.nombre[lang]}</p>
+                  <h3 class="text-h1 leading-none text-group">{h.nombre}</h3>
+                  <p class="mt-2 font-display text-lg leading-snug">{tr(h.titulo)}</p>
                 </div>
-                {h.id === "fodi" && <img src={mindi} alt="" loading="lazy" class="-mt-2 h-28 w-auto shrink-0" />}
+                {h.slug === "fodi" && <img src={mindi} alt="" loading="lazy" class="-mt-2 h-28 w-auto shrink-0" />}
               </div>
               {h.parrafos.map((p) => <p class="mt-4 text-ink-soft"><T value={p} lang={lang} /></p>)}
-              <p class="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6">{h.enlaces.map((e) => <a href={rutaInterna(e.url, lang)} class="btn-link">{e.texto[lang]} →</a>)}</p>
+              <p class="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-6">{h.enlaces.map((e) => <a href={rutaInterna(e.url, lang)} class="btn-link">{tr(e.texto)} →</a>)}</p>
             </li>
           ))}
         </ul>
@@ -490,17 +499,16 @@ const hermanas = pagina
           </section>
           <section id="familias" data-panel>
             <h2 class="tab-panel__title text-h2">{c.tabsResources.familias}</h2>
-            <div class="mb-10 flex flex-col items-start gap-x-8 gap-y-5 rounded-card bg-group-soft p-6 sm:flex-row sm:items-center md:p-8">
+            {deFamilias.length > 0 && <div class="mb-10 flex flex-col items-start gap-x-8 gap-y-5 rounded-card bg-group-soft p-6 sm:flex-row sm:items-center md:p-8">
               <img src={mindi} alt="" class="h-32 w-auto shrink-0" />
               <div>
                 <h3 class="text-h3">{c.familiesTitle}</h3>
                 <p class="mt-2 max-w-prose text-ink-soft">{c.familiesText}</p>
                 <p class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <a href={indiFamilias.dossier.url} class="btn-primary">{indiFamilias.dossier.texto[lang]} ↗</a>
-                  <a href={indiFamilias.video.url} class="btn-link">{indiFamilias.video.texto[lang]} ↗</a>
+                  {deFamilias.map((e, i) => <a href={e.url} class={i === 0 ? "btn-primary" : "btn-link"}>{e.texto} ↗</a>)}
                 </p>
               </div>
-            </div>
+            </div>}
             {familias && <CuerpoSecciones bloques={familias.cuerpo} lang={lang} textLang={lang === "en" ? "es" : undefined} vinculos={vinculos} />}
             <h3 class="mt-12 eyebrow">{c.familiesMore}</h3>
             <ul class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

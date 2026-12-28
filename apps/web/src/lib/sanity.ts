@@ -4,6 +4,7 @@
  * Se puede cambiar con PUBLIC_SANITY_PROJECT_ID / PUBLIC_SANITY_DATASET (p. ej. para un dataset de prueba).
  */
 import { createClient, type QueryParams } from "@sanity/client";
+import { sinDudas } from "~/content/comun";
 
 export const sanity = createClient({
   projectId: import.meta.env.PUBLIC_SANITY_PROJECT_ID || "55ojf9dw",
@@ -14,8 +15,12 @@ export const sanity = createClient({
   perspective: "published",
 });
 
-/** Quita los null que devuelve GROQ para campos vacíos, así las vistas reciben `undefined` como antes */
+/**
+ * Quita los null que devuelve GROQ para campos vacíos, así las vistas reciben `undefined` como antes.
+ * En el sitio publicado saca también los datos por confirmar (entre ⟦ y ⟧); en desarrollo, <T> los resalta.
+ */
 function sinNulos<T>(valor: T): T {
+  if (typeof valor === "string") return (import.meta.env.DEV ? valor : sinDudas(valor)) as T;
   if (Array.isArray(valor)) return valor.map(sinNulos) as T;
   if (valor && typeof valor === "object") {
     return Object.fromEntries(Object.entries(valor).filter(([, v]) => v !== null).map(([k, v]) => [k, sinNulos(v)])) as T;

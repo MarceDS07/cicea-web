@@ -1,6 +1,6 @@
 /**
- * Contenido de EVALUACIÓN DEL DESARROLLO (el sitio del INDI), leído de Sanity.
- * Se edita en el Studio → Evaluación del desarrollo (páginas, novedades, proyectos, publicaciones,
+ * Contenido de EVALUACIÓN DEL DESARROLLO (la línea y el INDI), leído de Sanity.
+ * Se edita en el Studio → Evaluación del desarrollo (herramientas, páginas, novedades, proyectos, publicaciones,
  * instituciones) y en la ficha de la línea → pestaña "Sitio propio" (portada).
  *
  *   const d = await evaluacionDesarrollo();
@@ -11,7 +11,7 @@ import type { GroupId } from "@cicea/design-tokens/groups";
 import { consultar, enCache } from "~/lib/sanity";
 import { PERSONA, type Integrante } from "~/datos/cicea";
 import type { L } from "~/content/comun";
-import { lineas as presentaciones, proyectos as textosProyectos } from "~/datos/textos-comunicacion";
+import { HERRAMIENTAS, conImagen, type HerramientaSanity } from "~/datos/herramientas";
 
 export const GRUPO = "evaluacion-desarrollo";
 
@@ -93,9 +93,10 @@ const CUERPO = (campo: string) => `${campo}[]{..., _type == "imagenConTexto" => 
 
 const QUERY = /* groq */ `{
   "linea": *[_type == "linea" && grupo == $g][0] {
-    resumen${L_}, investigacion${L_}, "descripcion": descripcion[]${L_}, sitioNombre, sitioTitulo${L_}, sitioBajada${L_}, sitioEmail, "imagen": ${IMG("imagen")},
+    resumen${L_}, investigacion${L_}, "descripcion": coalesce(descripcion[]${L_}, []), "familiasDossier": familiasDossier.asset->url, familiasVideo, sitioNombre, sitioTitulo${L_}, sitioBajada${L_}, sitioEmail, "imagen": ${IMG("imagen")},
     "destacados": sitioDestacados[]{titulo${L_}, texto${L_}, "boton": boton{texto, url}}
   },
+  "herramientas": ${HERRAMIENTAS},
   "paginas": *[_type == "pagina" && grupo == $g] | order(orden asc) {
     titulo${L_}, "slug": slug.current, seccion, "principal": coalesce(principal, false), "orden": coalesce(orden, 99),
     resumen${L_}, "imagen": ${IMG("imagen")}, "cuerpo": ${CUERPO("cuerpo")}, "cuerpoEn": ${CUERPO("cuerpoEn")}
@@ -126,7 +127,10 @@ type Respuesta = {
   linea?: {
     resumen?: L;
     investigacion?: L;
-    descripcion?: L[];
+    descripcion: L[];
+    /** PDF y video del INDI para las familias */
+    familiasDossier?: string;
+    familiasVideo?: string;
     sitioNombre?: string;
     sitioTitulo?: L;
     sitioBajada?: L;
@@ -134,6 +138,7 @@ type Respuesta = {
     imagen?: string;
     destacados?: { titulo: L; texto?: L; boton?: { texto: string; url: string } }[];
   };
+  herramientas: HerramientaSanity[];
   paginas: (Omit<Pagina, "cuerpo"> & { cuerpo?: Bloque[] })[];
   entradas: (Omit<EntradaIndi, "cuerpo"> & { cuerpo?: Bloque[] })[];
   proyectos: ProyectoIndi[];
@@ -160,12 +165,8 @@ async function cargar(g: GroupId) {
     .sort((a, b) => ORDEN.indexOf(a.categoria) - ORDEN.indexOf(b.categoria) || a.orden - b.orden || a.nombre.localeCompare(b.nombre, "es"));
   return {
     ...r,
-    // En Evaluación del desarrollo, el título y la bajada de Sanity son los del INDI: la portada abre con la línea
-    linea: { destacados: [], ...r.linea, ...presentaciones[g], ...(presentaciones[g].sitioTitulo && { sitioBajada: undefined }) },
-    proyectos: r.proyectos.map((p) => {
-      const t = textosProyectos[p.slug ?? ""];
-      return t ? { ...p, resumen: t.resumen, descripcion: [...t.ampliado, ...(p.descripcion ?? [])] } : p;
-    }),
+    linea: { destacados: [], descripcion: [], ...r.linea },
+    herramientas: r.herramientas.map(conImagen),
     paginas: r.paginas.filter((p) => p.slug).map((p) => ({ ...p, cuerpo: p.cuerpo ?? [] })) as Pagina[],
     entradas: r.entradas.filter((e) => e.slug).map((e) => ({ ...e, cuerpo: e.cuerpo ?? [] })) as EntradaIndi[],
     equipo,
